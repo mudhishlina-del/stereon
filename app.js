@@ -772,7 +772,7 @@ function renderCmd(d, st, hist, angleOk, score, sim) {
   $('c-threat').textContent = THREAT[st][0];
   $('c-threat').parentElement.className = 'cmd-threat ' + THREAT[st][1];
   [...$('c-bars').children].forEach((b, i) => b.classList.toggle('on', i < [0, 1, 3, 5, 5][st]));
-  $('c-score').textContent = score === null ? '—' : Math.round(score * 100);
+  cmd.scoreNull = score === null;
   $('c-score').parentElement.className = 'cmd-score ' + (score >= 0.7 ? (st >= 3 ? 'alarm' : 'warn') : '');
   const hits = st >= 3 ? 3 : st === 2 ? (fsm.hitCnt || 1) : 0;
   $('c-hits').textContent = st >= 3 ? 'TARGET CONFIRMED · 3 / 3 HITS' : hits + ' / 3 HITS TO CONFIRM';
@@ -783,6 +783,9 @@ function renderCmd(d, st, hist, angleOk, score, sim) {
   $('c-mics').textContent = d.mic_left_rms != null ? d.mic_left_rms.toFixed(0) + ' / ' + d.mic_right_rms.toFixed(0) : '—';
   $('c-frame').textContent = pad(fsm.ticks || 0, 6);
   set('c-src', replay.on ? 'RECORDED TRIAL' : sim ? 'SIMULATED' : fsm.link === 'live' ? 'ESP32 LIVE' : 'ESP32 · ' + String(fsm.link).toUpperCase(), replay.on ? 'sig' : sim ? 'warn' : 'ok');
+  const tone2 = { ok: 'ok', warn: 'warn', alarm: 'alarm', info: 'mut' };
+  const feed = events.slice(-7).reverse().map(e => `<div class="${tone2[e.level] || ''}"><time>${hms(new Date(e.at))}</time>${e.text}</div>`).join('');
+  if (feed !== cmd.feedHtml) { cmd.feedHtml = feed; $('c-feed').innerHTML = feed; }
   const note = $('c-note');
   note.textContent = replay.on ? '▶ REPLAY · RECORDED TRIAL ' + replay.label + ' · REAL HARDWARE DATA' : sim ? 'SIMULATED FEED · DEMO MODE · NOT LIVE HARDWARE' : '';
   note.className = 'cmd-note' + (replay.on ? ' sig' : '');
@@ -802,7 +805,10 @@ function cmdLoop(now) {
   if (cmd.target != null) cmd.angle = cmd.angle == null ? cmd.target : cmd.angle + (cmd.target - cmd.angle) * 0.08;
   else if (cmd.angle != null && !alarm) cmd.angle = null;
   cmd.score += ((cmd.scoreT || 0) - cmd.score) * 0.1;
-  const t = now / 1000, cx = W / 2, cy = H * 0.72, R = Math.min(W * 0.33, H * 0.55);
+  { const v = cmd.scoreNull ? '—' : String(Math.round(cmd.score * 100)); if (cmd.scoreTxt !== v) { cmd.scoreTxt = v; $('c-score').textContent = v; } }
+  const phone = W < 760, t = now / 1000, cx = W / 2;
+  const cy = phone ? H * 0.84 : H * 0.72;
+  const R = phone ? Math.max(60, Math.min(W / 2 - 26, cy - 56)) : Math.max(90, Math.min(H * 0.55, cy - 150, W / 2 - 270));
   const P = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
   const arc = (r, a0 = -90, a1 = 90, keep) => { if (!keep) c.beginPath(); c.arc(cx, cy, r, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); };
 
@@ -818,26 +824,34 @@ function cmdLoop(now) {
     const major = a % 15 === 0, [x1, y1] = P(a, R), [x2, y2] = P(a, R + (a % 45 === 0 ? 22 : major ? 14 : 7));
     c.strokeStyle = major ? G : Gd + '0.5)'; c.lineWidth = major ? 2 : 1; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
     if (major) { const [sx, sy] = P(a, R); c.strokeStyle = Gd + (a % 45 === 0 ? '0.16)' : '0.08)'); c.setLineDash([4, 8]); c.beginPath(); c.moveTo(cx, cy); c.lineTo(sx, sy); c.stroke(); c.setLineDash([]); }
-    if (a % 45 === 0) { const [lx, ly] = P(a, R + 46); c.fillStyle = WH; c.font = '15px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText((a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(a) + '°', lx, ly + 5); }
+    if (a % 45 === 0 && !(phone && Math.abs(a) === 90)) { const [lx, ly] = P(a, R + (phone ? 30 : 46)); c.fillStyle = WH; c.font = (phone ? '12px' : '15px') + ' "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText((a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(a) + '°', lx, ly + 5); }
   }
-  // sweep beam
-  const sa = 90 * Math.sin(t * 0.9), dir = Math.cos(t * 0.9) >= 0 ? -1 : 1;
-  for (let k = 0; k < 28; k++) {
-    const a0 = sa + dir * k * 0.9, a1 = sa + dir * (k + 1) * 0.9;
-    if (a0 < -90 || a0 > 90) continue;
-    c.fillStyle = Gd + (0.32 * (1 - k / 28)).toFixed(3) + ')';
-    c.beginPath(); c.moveTo(cx, cy); arc(R, Math.min(a0, a1), Math.max(a0, a1), true); c.closePath(); c.fill();
-  }
+  // sweep beam with phosphor persistence: the beam paints an off-screen layer that fades every frame,
+  // and recent bearings light up as the beam passes over them, like a real radar scope
+  const sa = 90 * Math.sin(t * 0.9);
+  if (!cmd.ph || cmd.ph.width !== cv.width || cmd.ph.height !== cv.height) { cmd.ph = document.createElement('canvas'); cmd.ph.width = cv.width; cmd.ph.height = cv.height; cmd.prevSa = sa; }
+  { const pc = cmd.ph.getContext('2d'); pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pc.globalCompositeOperation = 'destination-out'; pc.fillStyle = 'rgba(0,0,0,0.045)'; pc.fillRect(0, 0, W, H);
+    pc.globalCompositeOperation = 'source-over';
+    const a0 = Math.max(-90, Math.min(cmd.prevSa, sa) - 0.6), a1 = Math.min(90, Math.max(cmd.prevSa, sa) + 0.6);
+    pc.fillStyle = Gd + (alarm ? '0.20)' : '0.30)'); pc.beginPath(); pc.moveTo(cx, cy); pc.arc(cx, cy, R, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); pc.closePath(); pc.fill();
+    for (const h of cmd.hist.slice(-24)) {
+      if (h.angle == null || h.angle < a0 - 1 || h.angle > a1 + 1) continue;
+      const [x, y] = P(h.angle, R * 0.72), col = h.state >= 3 ? '#ff3b3b' : h.state === 2 ? A : G;
+      pc.save(); pc.shadowColor = col; pc.shadowBlur = 14; pc.fillStyle = col; pc.beginPath(); pc.arc(x, y, 4.5, 0, 7); pc.fill(); pc.restore();
+    }
+    cmd.prevSa = sa; }
+  c.drawImage(cmd.ph, 0, 0, W, H);
+  if (cand) { c.save(); c.globalAlpha = 0.45 + 0.4 * Math.sin(t * 7); c.strokeStyle = A; c.lineWidth = 6; c.shadowColor = A; c.shadowBlur = 24; arc(R + 10); c.stroke(); c.restore(); }
   { const [x, y] = P(sa, R); c.save(); c.shadowColor = G; c.shadowBlur = 12; c.strokeStyle = G; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.restore(); }
   // baseline + mics
   c.strokeStyle = G; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - R - 30, cy); c.lineTo(cx + R + 30, cy); c.stroke();
   c.font = '600 13px "IBM Plex Mono", monospace'; c.textAlign = 'center';
   for (const [x, l] of [[cx - R, 'MIC L'], [cx + R, 'MIC R']]) { c.fillStyle = G; c.beginPath(); c.arc(x, cy, 6, 0, 7); c.fill(); c.fillText(l, x, cy + 28); }
-  c.fillStyle = '#8a9a84'; c.font = '11px "IBM Plex Mono", monospace'; c.fillText('SENSOR · 140 MM BASELINE', cx, cy + 28);
+  if (!phone) { c.fillStyle = '#8a9a84'; c.font = '11px "IBM Plex Mono", monospace'; c.fillText('SENSOR · 140 MM BASELINE', cx, cy + 28); }
   c.save(); c.shadowColor = G; c.shadowBlur = 14; c.fillStyle = G; c.beginPath(); c.arc(cx, cy, 7, 0, 7); c.fill(); c.restore();
   // bearing trail
-  const trail = cmd.hist.slice(-16, -1).filter(h => h.angle != null);
-  trail.forEach((h, i) => { const [x, y] = P(h.angle, R * 0.72); c.fillStyle = (h.state >= 3 ? 'rgba(255,59,59,' : 'rgba(166,227,95,') + ((i + 1) / trail.length * 0.6).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fill(); });
+
   // contact
   cmd.contactXY = null;
   if (cmd.angle != null && (st >= 2 || cmd.target != null)) {
@@ -847,19 +861,19 @@ function cmdLoop(now) {
     for (let k = 0; k < 2; k++) { const ph = ((t * 0.9 + k / 2) % 1); c.strokeStyle = col; c.globalAlpha = 1 - ph; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 8 + ph * 46, 0, 7); c.stroke(); }
     c.globalAlpha = 1;
     if (st >= 2 && droneImg.complete && droneImg.naturalWidth) {
-      const w = 96, h = w * droneImg.naturalHeight / droneImg.naturalWidth;
+      const w = phone ? 54 : 96, h = w * droneImg.naturalHeight / droneImg.naturalWidth;
       c.save(); c.filter = alarm ? 'hue-rotate(-115deg) saturate(2.4) drop-shadow(0 0 8px #ff3b3b)' : 'hue-rotate(-55deg) saturate(1.6) drop-shadow(0 0 6px #ffb020)';
       c.globalAlpha = 0.95; c.drawImage(droneImg, x - w / 2, y - h / 2, w, h); c.restore();
     }
-    const s = 34, b = 12; c.strokeStyle = WH; c.lineWidth = 2.5;
+    const s = phone ? 22 : 34, b = phone ? 8 : 12; c.strokeStyle = WH; c.lineWidth = 2.5;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(x + sx * s, y + sy * (s - b)); c.lineTo(x + sx * s, y + sy * s); c.lineTo(x + sx * (s - b), y + sy * s); c.stroke(); }
-    c.fillStyle = col; c.font = '600 15px "IBM Plex Mono", monospace'; c.textAlign = cmd.angle > 0 ? 'right' : 'left';
-    const lx = x + (cmd.angle > 0 ? -46 : 46);
+    c.fillStyle = col; c.font = '600 ' + (phone ? 11 : 15) + 'px "IBM Plex Mono", monospace'; c.textAlign = cmd.angle > 0 ? 'right' : 'left';
+    const lx = x + (cmd.angle > 0 ? -1 : 1) * (phone ? 28 : 46);
     c.fillText(alarm ? 'HOSTILE UAS' : cand ? 'CONTACT · VERIFYING' : 'CONTACT', lx, y - 8);
-    c.fillStyle = WH; c.font = '13px "IBM Plex Mono", monospace'; c.fillText('BRG ' + fmtA(cmd.angle) + (alarm ? ' · LOCKED' : ''), lx, y + 12);
+    c.fillStyle = WH; c.font = (phone ? 10 : 13) + 'px "IBM Plex Mono", monospace'; c.fillText('BRG ' + fmtA(cmd.angle) + (alarm ? ' · LOCKED' : ''), lx, y + 12);
   }
   // bearing tape (top)
-  { const tw = Math.min(760, W * 0.5), tx0 = cx - tw / 2, ty = 30, ctr = cmd.angle ?? 0, span = 60;
+  if (!phone) { const tw = phone ? W * 0.86 : Math.min(760, W * 0.5), tx0 = cx - tw / 2, ty = phone ? 22 : 30, ctr = cmd.angle ?? 0, span = 60;
     c.strokeStyle = Gd + '0.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(tx0, ty + 26); c.lineTo(tx0 + tw, ty + 26); c.stroke();
     c.font = '12px "IBM Plex Mono", monospace'; c.textAlign = 'center';
     for (let b = Math.ceil(ctr - span / 2); b <= ctr + span / 2; b++) {
@@ -873,7 +887,8 @@ function cmdLoop(now) {
     c.fillText(cmd.angle == null ? 'NO BEARING' : 'BRG ' + (cmd.angle >= 0 ? '+' : '−') + Math.abs(cmd.angle).toFixed(1) + '°', cx, ty + 8);
     c.fillStyle = G; c.beginPath(); c.moveTo(cx, ty + 30); c.lineTo(cx - 6, ty + 40); c.lineTo(cx + 6, ty + 40); c.fill(); }
   // side scales: confidence (left), mic level (right)
-  const sy0 = H * 0.30, sy1 = H * 0.70, sh = sy1 - sy0;
+  if (phone) return;
+  const sy0 = H * 0.36, sy1 = H * 0.72, sh = sy1 - sy0;
   const scale = (x, side, label) => {
     for (let v = 0; v <= 100; v += 5) { const y = sy1 - v / 100 * sh, m = v % 25 === 0; c.strokeStyle = m ? Gd + '0.8)' : Gd + '0.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + side * (m ? 16 : 8), y); c.stroke(); if (m) { c.fillStyle = '#6f7d6a'; c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = side > 0 ? 'left' : 'right'; c.fillText(v, x + side * 22, y + 4); } }
     c.save(); c.translate(x + side * 10, sy0 - 26); c.fillStyle = '#6f7d6a'; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = side > 0 ? 'left' : 'right'; c.fillText(label, 0, 0); c.restore();
