@@ -287,8 +287,27 @@
         </div>
       </div>
     </section>
+    <section class="panel ml" id="ml-panel" style="margin-bottom:16px">
+      <div class="ph"><h3><svg><use href="#i-pulse"/></svg>Live MATLAB analysis</h3><span class="ml-sync" id="ml-sync">CONNECTING…</span></div>
+      <div class="ml-head" id="ml-head"></div>
+      <div class="ml-charts" id="ml-charts">
+        <figure><figcaption>01 · Stereo waveform <span>L / R · first 80 ms</span></figcaption><canvas data-k="waveform"></canvas></figure>
+        <figure><figcaption>02 · Butterworth filter <span>raw vs filtered (left)</span></figcaption><canvas data-k="filter"></canvas></figure>
+        <figure><figcaption>03 · Spectrum <span>FFT · 0–3 kHz</span></figcaption><canvas data-k="spectrum"></canvas></figure>
+        <figure><figcaption>04 · Harmonic band score <span>vs threshold</span></figcaption><canvas data-k="harmonic"></canvas></figure>
+        <figure><figcaption>05 · TDOA bearing <span>degrees over time</span></figcaption><canvas data-k="bearing"></canvas></figure>
+        <figure><figcaption>06 · Simulink candidate flag <span>0 / 1</span></figcaption><canvas data-k="candidate"></canvas></figure>
+      </div>
+      <div class="ml-off" id="ml-off" hidden>
+        <b>MATLAB sync is not running.</b> The panel fills in by itself once a recording has been analysed:
+        <ol><li>Laptop: double-click <code>start_dashboard.bat</code> with the ESP32 on the hotspot (live mode).</li>
+        <li>Terminal: <code>node tools/sync-recordings.mjs http://172.20.10.3</code> — copies each finished WAV into MATLAB Drive.</li>
+        <li>MATLAB: <code>addpath('ACOUSTIC_SENTINEL_Reviewed_Handoff/01_CORE_v2_ORIGINAL')</code> then <code>WATCH_SYNCED_ECE270(fullfile(getenv('USERPROFILE'),'MATLAB Drive'))</code></li></ol>
+        Each new WAV is analysed in MATLAB, verified in Simulink and exported to <code>MATLAB Drive/DroneRecorder/analysis-latest.json</code>, which this page polls every 3 s.
+      </div>
+    </section>
     <section class="panel" style="margin-bottom:16px">
-      <div class="ph"><h3><svg><use href="#i-shield"/></svg>Detection verification · MATLAB → Simulink</h3><span class="tag">Team export · 18 Nov · stereo INMP441 recordings</span></div>
+      <div class="ph"><h3><svg><use href="#i-shield"/></svg>Detection verification · MATLAB → Simulink</h3><span class="tag">Team evidence · export of 18 Nov · stereo INMP441 recordings</span></div>
       <div class="kpis" id="sv-kpis"></div>
       <div class="sv-grid">
         <div>
@@ -313,7 +332,7 @@
         </div>
       </div>
     </section>
-    <div class="grid row-power">
+    <div class="grid">
       <section class="panel">
         <div class="ph"><h3><svg><use href="#i-code"/></svg>Analysis model</h3><span class="tag">Signals &amp; systems</span></div>
         <div class="eqs">
@@ -324,10 +343,7 @@
           <div class="eq wide"><span class="lbl">TDOA → angle</span><div class="f">θ = arcsin(c · Δt / d)</div><div class="n">d = 0.14 m · c = 343 m/s · Δt = argmax R / f<sub>s</sub></div></div>
         </div>
       </section>
-      <section class="panel">
-        <div class="ph"><h3><svg><use href="#i-file"/></svg>Recording analysis</h3><span class="tag">MATLAB / Simulink</span></div>
-        <div id="matlab"><div class="empty"><svg><use href="#i-file"/></svg><h4>No analysed recording</h4><p>MATLAB / Simulink report not found</p></div></div>
-      </section>
+      
     </div>
     <div class="sec-h"><span><svg><use href="#i-pulse"/></svg>MATLAB &amp; Simulink figures</span><span class="tag">Click to enlarge</span></div>
     <div class="gallery" id="gallery"></div>
@@ -358,6 +374,7 @@
       </section>
     </div>
     <div class="sec-h"><span><svg><use href="#i-code"/></svg>Verilog verification</span><span class="tag">Icarus Verilog 12 · self-checking testbenches</span></div>
+    <div class="vsync" id="vsync">CONNECTING…</div>
     <div class="vmods" id="vmods"></div>
   </main>
 

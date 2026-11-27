@@ -383,18 +383,78 @@ function renderSignals(d, st, angleOk, score) {
   $('c-tdoa').textContent = angleOk ? (0.14 * Math.sin(d.angle_deg * Math.PI / 180) / 343 * 1e6).toFixed(0) + ' µs' : '—';
   $('c-bear').textContent = angleOk ? fmtA(d.angle_deg) : 'NO BEARING';
 }
+// ---------------------------------------------------------------- live MATLAB sync
+// MATLAB watcher (WATCH_SYNCED_ECE270) analyses every new WAV, verifies it in Simulink and exports
+// MATLAB Drive/DroneRecorder/analysis-latest.json; server.mjs serves it at /api/matlab.
+const ML = { data: null, key: null, ok: false };
+const ago = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; };
 async function loadMatlab() {
-  try {
-    const r = SRC.mode === 'browser-demo' ? await fetch('data/matlab.json') : await apiFetch('/api/matlab'); const m = await r.json(); if (!r.ok) throw Error(m.error);
-    const kv = (k, v) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`;
-    $('matlab').innerHTML = '<div class="pb">' +
-      kv('Recording', String(m.file).split(/[\\/]/).pop()) + kv('Analysed', m.created) +
-      kv('Direction', m.direction + (Number.isFinite(m.angle_deg) ? ' · ' + m.angle_deg.toFixed(1) + '°' : '')) +
-      kv('Harmonic score', Number.isFinite(m.harmonic_score) ? (100 * m.harmonic_score).toFixed(1) + '%' : 'Unavailable') +
-      kv('Alert time', Number.isFinite(m.alert_fraction) ? (100 * m.alert_fraction).toFixed(1) + '%' : '—') +
-      kv('Simulink verification', `<span class="${/pass/i.test(m.simulink_status) ? 'ok' : 'warn'}">${m.simulink_status ?? '—'}</span>`) + '</div>';
-  } catch { /* keep empty state */ }
+  let m = null;
+  if (SRC.mode === 'server') { try { const r = await apiFetch('/api/matlab'); if (r.ok) m = await r.json(); } catch {} }
+  const sync = $('ml-sync'); if (!sync) return;
+  if (!m || !m.plots) {
+    ML.ok = false; sync.className = 'ml-sync off';
+    sync.textContent = SRC.mode === 'server' ? 'MATLAB WATCHER OFFLINE · no analysis-latest.json yet' : 'NOT CONNECTED · open on the STEREON laptop for MATLAB sync';
+    $('ml-off').hidden = false; $('ml-head').hidden = true; $('ml-charts').hidden = true; return;
+  }
+  $('ml-off').hidden = true; $('ml-head').hidden = false; $('ml-charts').hidden = false; ML.ok = true;
+  const key = m.file + '|' + m.created;
+  sync.className = 'ml-sync live';
+  sync.textContent = 'SYNCED WITH MATLAB · exported ' + ago(Date.now() - (m._exported || Date.now()));
+  if (key === ML.key) return;
+  const fresh = ML.key !== null; ML.key = key; ML.data = m;
+  const f = v => Number.isFinite(v) ? v : null, name = String(m.file).split(/[\\/]/).pop();
+  const pass = /pass/i.test(m.simulink_status);
+  $('ml-head').innerHTML = `
+    <div><span class="lbl">Recording</span><b>${name}</b><small>${m.created ?? '—'}</small></div>
+    <div><span class="lbl">Direction</span><b class="sig">${m.direction ?? '—'}${f(m.angle_deg) != null ? ' · ' + (m.angle_deg > 0 ? '+' : '') + m.angle_deg.toFixed(1) + '°' : ''}</b><small>median valid TDOA angle</small></div>
+    <div><span class="lbl">Harmonic score</span><b>${f(m.harmonic_score) != null ? (100 * m.harmonic_score).toFixed(1) + ' %' : '—'}</b><small>band-energy mean</small></div>
+    <div><span class="lbl">Alert time</span><b class="${m.alert_fraction > 0 ? 'warn' : ''}">${f(m.alert_fraction) != null ? (100 * m.alert_fraction).toFixed(1) + ' %' : '—'}</b><small>candidate fraction</small></div>
+    <div><span class="lbl">Simulink</span><b class="${pass ? 'ok' : 'alarm'}">${m.simulink_status ?? '—'}</b><small>decision model run</small></div>
+    <div><span class="lbl">Source</span><b class="ok">MATLAB</b><small>auto · every new WAV</small></div>`;
+  drawMatlabCharts();
+  if (fresh) {
+    $('ml-panel').classList.remove('flash'); void $('ml-panel').offsetWidth; $('ml-panel').classList.add('flash');
+    events.push({ at: Date.now(), level: 'ok', text: 'MATLAB · new analysis received · ' + name });
+  }
 }
+function drawMatlabCharts() {
+  const m = ML.data; if (!m) return; const P = m.plots;
+  const spec = {
+    waveform: { rows: P.waveform, cols: [1, 2], colors: ['#a6e35f', '#7cc7d6'], x: 's', names: ['Left', 'Right'] },
+    filter: { rows: P.filter, cols: [1, 2], colors: ['#5c6b57', '#a6e35f'], x: 's', names: ['Raw', 'Filtered'] },
+    spectrum: { rows: P.spectrum, cols: [1], colors: ['#7cc7d6'], x: 'Hz', names: ['|X(f)|'] },
+    harmonic: { rows: P.harmonic, cols: [1], colors: ['#a6e35f'], x: 's', thr: P.threshold, names: ['Score %'] },
+    bearing: { rows: P.bearing, cols: [1], colors: ['#7cc7d6'], x: 's', y: [-90, 90], names: ['Angle °'] },
+    candidate: { rows: P.candidate, cols: [1], colors: ['#ff5a4f'], x: 's', y: [-0.1, 1.1], step: true, names: ['Flag'] },
+  };
+  document.querySelectorAll('#ml-charts canvas').forEach(cv => { const sp = spec[cv.dataset.k]; if (sp && sp.rows) lineChart(cv, sp); });
+}
+function lineChart(cv, sp) {
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const rows = (Array.isArray(sp.rows[0]) ? sp.rows : [sp.rows]).filter(r => Array.isArray(r));
+  const L = 40, R = W - 8, T = 8, B = H - 20;
+  const xs = rows.map(r => r[0]), x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
+  let y0 = sp.y ? sp.y[0] : Infinity, y1 = sp.y ? sp.y[1] : -Infinity;
+  if (!sp.y) { for (const r of rows) for (const k of sp.cols) { const v = r[k]; if (Number.isFinite(v)) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); } }
+    if (sp.thr != null) { y0 = Math.min(y0, sp.thr); y1 = Math.max(y1, sp.thr); }
+    if (!Number.isFinite(y0)) { y0 = 0; y1 = 1; } const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad; }
+  const X = v => L + (v - x0) / (x1 - x0 || 1) * (R - L), Y = v => B - (v - y0) / (y1 - y0 || 1) * (B - T);
+  c.strokeStyle = 'rgba(166,227,95,.10)'; c.lineWidth = 1; c.font = '9px "IBM Plex Mono", monospace'; c.fillStyle = '#6f7d6a';
+  for (let k = 0; k <= 4; k++) { const yv = y0 + k / 4 * (y1 - y0), y = Y(yv); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.textAlign = 'right'; c.fillText(Math.abs(yv) >= 100 ? yv.toFixed(0) : Math.abs(yv) >= 1 ? yv.toFixed(1) : yv.toFixed(3), L - 4, y + 3); }
+  c.textAlign = 'center'; for (let k = 0; k <= 4; k++) { const xv = x0 + k / 4 * (x1 - x0); c.fillText((xv >= 100 ? xv.toFixed(0) : xv.toFixed(2)) + (k === 4 ? ' ' + sp.x : ''), X(xv), H - 6); }
+  if (sp.thr != null) { c.strokeStyle = '#ffb020'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(L, Y(sp.thr)); c.lineTo(R, Y(sp.thr)); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb020'; c.textAlign = 'left'; c.fillText('threshold ' + sp.thr.toFixed(0) + ' %', L + 4, Y(sp.thr) - 4); }
+  sp.cols.forEach((k, si) => {
+    c.strokeStyle = sp.colors[si]; c.lineWidth = 1.3; c.beginPath(); let pen = false, py = null;
+    for (const r of rows) { const v = r[k]; if (!Number.isFinite(v)) { pen = false; continue; } const x = X(r[0]), y = Y(v);
+      if (!pen) c.moveTo(x, y); else if (sp.step) { c.lineTo(x, py); c.lineTo(x, y); } else c.lineTo(x, y); pen = true; py = y; }
+    c.stroke();
+  });
+  if (sp.names.length > 1) { c.textAlign = 'right'; sp.names.forEach((n, i) => { c.fillStyle = sp.colors[i]; c.fillText('● ' + n, R - i * 70, T + 8); }); }
+}
+addEventListener('resize', () => { if (curRoute === '/signals') drawMatlabCharts(); });
 
 // image slots (MATLAB plots + Verilog waveforms). Images stay in this browser only.
 function slots() {
@@ -1018,35 +1078,86 @@ function hl(src) {
   return esc.replace(/(\/\/[^\n]*)|\b(module|endmodule|input|output|wire|reg|always|begin|end|if|else|case|endcase|assign|parameter|localparam|posedge|negedge|initial|integer|function|endfunction|for)\b|(\b\d+'[sd]?[bdh][0-9a-fA-F_]+|\b\d+\b)/g,
     (m, c, k, n) => c ? `<span class="cm">${c}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nu">${n}</span>`);
 }
+// Source of truth: the team's dashboard/sim folder on the STEREON laptop (served live by server.mjs).
+// Re-running a testbench in Icarus Verilog (by hand or with the button) updates this page automatically.
+const VS = { info: null, sig: {} };
+const simFetch = f => SRC.mode === 'server' ? apiFetch('/sim/' + f).then(r => r.ok ? r.text() : '') : fetch('data/sim/' + f).then(r => r.ok ? r.text() : '');
 async function loadVerilog() {
-  const box = $('vmods'); if (!box || box.dataset.done) return; box.dataset.done = '1';
-  box.innerHTML = VMODS.map(m => `<div class="vmod" id="vm-${m.key}">
-      <div class="vmod-h"><div><h4>${m.name}</h4><p>${m.desc}</p></div><div class="res" id="vm-${m.key}-res"><span class="lbl">Testbench</span><b>…</b></div></div>
+  const box = $('vmods'); if (!box) return;
+  if (!box.dataset.done) {
+    box.dataset.done = '1';
+    box.innerHTML = VMODS.map(m => `<div class="vmod" id="vm-${m.key}">
+      <div class="vmod-h"><div><h4>${m.name}</h4><p>${m.desc}</p><div class="upd" id="vm-${m.key}-upd"></div></div><div class="res" id="vm-${m.key}-res"><span class="lbl">Testbench</span><b>…</b></div></div>
       <canvas class="wave" id="vm-${m.key}-wave" height="10"></canvas>
-      <div class="vmod-tabs"><button class="on" data-v="wave">WAVEFORM</button><button data-v="src">${m.file}</button><button data-v="tb">${m.tb}</button><button data-v="log">SIM LOG</button><a href="data/sim/${m.vcd}" download>⬇ ${m.vcd}</a></div>
+      <div class="vmod-tabs"><button class="on" data-v="wave">WAVEFORM</button><button data-v="src">${m.file}</button><button data-v="tb">${m.tb}</button><button data-v="log">SIM LOG</button>
+        <button class="vrun" data-run="${m.key}" disabled title="Runs iverilog + vvp on the STEREON laptop">▶ RE-RUN IN ICARUS</button><a href="#" data-dl="${m.vcd}">⬇ ${m.vcd} (GTKWave)</a></div>
       <pre class="code" id="vm-${m.key}-code" hidden></pre></div>`).join('')
-    + `<div class="vmod"><div class="vmod-h"><div><h4>Servo PWM</h4><p>50 Hz pulse generator for the MG90S mast (1–2 ms pulse from the bearing).</p></div><div class="res plan"><span class="lbl">Status</span><b>PLANNED</b></div></div>
-       <div class="vmod-plan">Not written yet. On the ESP32 the servo is driven by the LEDC hardware PWM; a Verilog version would complete the digital chain I²S receiver → detector FSM → PWM shown on the poster.</div></div>`;
+      + `<div class="vmod"><div class="vmod-h"><div><h4>Servo PWM</h4><p>50 Hz pulse generator for the MG90S mast (1–2 ms pulse from the bearing).</p></div><div class="res plan"><span class="lbl">Status</span><b>PLANNED</b></div></div>
+         <div class="vmod-plan">Not written yet. On the ESP32 the servo is driven by the LEDC hardware PWM; a Verilog version would complete the digital chain I²S receiver → detector FSM → PWM shown on the poster.</div></div>`;
+    for (const m of VMODS) {
+      const el = $(`vm-${m.key}`), cv = $(`vm-${m.key}-wave`), code = $(`vm-${m.key}-code`);
+      el.querySelector('.vmod-tabs').onclick = async e => {
+        const dl = e.target.closest('a[data-dl]');
+        if (dl) { e.preventDefault(); const t = await simFetch(dl.dataset.dl); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = dl.dataset.dl; a.click(); return; }
+        const run = e.target.closest('button[data-run]'); if (run) return runSim(run.dataset.run);
+        const b = e.target.closest('button[data-v]'); if (!b) return;
+        el.querySelectorAll('.vmod-tabs button[data-v]').forEach(x => x.classList.toggle('on', x === b)); showTab(m.key, b.dataset.v);
+      };
+      cv.onmousemove = e => { const r = cv.getBoundingClientRect(); vstate[m.key].cursor = (e.clientX - r.left) / r.width; drawWave(m.key); };
+      cv.onmouseleave = () => { if (vstate[m.key]) { vstate[m.key].cursor = null; drawWave(m.key); } };
+    }
+  }
+  await syncVerilog(true);
+}
+function showTab(key, v) {
+  const st = vstate[key]; if (!st) return; st.tab = v;
+  const cv = $(`vm-${key}-wave`), code = $(`vm-${key}-code`); cv.hidden = v !== 'wave'; code.hidden = v === 'wave';
+  if (v === 'src') code.innerHTML = hl(st.src); if (v === 'tb') code.innerHTML = hl(st.tb);
+  if (v === 'log') code.innerHTML = (st.log || 'No simulation log yet — press ▶ RE-RUN IN ICARUS.').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/^(ok .*|.*PASS.*)$/gm, '<span class="ok">$1</span>').replace(/^(FAIL.*|.*ERRORS.*|.*error.*)$/gim, '<span class="bad">$1</span>');
+  if (v === 'wave') drawWave(key);
+}
+async function loadModule(m, info) {
+  const [vcd, src, tb] = await Promise.all([m.vcd, m.file, m.tb].map(simFetch));
+  let log = await simFetch(m.log), logNote = 'live';
+  if (!log && SRC.mode === 'server') { log = await fetch('data/sim/' + m.log).then(r => r.ok ? r.text() : '').catch(() => ''); logNote = 'last verified run'; }
+  const prev = vstate[m.key] || {};
+  vstate[m.key] = { m, vcd: vcd ? parseVCD(vcd) : null, src, tb, log, cursor: null, tab: prev.tab || 'wave' };
+  const pass = /ALL TESTS PASSED/.test(log), checks = (log.match(/^ok\b|\bPASS\b/gm) || []).length;
+  $(`vm-${m.key}-res`).className = 'res ' + (pass ? 'pass' : 'plan');
+  $(`vm-${m.key}-res`).innerHTML = `<span class="lbl">Testbench · ${checks} checks${logNote !== 'live' ? ' · ' + logNote : ''}</span><b>${pass ? '✓ ALL TESTS PASSED' : log ? '✗ CHECK LOG' : 'NOT RUN YET'}</b>`;
+  const f = info?.files?.find(x => x.name === m.vcd);
+  $(`vm-${m.key}-upd`).textContent = f ? 'waveform updated ' + new Date(f.mtime).toLocaleString() + ' · ' + info.folder + '/' + m.vcd : 'public copy · ' + m.vcd + ' from the last verified run';
+  showTab(m.key, vstate[m.key].tab);
+}
+async function syncVerilog(force) {
+  let info = null;
+  if (SRC.mode === 'server') { try { const r = await apiFetch('/api/sim'); if (r.ok) info = await r.json(); } catch {} }
+  VS.info = info;
+  const bar = $('vsync');
+  if (info) {
+    bar.className = 'vsync live';
+    bar.innerHTML = `<span class="dot"></span>SYNCED WITH <code>${info.folder}</code> · checked ${hms(new Date())} <span class="mut">${info.iverilog ? '· ' + info.iverilog + ' found on this laptop' : '· Icarus Verilog not found on this laptop (install it and add to PATH to enable ▶ RE-RUN)'}</span>`;
+  } else {
+    bar.className = 'vsync off';
+    bar.innerHTML = '<span class="dot"></span>PUBLIC COPY · showing the last verified Icarus run. Open the dashboard on the STEREON laptop to sync with <code>dashboard/sim</code> live.';
+  }
+  document.querySelectorAll('.vrun').forEach(b => b.disabled = !info?.iverilog);
   for (const m of VMODS) {
-    const [vcd, src, tb, log] = await Promise.all([m.vcd, m.file, m.tb, m.log].map(f => fetch('data/sim/' + f).then(r => r.ok ? r.text() : '').catch(() => '')));
-    vstate[m.key] = { m, vcd: vcd ? parseVCD(vcd) : null, src, tb, log, cursor: null };
-    const pass = /ALL TESTS PASSED/.test(log), checks = (log.match(/\bok\b|\bPASS\b/g) || []).length;
-    $(`vm-${m.key}-res`).className = 'res ' + (pass ? 'pass' : 'plan');
-    $(`vm-${m.key}-res`).innerHTML = `<span class="lbl">Testbench · ${checks} checks</span><b>${pass ? '✓ ALL TESTS PASSED' : 'NO RESULT'}</b>`;
-    const el = $(`vm-${m.key}`), code = $(`vm-${m.key}-code`), cv = $(`vm-${m.key}-wave`);
-    el.querySelector('.vmod-tabs').onclick = e => {
-      const b = e.target.closest('button'); if (!b) return;
-      el.querySelectorAll('.vmod-tabs button').forEach(x => x.classList.toggle('on', x === b));
-      const v = b.dataset.v; cv.hidden = v !== 'wave'; code.hidden = v === 'wave';
-      if (v === 'src') code.innerHTML = hl(src); if (v === 'tb') code.innerHTML = hl(tb);
-      if (v === 'log') code.innerHTML = log.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/^(ok .*|.*PASS.*)$/gm, '<span class="ok">$1</span>').replace(/^(FAIL.*|.*ERRORS.*)$/gm, '<span class="bad">$1</span>');
-      if (v === 'wave') drawWave(m.key);
-    };
-    cv.onmousemove = e => { const r = cv.getBoundingClientRect(); vstate[m.key].cursor = (e.clientX - r.left) / r.width; drawWave(m.key); };
-    cv.onmouseleave = () => { vstate[m.key].cursor = null; drawWave(m.key); };
-    drawWave(m.key);
+    const sig = info ? info.files.filter(f => [m.vcd, m.file, m.tb, m.log].includes(f.name)).map(f => f.name + f.mtime).join() : 'public';
+    if (!force && VS.sig[m.key] === sig) continue;
+    const changed = VS.sig[m.key] !== undefined && VS.sig[m.key] !== sig; VS.sig[m.key] = sig;
+    await loadModule(m, info);
+    if (changed) { const el = $(`vm-${m.key}`); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); events.push({ at: Date.now(), level: 'ok', text: 'VERILOG · ' + m.name + ' re-simulated · waveform reloaded' }); }
   }
 }
+async function runSim(key) {
+  const b = document.querySelector(`.vrun[data-run="${key}"]`); b.disabled = true; b.textContent = '… RUNNING ICARUS';
+  try { const r = await apiFetch('/api/sim/run/' + key).then(r => r.json()); await syncVerilog(false);
+    const st = vstate[key]; if (st && r.log) { st.log = r.log; } const tabBtn = document.querySelector(`#vm-${key} .vmod-tabs button[data-v="log"]`); tabBtn?.click(); }
+  catch (e) { events.push({ at: Date.now(), level: "alarm", text: "VERILOG · re-run failed · " + e.message }); }
+  b.textContent = '▶ RE-RUN IN ICARUS'; b.disabled = !VS.info?.iverilog;
+}
+setInterval(() => { if (curRoute === '/digital' && $('vmods')?.dataset.done) syncVerilog(false); }, 5000);
 function drawWave(key) {
   const st = vstate[key]; if (!st?.vcd) return;
   const cv = $(`vm-${key}-wave`), W = cv.clientWidth; if (!W) return;
@@ -1095,4 +1206,4 @@ addEventListener('resize', () => { for (const k in vstate) drawWave(k); });
 // ---------------------------------------------------------------- start
 paintPause(); paintAudio(); slots(); boot();
 route(hashRoute());
-connect().then(() => { poll(); loadRuns(); loadMatlab(); setInterval(loadRuns, 15000); setInterval(loadMatlab, 10000); });
+connect().then(() => { poll(); loadRuns(); loadMatlab(); if ($('vmods')?.dataset.done) syncVerilog(true); setInterval(loadRuns, 15000); setInterval(loadMatlab, 3000); });
