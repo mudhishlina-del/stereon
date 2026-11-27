@@ -528,3 +528,69 @@ body.cmdview { overflow: hidden; }
   .cmd { min-height: calc(100vh - 26px); }
 }
 @media (max-width: 760px) { body.cmdview .wrap { padding: 0 8px; } .cmd { padding: 14px 10px 70px; } }
+
+/* ---------- signals: verification ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border-soft); }
+.kpis > div { padding: 20px 22px; border-left: 1px solid var(--border-soft); }
+.kpis > div:first-child { border-left: 0; }
+.kpis b { display: block; margin-top: 10px; font: 400 34px/1 var(--mono); text-shadow: 0 0 14px currentColor; }
+.kpis b small { font-size: 14px; color: var(--muted); text-shadow: none; margin-left: 4px; }
+.kpis p { margin-top: 8px; font: 400 10px/1.5 var(--mono); color: var(--muted); }
+.sv-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; padding: 22px; }
+.sv-grid.tdoa { grid-template-columns: 1fr 1.25fr; align-items: center; }
+.sv-h { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.ebar { display: grid; grid-template-columns: 150px 1fr 70px; align-items: center; gap: 12px; margin-bottom: 12px; font: 400 12px var(--mono); }
+.ebar .t { position: relative; height: 16px; background: var(--secondary); }
+.ebar .t i { position: absolute; inset: 0 auto 0 0; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.ebar .t b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--warning); }
+.ebar span:last-child { text-align: right; }
+.sv-note { margin-top: 14px; font: 400 11px/1.6 var(--mono); color: var(--muted); }
+.sv-note.warn { color: var(--warning); }
+.sv-note b { color: var(--fg); font-weight: 500; }
+.sv-table { width: 100%; border-collapse: collapse; font: 400 12px var(--mono); }
+.sv-table th { padding: 6px 8px 10px 0; text-align: left; font: 500 9px var(--mono); letter-spacing: .1em; color: var(--muted); border-bottom: 1px solid var(--border-soft); }
+.sv-table td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--border-soft); }
+.sv-radar { width: 100%; height: auto; }
+.sv-radar text { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+.pill2 { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; font: 500 9px var(--mono); letter-spacing: .08em; }
+
+/* ---------- gallery + lightbox ---------- */
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.gallery figure { position: relative; border: 1px solid var(--border-soft); background: var(--card); cursor: zoom-in; overflow: hidden; transition: border-color .2s; }
+.gallery figure:hover { border-color: var(--primary); }
+.gallery figure.wide { grid-column: span 2; }
+.gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; background: #fff; transition: transform .4s; }
+.gallery figure.dark img { background: #000; }
+.gallery figure:hover img { transform: scale(1.03); }
+.gallery figcaption { padding: 12px 14px; font: 400 11px/1.5 var(--mono); color: var(--muted); }
+.gallery figcaption b { display: block; margin-bottom: 4px; font: 600 12px var(--mono); color: var(--fg); letter-spacing: .04em; }
+.gallery .src { position: absolute; top: 10px; left: 10px; padding: 3px 8px; background: rgba(0,0,0,.75); font: 500 9px var(--mono); letter-spacing: .1em; color: var(--primary); }
+.lb { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 40px; background: rgba(3,5,3,.94); cursor: zoom-out; }
+.lb[hidden] { display: none; }
+.lb figure { max-width: min(1600px, 94vw); }
+.lb img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; background: #fff; }
+.lb figcaption { margin-top: 14px; text-align: center; font: 400 12px/1.6 var(--mono); color: var(--muted); }
+.lb figcaption b { color: var(--fg); }
+.lb-x { position: absolute; top: 24px; right: 30px; font: 500 11px var(--mono); letter-spacing: .14em; color: var(--muted); }
+
+/* ---------- digital: Verilog modules ---------- */
+.vmods { display: grid; gap: 16px; margin-bottom: 20px; }
+.vmod { border: 1px solid var(--border-soft); background: var(--card); }
+.vmod-h { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-bottom: 1px solid var(--border-soft); }
+.vmod-h h4 { font-size: 20px; font-weight: 700; letter-spacing: .03em; }
+.vmod-h p { font: 400 11px var(--mono); color: var(--muted); }
+.vmod-h .res { margin-left: auto; text-align: right; font: 500 11px var(--mono); }
+.vmod-h .res b { display: block; font: 600 16px var(--mono); letter-spacing: .08em; }
+.vmod-h .res.pass b { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+.vmod-h .res.plan b { color: var(--warning); }
+.wave { display: block; width: 100%; height: auto; background: oklch(11% .005 140); }
+.vmod-tabs { display: flex; gap: 6px; padding: 10px 18px; border-top: 1px solid var(--border-soft); }
+.vmod-tabs button { padding: 7px 12px; border: 1px solid var(--border-soft); font: 500 10px var(--mono); letter-spacing: .1em; color: var(--muted); }
+.vmod-tabs button.on { color: var(--primary); border-color: var(--primary); background: var(--primary-dim); }
+.vmod-tabs a { margin-left: auto; align-self: center; font: 500 10px var(--mono); letter-spacing: .08em; color: var(--muted); }
+.vmod-tabs a:hover { color: var(--primary); }
+.code { max-height: 360px; overflow: auto; margin: 0; padding: 16px 18px; border-top: 1px solid var(--border-soft); background: oklch(10% .004 140); font: 400 12px/1.6 var(--mono); color: #cfd8c8; white-space: pre; }
+.code .kw { color: var(--primary); } .code .cm { color: #6f7d6a; } .code .nu { color: var(--warning); } .code .ok { color: var(--primary); } .code .bad { color: var(--danger); }
+.vmod-plan { padding: 22px 18px; font: 400 12px/1.7 var(--mono); color: var(--muted); }
+@media (max-width: 1100px) { .kpis { grid-template-columns: 1fr 1fr; } .sv-grid, .sv-grid.tdoa { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } .gallery figure.wide { grid-column: auto; } .ebar { grid-template-columns: 110px 1fr 56px; } }

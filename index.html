@@ -287,6 +287,32 @@
         </div>
       </div>
     </section>
+    <section class="panel" style="margin-bottom:16px">
+      <div class="ph"><h3><svg><use href="#i-shield"/></svg>Detection verification · MATLAB → Simulink</h3><span class="tag">Team export · 18 Nov · stereo INMP441 recordings</span></div>
+      <div class="kpis" id="sv-kpis"></div>
+      <div class="sv-grid">
+        <div>
+          <div class="sv-h">High-band energy (3.5–6 kHz share) · median per recording</div>
+          <div id="sv-energy"></div>
+          <p class="sv-note">Drone playback sits far above the 15 % exploratory threshold; fan and room stay below it. A window is <b>confirmed</b> after 3 consecutive qualified windows.</p>
+        </div>
+        <div>
+          <div class="sv-h">Synthetic limitation test</div>
+          <table class="sv-table" id="sv-synth"></table>
+          <p class="sv-note warn">A pure 4.5 kHz tone also passes the energy rule — the reason STEREON adds the TinyML classifier, which recognises the drone's harmonic pattern rather than raw band energy.</p>
+        </div>
+      </div>
+    </section>
+    <section class="panel" style="margin-bottom:16px">
+      <div class="ph"><h3><svg><use href="#i-target"/></svg>Direction finding · raw stereo TDOA</h3><span class="tag">GCC lag → θ = arcsin(c·Δt / d)</span></div>
+      <div class="sv-grid tdoa">
+        <svg id="sv-radar" viewBox="0 0 420 240" class="sv-radar"></svg>
+        <div>
+          <table class="sv-table" id="sv-tdoa"></table>
+          <p class="sv-note">One sample at 16 kHz = 62.5 µs ≈ 8.8° near broadside. All three test positions landed on the correct side of the array; filename "up" was recorded with the source on the left.</p>
+        </div>
+      </div>
+    </section>
     <div class="grid row-power">
       <section class="panel">
         <div class="ph"><h3><svg><use href="#i-code"/></svg>Analysis model</h3><span class="tag">Signals &amp; systems</span></div>
@@ -303,8 +329,8 @@
         <div id="matlab"><div class="empty"><svg><use href="#i-file"/></svg><h4>No analysed recording</h4><p>MATLAB / Simulink report not found</p></div></div>
       </section>
     </div>
-    <div class="sec-h"><span><svg><use href="#i-pulse"/></svg>MATLAB plots</span><span class="tag">Analysis assets</span></div>
-    <div class="plots" data-plots="sig"></div>
+    <div class="sec-h"><span><svg><use href="#i-pulse"/></svg>MATLAB &amp; Simulink figures</span><span class="tag">Click to enlarge</span></div>
+    <div class="gallery" id="gallery"></div>
   </main>
 
   <!-- ===================================================== DIGITAL (hidden) -->
@@ -331,8 +357,8 @@
         </div>
       </section>
     </div>
-    <div class="sec-h"><span><svg><use href="#i-code"/></svg>Verilog simulation</span><span class="tag">Icarus / verification artifacts</span></div>
-    <div class="vsim" data-plots="dig"></div>
+    <div class="sec-h"><span><svg><use href="#i-code"/></svg>Verilog verification</span><span class="tag">Icarus Verilog 12 · self-checking testbenches</span></div>
+    <div class="vmods" id="vmods"></div>
   </main>
 
   <section class="log" id="log" data-open="false">
@@ -395,6 +421,7 @@
 </div>
 <div class="fx-scan" aria-hidden="true"></div>
 <div class="fx-vig" aria-hidden="true"></div>
+<div class="lb" id="lb" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button class="lb-x" id="lb-x">✕ CLOSE</button></div>
 <script src="app.js"></script>
 </body>
 </html>

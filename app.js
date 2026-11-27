@@ -50,6 +50,8 @@ function route(path, push) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.route === path));
   document.title = 'STEREON · ' + TITLES[path];
   document.body.classList.toggle('cmdview', path === '/');
+  if (path === '/signals' && !$('gallery').childElementCount) { renderGallery(); loadSignalsData(); }
+  if (path === '/digital') { loadVerilog(); requestAnimationFrame(() => { for (const k in vstate) drawWave(k); }); }
   scrollTo(0, 0);
   render();
 }
@@ -401,6 +403,7 @@ function slots() {
     return `<div class="plot" data-key="${key}">${saved ? `<img src="${saved}" alt="${title}">` : `<svg><use href="#i-img"/></svg><h4>${title}</h4><p>Awaiting analysis image</p>`}
       <label><svg><use href="#i-up"/></svg>${saved ? 'Replace' : 'Add image'}<input type="file" accept="image/*"></label></div>`;
   };
+  if (!document.querySelector('[data-plots="sig"]')) return;
   document.querySelector('[data-plots="sig"]').innerHTML = [['spectrogram', 'Spectrogram'], ['spectrum', 'Spectrum'], ['xcorr', 'Cross-correlation']].map(([k, t]) => make(k, t)).join('');
   document.querySelector('[data-plots="dig"]').innerHTML = [['i2s', 'I²S receiver'], ['fsm', 'Detector FSM'], ['pwm', 'Servo PWM']].map(([k, t]) =>
     `<div><div class="vcard"><div class="h"><h4>${t}</h4><span>${store.get('stereon-img-v-' + k) ? 'WAVEFORM LOADED' : 'NOT VERIFIED'}</span></div>${make('v-' + k, t + ' waveform')}</div><p class="vnote">Icarus waveform and PASS / FAIL report</p></div>`).join('');
@@ -917,6 +920,177 @@ function cmdLoop(now) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(x, y + sy * k2); c.lineTo(x, y); c.lineTo(x + sx * k2, y); c.stroke(); }
 }
 requestAnimationFrame(cmdLoop);
+
+
+// ---------------------------------------------------------------- signals & systems: real MATLAB / Simulink results
+const FIGS = [
+  { f: 'matlab-dashboard.webp', t: 'MATLAB engineering dashboard', d: 'Real stereo INMP441 WAV (phone drone playback): filtering, FFT, spectrogram, Welch PSD, high-band power, detector decisions, TDOA angle.', src: 'MATLAB', wide: true, dark: true },
+  { f: 'simulink-logic-match.webp', t: 'MATLAB vs Simulink decision logic', d: 'High-band power per window for drone playback, fan and room; Simulink reproduces every MATLAB decision.', src: 'SIMULINK' },
+  { f: 'lti-validated.webp', t: 'Theory ↔ real WAV (LTI)', d: 'Butterworth response, poles inside the unit circle (max |p| = 0.986), impulse response, convolution error 7.3e-16, TDOA grid.', src: 'MATLAB', dark: true },
+  { f: 'spectrogram.webp', t: 'Spectrogram & Welch PSD', d: 'Real BetaFPV hover shows harmonics near 1.1 kHz and 2.2 kHz; exhibition crowd noise is broadband.', src: 'POSTER FIG.', dark: true },
+  { f: 'butterworth.webp', t: 'Band-pass filter design', d: '0.3–1.2 kHz Butterworth band-pass for the direction path; all poles inside the unit circle (max |p| = 0.972), so the filter is stable.', src: 'POSTER FIG.', dark: true },
+  { f: 'xcorr.webp', t: 'Cross-correlation per position', d: 'Normalised xcorr(L,R): peaks at k = −3, +1, +4 samples → θ ≈ −27°, +9°, +38°.', src: 'POSTER FIG.', dark: true },
+  { f: 'tdoa-evidence.webp', t: 'Raw stereo TDOA evidence', d: 'Same three recordings exported by the MATLAB pipeline with projected angles.', src: 'MATLAB', wide: true },
+  { f: 'verification.webp', t: 'Verification summary', d: 'Direction agreement by passband, and MATLAB vs Simulink confirmed windows: 0 mismatches.', src: 'POSTER FIG.', dark: true },
+  { f: 'tinyml.webp', t: 'TinyML drone score (Edge Impulse)', d: 'Mean model score per recording type as drawn on the poster (alert line 0.60 in this figure).', src: 'POSTER FIG.', dark: true },
+  { f: 'block.webp', t: 'System block diagram', d: 'Two parallel paths from the I²S microphones: TinyML detection and GCC-PHAT direction to the servo.', src: 'POSTER FIG.', wide: true, dark: true },
+];
+function openLightbox(src, cap) { $('lb-img').src = src; $('lb-cap').innerHTML = cap; $('lb').hidden = false; }
+$('lb').onclick = () => { $('lb').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('lb').hidden = true; });
+function renderGallery() {
+  $('gallery').innerHTML = FIGS.map((g, i) => `<figure class="${g.wide ? 'wide' : ''} ${g.dark ? 'dark' : ''}" data-i="${i}"><span class="src">${g.src}</span><img src="img/${g.f}" alt="${g.t}" loading="lazy"><figcaption><b>${g.t}</b>${g.d}</figcaption></figure>`).join('');
+  $('gallery').onclick = e => { const f = e.target.closest('figure'); if (!f) return; const g = FIGS[+f.dataset.i]; openLightbox('img/' + g.f, `<b>${g.t}</b> · ${g.d}`); };
+}
+async function loadSignalsData() {
+  let S; try { S = await fetch('data/signals.json').then(r => r.json()); } catch { return; }
+  const dr = S.recordings[0], neg = S.recordings.slice(1);
+  const totalW = S.recordings.reduce((a, r) => a + r.windows, 0), mism = S.recordings.reduce((a, r) => a + r.mismatches, 0);
+  const negConf = neg.reduce((a, r) => a + r.confirmed, 0), negW = neg.reduce((a, r) => a + r.windows, 0);
+  $('sv-kpis').innerHTML = `
+    <div><span class="lbl">Drone playback detected</span><b class="ok">${dr.confirmed}<small>/ ${dr.windows} windows</small></b><p>${dr.file} · 1-second windows</p></div>
+    <div><span class="lbl">First confirmation</span><b class="ok">${dr.firstConfirm_s}<small>s</small></b><p>after the 3-window persistence rule</p></div>
+    <div><span class="lbl">False confirmations</span><b class="${negConf ? 'alarm' : 'ok'}">${negConf}<small>/ ${negW} windows</small></b><p>fan noise + room background</p></div>
+    <div><span class="lbl">MATLAB ↔ Simulink</span><b class="${mism ? 'alarm' : 'ok'}">${mism}<small>mismatches</small></b><p>${totalW} windows compared · decisions identical</p></div>`;
+  const max = 40;
+  $('sv-energy').innerHTML = S.recordings.map(r => `<div class="ebar"><span>${r.label}</span><span class="t"><i data-w="${Math.min(100, r.medianHighBand / max * 100)}" style="background:${r.medianHighBand >= 15 ? 'var(--primary)' : 'var(--signal)'}"></i><b style="left:${15 / max * 100}%"></b></span><span>${r.medianHighBand.toFixed(1)} %</span></div>`).join('')
+    + `<div class="ebar" style="margin-top:-4px"><span></span><span class="mut" style="font-size:9px;padding-left:${15 / max * 100 - 3}%"><span class="warn">▲ 15 % threshold</span></span><span></span></div>`;
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('#sv-energy i').forEach(i => i.style.width = i.dataset.w + '%'), 60));
+  $('sv-synth').innerHTML = '<tr><th>INPUT</th><th>HIGH BAND</th><th>MATLAB</th><th>SIMULINK</th></tr>' + S.synthetic.map(x =>
+    `<tr><td>${x.input}</td><td>${x.medianHighBand < 0.01 ? '0.0' : x.medianHighBand.toFixed(1)} %</td><td class="${x.matlab ? 'warn' : ''}">${x.matlab} confirmed</td><td class="${x.simulink ? 'warn' : ''}">${x.simulink} confirmed</td></tr>`).join('');
+  $('sv-tdoa').innerHTML = '<tr><th>POSITION</th><th>LAG</th><th>Δt</th><th>PEAK</th><th>ANGLE</th><th></th></tr>' + S.tdoa.map(x => {
+    const ok = (x.expected === 'LEFT' && x.angle < -10) || (x.expected === 'RIGHT' && x.angle > 10) || (x.expected === 'CENTER' && Math.abs(x.angle) <= 10);
+    return `<tr><td>${x.expected}</td><td>${x.lag > 0 ? '+' : ''}${x.lag}</td><td>${x.tdoa_us > 0 ? '+' : ''}${x.tdoa_us} µs</td><td>${x.corr.toFixed(2)}</td><td class="sig">${x.angle > 0 ? '+' : ''}${x.angle.toFixed(1)}°</td><td><span class="pill2 ${ok ? 'ok' : 'warn'}">${ok ? 'CORRECT SIDE' : 'CHECK'}</span></td></tr>`; }).join('');
+  // mini radar of the three measured bearings
+  const sv = $('sv-radar'); sv.innerHTML = ''; const cx = 210, cy = 215, R = 180, G = 'oklch(83% .17 135)';
+  const P = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  svg('path', { d: `M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy} Z`, fill: 'oklch(69% .15 135 / .05)', stroke: G, 'stroke-width': 2 }, sv);
+  for (const f of [.33, .66]) svg('path', { d: `M${cx - R * f} ${cy} A${R * f} ${R * f} 0 0 1 ${cx + R * f} ${cy}`, fill: 'none', stroke: G, 'stroke-opacity': .2 }, sv);
+  for (let a = -90; a <= 90; a += 45) { const [x, y] = P(a, R), [x2, y2] = P(a, R + 16); svg('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: G, 'stroke-opacity': .08 }, sv); const t = svg('text', { x: x2, y: y2 + 4, 'text-anchor': 'middle' }, sv); t.textContent = (a > 0 ? '+' : '') + a + '°'; }
+  S.tdoa.forEach((x, i) => {
+    const col = ['oklch(79% .09 205)', 'oklch(83% .17 135)', 'oklch(81% .145 83)'][i], [px, py] = P(x.angle, R * 0.86);
+    svg('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }, sv);
+    svg('circle', { cx: px, cy: py, r: 6, fill: col }, sv);
+    const t = svg('text', { x: px + (x.angle > 0 ? 10 : -10), y: py - 8, 'text-anchor': x.angle > 0 ? 'start' : 'end', style: 'fill:' + col + ';font-size:11px' }, sv);
+    t.textContent = x.expected + ' ' + (x.angle > 0 ? '+' : '') + x.angle.toFixed(0) + '°';
+  });
+  svg('circle', { cx, cy, r: 5, fill: G }, sv);
+  const ml = svg('text', { x: cx - R, y: cy + 18, 'text-anchor': 'middle', style: 'fill:' + G }, sv); ml.textContent = 'MIC L';
+  const mr = svg('text', { x: cx + R, y: cy + 18, 'text-anchor': 'middle', style: 'fill:' + G }, sv); mr.textContent = 'MIC R';
+}
+
+// ---------------------------------------------------------------- digital logic: real Icarus Verilog results
+function parseVCD(txt) {
+  const vars = {}, changes = {}, scope = []; let ts = '1ps', t = 0, end = 0, defs = true;
+  const tok = txt.split(/\s+/); let i = 0;
+  while (i < tok.length) {
+    const w = tok[i++]; if (!w) continue;
+    if (defs) {
+      if (w === '$timescale') { ts = ''; while (tok[i] !== '$end') ts += tok[i++]; i++; }
+      else if (w === '$scope') { scope.push(tok[i + 1]); i += 3; }
+      else if (w === '$upscope') { scope.pop(); i++; }
+      else if (w === '$var') { const width = +tok[i + 1], id = tok[i + 2], name = tok[i + 3]; let j = i + 4; while (tok[j] !== '$end') j++; i = j + 1;
+        const full = scope.join('.') + '.' + name; vars[full] = { id, width, name, depth: scope.length }; changes[id] ??= []; }
+      else if (w === '$enddefinitions') { defs = false; i++; }
+      continue;
+    }
+    if (w[0] === '#') { t = +w.slice(1); end = Math.max(end, t); }
+    else if (w[0] === 'b' || w[0] === 'B') { const v = w.slice(1), id = tok[i++]; changes[id]?.push([t, v]); }
+    else if (w[0] === 'r' || w[0] === 'R') { i++; }
+    else if (w[0] === '$') { if (w !== '$dumpvars' && w !== '$end') { while (i < tok.length && tok[i] !== '$end') i++; i++; } }
+    else { const v = w[0], id = w.slice(1); changes[id]?.push([t, v]); }
+  }
+  const unit = { s: 1, ms: 1e-3, us: 1e-6, ns: 1e-9, ps: 1e-12, fs: 1e-15 }, m = ts.match(/(\d+)(\w+)/);
+  return { vars, changes, end, tsSec: m ? +m[1] * unit[m[2]] : 1e-12 };
+}
+const toSigned = (bin, w) => { let n = parseInt(bin.replace(/[xz]/gi, '0'), 2); if (bin.length >= w && bin[0] === '1') n -= 2 ** w; return n; };
+const VMODS = [
+  { key: 'fsm', name: 'Detector FSM', file: 'detector_fsm.v', tb: 'tb_fsm.v', vcd: 'fsm.vcd', log: 'fsm.log',
+    desc: 'Moore state machine: 3 consecutive hits confirm a drone, 4 misses drop it. Drives buzzer and servo enable.',
+    sigs: [['tb_fsm.clk', 'clk'], ['tb_fsm.enable', 'enable'], ['tb_fsm.hit', 'hit'], ['tb_fsm.angle_valid', 'angle_valid'], ['tb_fsm.state', 'state[2:0]', v => NAMES[parseInt(v, 2)] ?? v], ['tb_fsm.buzzer', 'buzzer', null, 'alarm'], ['tb_fsm.servo_en', 'servo_en']] },
+  { key: 'i2s', name: 'I²S receiver', file: 'i2s_rx.v', tb: 'tb_i2s.v', vcd: 'i2s.vcd', log: 'i2s.log',
+    desc: 'Deserialises the two INMP441 microphones (Philips I²S, 64 BCLK per frame, 24-bit two’s complement, MSB first).',
+    sigs: [['tb.bclk', 'bclk'], ['tb.ws', 'ws (L/R)'], ['tb.sd', 'sd'], ['tb.dut.cnt', 'bit count', v => parseInt(v, 2)], ['tb.left', 'left[23:0]', v => toSigned(v, 24)], ['tb.right', 'right[23:0]', v => toSigned(v, 24)], ['tb.valid', 'valid', null, 'alarm']] },
+];
+const vstate = {};
+function hl(src) {
+  const esc = src.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return esc.replace(/(\/\/[^\n]*)|\b(module|endmodule|input|output|wire|reg|always|begin|end|if|else|case|endcase|assign|parameter|localparam|posedge|negedge|initial|integer|function|endfunction|for)\b|(\b\d+'[sd]?[bdh][0-9a-fA-F_]+|\b\d+\b)/g,
+    (m, c, k, n) => c ? `<span class="cm">${c}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nu">${n}</span>`);
+}
+async function loadVerilog() {
+  const box = $('vmods'); if (!box || box.dataset.done) return; box.dataset.done = '1';
+  box.innerHTML = VMODS.map(m => `<div class="vmod" id="vm-${m.key}">
+      <div class="vmod-h"><div><h4>${m.name}</h4><p>${m.desc}</p></div><div class="res" id="vm-${m.key}-res"><span class="lbl">Testbench</span><b>…</b></div></div>
+      <canvas class="wave" id="vm-${m.key}-wave" height="10"></canvas>
+      <div class="vmod-tabs"><button class="on" data-v="wave">WAVEFORM</button><button data-v="src">${m.file}</button><button data-v="tb">${m.tb}</button><button data-v="log">SIM LOG</button><a href="data/sim/${m.vcd}" download>⬇ ${m.vcd}</a></div>
+      <pre class="code" id="vm-${m.key}-code" hidden></pre></div>`).join('')
+    + `<div class="vmod"><div class="vmod-h"><div><h4>Servo PWM</h4><p>50 Hz pulse generator for the MG90S mast (1–2 ms pulse from the bearing).</p></div><div class="res plan"><span class="lbl">Status</span><b>PLANNED</b></div></div>
+       <div class="vmod-plan">Not written yet. On the ESP32 the servo is driven by the LEDC hardware PWM; a Verilog version would complete the digital chain I²S receiver → detector FSM → PWM shown on the poster.</div></div>`;
+  for (const m of VMODS) {
+    const [vcd, src, tb, log] = await Promise.all([m.vcd, m.file, m.tb, m.log].map(f => fetch('data/sim/' + f).then(r => r.ok ? r.text() : '').catch(() => '')));
+    vstate[m.key] = { m, vcd: vcd ? parseVCD(vcd) : null, src, tb, log, cursor: null };
+    const pass = /ALL TESTS PASSED/.test(log), checks = (log.match(/\bok\b|\bPASS\b/g) || []).length;
+    $(`vm-${m.key}-res`).className = 'res ' + (pass ? 'pass' : 'plan');
+    $(`vm-${m.key}-res`).innerHTML = `<span class="lbl">Testbench · ${checks} checks</span><b>${pass ? '✓ ALL TESTS PASSED' : 'NO RESULT'}</b>`;
+    const el = $(`vm-${m.key}`), code = $(`vm-${m.key}-code`), cv = $(`vm-${m.key}-wave`);
+    el.querySelector('.vmod-tabs').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      el.querySelectorAll('.vmod-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      const v = b.dataset.v; cv.hidden = v !== 'wave'; code.hidden = v === 'wave';
+      if (v === 'src') code.innerHTML = hl(src); if (v === 'tb') code.innerHTML = hl(tb);
+      if (v === 'log') code.innerHTML = log.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/^(ok .*|.*PASS.*)$/gm, '<span class="ok">$1</span>').replace(/^(FAIL.*|.*ERRORS.*)$/gm, '<span class="bad">$1</span>');
+      if (v === 'wave') drawWave(m.key);
+    };
+    cv.onmousemove = e => { const r = cv.getBoundingClientRect(); vstate[m.key].cursor = (e.clientX - r.left) / r.width; drawWave(m.key); };
+    cv.onmouseleave = () => { vstate[m.key].cursor = null; drawWave(m.key); };
+    drawWave(m.key);
+  }
+}
+function drawWave(key) {
+  const st = vstate[key]; if (!st?.vcd) return;
+  const cv = $(`vm-${key}-wave`), W = cv.clientWidth; if (!W) return;
+  const dpr = devicePixelRatio || 1, rowH = 34, top = 26, H = top + st.m.sigs.length * rowH + 24;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const X0 = 200, X1 = W - 16, end = st.vcd.end || 1, X = t => X0 + t / end * (X1 - X0), G = '#a6e35f', S = '#7cc7d6';
+  const cursorT = st.cursor == null ? null : Math.max(0, Math.min(end, (st.cursor * W - X0) / (X1 - X0) * end));
+  c.font = '11px "IBM Plex Mono", monospace';
+  // time axis
+  const secs = end * st.vcd.tsSec, unit = secs < 2e-6 ? ['ns', 1e9] : secs < 2e-3 ? ['µs', 1e6] : ['ms', 1e3];
+  c.fillStyle = '#6f7d6a'; c.textAlign = 'center';
+  for (let k = 0; k <= 10; k++) { const x = X0 + k / 10 * (X1 - X0); c.fillRect(x, top - 6, 1, 4); c.fillText((k / 10 * secs * unit[1]).toFixed(secs * unit[1] < 20 ? 1 : 0) + ' ' + unit[0], x, top - 10); }
+  st.m.sigs.forEach(([path, label, fmt, tone], r) => {
+    const v = st.vcd.vars[path], y = top + r * rowH + 8, hi = y + 4, lo = y + rowH - 14;
+    c.fillStyle = '#c8d2c0'; c.textAlign = 'left'; c.fillText(label, 14, y + 14);
+    c.strokeStyle = 'rgba(166,227,95,.08)'; c.beginPath(); c.moveTo(X0, y + rowH - 8); c.lineTo(X1, y + rowH - 8); c.stroke();
+    if (!v) return;
+    const ch = st.vcd.changes[v.id] || [], col = tone === 'alarm' ? '#ff5a4f' : v.width > 1 ? S : G;
+    const valAt = t => { let val = 'x'; for (const [tt, vv] of ch) { if (tt > t) break; val = vv; } return val; };
+    c.strokeStyle = col; c.lineWidth = 1.5;
+    if (v.width === 1) {
+      c.beginPath(); let prevY = null;
+      ch.forEach(([t, val], k) => {
+        const x = X(t), nx = k + 1 < ch.length ? X(ch[k + 1][0]) : X1, yy = val === '1' ? hi : val === '0' ? lo : (hi + lo) / 2;
+        if (prevY == null) c.moveTo(x, yy); else c.lineTo(x, yy);
+        c.lineTo(nx, yy); prevY = yy;
+      }); c.stroke();
+    } else {
+      ch.forEach(([t, val], k) => {
+        const x = X(t), nx = k + 1 < ch.length ? X(ch[k + 1][0]) : X1, m = Math.min(4, (nx - x) / 2);
+        c.beginPath(); c.moveTo(x, (hi + lo) / 2); c.lineTo(x + m, hi); c.lineTo(nx - m, hi); c.lineTo(nx, (hi + lo) / 2); c.lineTo(nx - m, lo); c.lineTo(x + m, lo); c.closePath(); c.stroke();
+        const txt = String(fmt ? fmt(val) : parseInt(val, 2));
+        if (nx - x > c.measureText(txt).width + 12) { c.fillStyle = col; c.fillText(txt, x + 6, (hi + lo) / 2 + 4); }
+      });
+    }
+    if (cursorT != null) { const val = valAt(cursorT), txt = String(fmt ? fmt(val) : v.width > 1 ? parseInt(val, 2) : val);
+      c.fillStyle = '#0b0f0b'; c.fillRect(X0 - 84, y + 2, 80, 18); c.fillStyle = '#ffffff'; c.textAlign = 'right'; c.fillText(txt.slice(0, 9), X0 - 8, y + 15); }
+  });
+  if (cursorT != null) { const x = X(cursorT); c.strokeStyle = '#ffb020'; c.lineWidth = 1; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, top - 4); c.lineTo(x, H - 18); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#ffb020'; c.textAlign = 'center'; c.fillText((cursorT * st.vcd.tsSec * unit[1]).toFixed(2) + ' ' + unit[0], x, H - 6); }
+  else { c.fillStyle = '#6f7d6a'; c.textAlign = 'right'; c.fillText('hover to read values · real VCD from Icarus Verilog', X1, H - 6); }
+}
+addEventListener('resize', () => { for (const k in vstate) drawWave(k); });
 
 // ---------------------------------------------------------------- start
 paintPause(); paintAudio(); slots(); boot();
