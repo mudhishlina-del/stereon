@@ -1,0 +1,909 @@
+// STEREON console v2 — rebuilt from the Lovable design.
+// Data comes from server.mjs: /api/device (latest ESP32 frame), /api/fsm (detector FSM + history), /api/events, /api/matlab.
+
+// ---------------------------------------------------------------- editable circuit estimates
+// Exhibition estimates, NOT measured telemetry. Replace with your multimeter readings.
+const CIRCUIT = {
+  battery_V: 7.62,
+  capacity_mAh: 2000,
+  regulator_efficiency: 0.9,
+  usable_battery: 0.8,
+  loads: [
+    { name: 'ESP32-S3',    rail: '3.3 V', V: 3.31, mA: 180, color: 'var(--primary)' },
+    { name: 'Microphones', rail: '3.3 V', V: 3.31, mA: 3,   color: 'var(--signal)' },
+    { name: 'MG90S servo', rail: '5 V',   V: 5.02, mA: 250, color: 'var(--warning)' },
+    { name: 'TFT',         rail: '3.3 V', V: 3.30, mA: 60,  color: 'var(--primary)' },
+    { name: 'Buzzer',      rail: '3.3 V', V: 3.29, mA: 30,  color: 'var(--signal)' },
+    { name: 'SD card',     rail: '3.3 V', V: 3.30, mA: 45,  color: 'var(--warning)' },
+  ],
+};
+
+// Tactical map. heading_deg = compass direction the sensor's front (0° bearing) faces on the map.
+// Drop a top-down satellite screenshot named map.jpg into this folder to use it as the background (works offline).
+const MAP = { heading_deg: 0, label: 'STEREON · SENSOR 01', site: 'EXHIBITION BOOTH' };
+
+const NAMES = ['IDLE', 'LISTENING', 'CANDIDATE', 'CONFIRMED', 'TRACKING'];
+const TONE = ['idle', 'ok', 'warn', 'alarm', 'alarm'];
+const THREAT = [['—', 'idle'], ['CLEAR', 'ok'], ['ELEVATED', 'warn'], ['HIGH', 'alarm'], ['HIGH', 'alarm']];
+const BADGE = ['STANDBY', 'SYSTEM NORMAL', 'VERIFYING', 'ALARM ACTIVE', 'ALARM ACTIVE'];
+const $ = id => document.getElementById(id);
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const fmtA = a => (a >= 0 ? '+' : '−') + Math.abs(a).toFixed(0) + '°';
+const hms = d => pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+let paused = false, dev, fsm, events = [], prevState;
+const hud = { open: false, since: 0, lostAt: null, angle: null, dismissed: false };
+
+// ---------------------------------------------------------------- routing (signals + digital are hidden: URL or keys 3/4 only)
+const ROUTES = ['/', '/circuit', '/signals', '/digital', '/detail'];
+const TITLES = { '/': 'Live Operations', '/circuit': 'Circuit & Hardware', '/signals': 'Signals & Systems', '/digital': 'Digital Logic', '/detail': 'Live Detail' };
+let curRoute = '/';
+const hashRoute = () => (location.hash.replace(/^#/, '') || '/');
+function route(path, push) {
+  if (!ROUTES.includes(path)) path = '/';
+  curRoute = path;
+  if (push && hashRoute() !== path) { history.pushState(null, '', '#' + path); }
+  document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== path);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.route === path));
+  document.title = 'STEREON · ' + TITLES[path];
+  document.body.classList.toggle('cmdview', path === '/');
+  scrollTo(0, 0);
+  render();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-route], a.brand');
+  if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); route(a.getAttribute('href').replace(/^#/, ''), true); }
+});
+addEventListener('popstate', () => route(hashRoute()));
+addEventListener('hashchange', () => { if (hashRoute() !== curRoute) route(hashRoute()); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return closeAlert();
+  if (e.target.closest('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const r = ROUTES[Number(e.key) - 1];
+  if (r) route(r, true);
+});
+
+// ---------------------------------------------------------------- controls
+function paintPause() {
+  document.querySelectorAll('.js-pause').forEach(b => b.innerHTML = paused
+    ? '<svg><use href="#i-play"/></svg>Resume feed' : '<svg><use href="#i-pause"/></svg>Pause feed');
+}
+document.querySelectorAll('.js-pause').forEach(b => b.onclick = () => { paused = !paused; paintPause(); render(); });
+document.querySelectorAll('.js-full').forEach(b => b.onclick = () =>
+  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+$('log-head').onclick = () => { const l = $('log'); l.dataset.open = l.dataset.open === 'true' ? 'false' : 'true'; };
+$('hud-close').onclick = () => closeAlert();
+function closeAlert() { $('cmd-wrap').classList.remove('zoom'); hud.zoomed = false; if ($('hud').hidden) return; $('hud').hidden = true; hud.open = false; hud.dismissed = true; siren(false); }
+
+// ---------------------------------------------------------------- siren (off by default; browsers need a click first)
+let audioOn = store.get('stereon-siren') === '1', actx, sirenNodes;
+function paintAudio() { for (const id of ['audio', 'c-siren']) { $(id).textContent = audioOn ? '🔊 SIREN ON' : '🔇 SIREN OFF'; $(id).classList.toggle('on', audioOn); } }
+$('c-siren').onclick = () => $('audio').click();
+$('audio').onclick = () => { audioOn = !audioOn; store.set('stereon-siren', audioOn ? '1' : '0'); paintAudio(); if (!audioOn) siren(false); };
+function siren(on) {
+  if (!on) { sirenNodes?.forEach(n => { try { n.stop(); } catch {} }); sirenNodes = null; return; }
+  if (!audioOn || sirenNodes) return;
+  try {
+    actx ??= new AudioContext(); actx.resume();
+    const o = actx.createOscillator(), lfo = actx.createOscillator(), lg = actx.createGain(), g = actx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 760; lfo.type = 'square'; lfo.frequency.value = 2.2; lg.gain.value = 180; g.gain.value = 0.05;
+    lfo.connect(lg).connect(o.frequency); o.connect(g).connect(actx.destination); o.start(); lfo.start();
+    sirenNodes = [o, lfo];
+    setTimeout(() => siren(false), 4000);
+  } catch {}
+}
+
+// ---------------------------------------------------------------- clocks
+setInterval(() => {
+  const n = new Date();
+  $('clk-l').textContent = hms(n);
+  $('clk-z').textContent = pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes()) + ':' + pad(n.getUTCSeconds());
+}, 250);
+
+
+// ---------------------------------------------------------------- data source
+// 1. Served by server.mjs (localhost)      -> its /api (live ESP32 or server demo)
+// 2. Public site (GitHub Pages) + laptop running start_dashboard.bat -> http://localhost:8080/api
+// 3. Public site, no laptop server         -> built-in demo feed in this page
+const LOCAL = 'http://localhost:8080';
+const SRC = { mode: 'connecting', base: '' };
+const onLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '8080';
+function apiFetch(path) {
+  if (SRC.mode === 'browser-demo') return Promise.reject(new Error('no server'));
+  return fetch(SRC.base + path, { signal: AbortSignal.timeout(4000) });
+}
+async function connect() {
+  if (onLocal) { SRC.mode = 'server'; SRC.base = ''; return; }
+  try {
+    const r = await fetch(LOCAL + '/api/fsm', { signal: AbortSignal.timeout(1500) });
+    if (r.ok) { SRC.mode = 'server'; SRC.base = LOCAL; return; }
+  } catch {}
+  SRC.mode = 'browser-demo';
+}
+// re-check every 20 s so the public page switches to live data once the laptop server starts
+setInterval(async () => { if (onLocal || SRC.mode === 'server') return; await connect(); if (SRC.mode === 'server') { loadRuns(); loadMatlab(); } }, 20000);
+
+// Built-in demo feed (same 70 s script and detector logic as server.mjs demo mode)
+const demo = (() => {
+  const start = Date.now(); let confirm = 0, servo = 90, lastSec = -1;
+  const f = { link: 'live', simulated: true, state: 0, hitCnt: 0, missCnt: 0, ticks: 0, history: [], source: 'SIMULATED FEED' };
+  const ev = [{ id: 0, at: Date.now(), level: 'info', text: 'CONSOLE START · DEMO MODE (built-in simulated feed)' }];
+  let d = {};
+  const log = (level, text) => { ev.push({ id: ev.length, at: Date.now(), level, text }); if (ev.length > 200) ev.shift(); };
+  function status() {
+    const up = Date.now() - start, s = (up / 1000) % 70, n = () => Math.random() - 0.5;
+    let score = 0.04 + 0.04 * Math.random(), angle = 8 * n(), valid = false, level = 22;
+    if (s >= 9 && s < 10) { score = 0.81; level = 60; }
+    if (s >= 20 && s < 46) { const p = (s - 20) / 26; score = 0.78 + 0.18 * Math.random(); angle = -48 + 85 * p + 4 * n(); valid = Math.random() > 0.12; level = 70 + 30 * Math.sin(Math.PI * p); if (s > 31 && s < 32) score = 0.52; }
+    confirm = score >= 0.7 ? confirm + 1 : 0;
+    if (confirm >= 3 && valid) servo = Math.round(Math.max(0, Math.min(180, 90 + angle)));
+    return { uptime_ms: up, updated_ms: Math.floor(up / 1000) * 1000, available: up > 3000, tinyml_score: score, direction_valid: valid, angle_deg: angle,
+      correlation: valid ? 0.6 + 0.3 * Math.random() : 0.2, alert: confirm >= 3, servo_deg: servo, mic_left_rms: level * 0.55 + 4 * Math.random(), mic_right_rms: level + 4 * Math.random(),
+      recording: false, storage_error: false, firmware: 'DEMO-FEED', simulated: true };
+  }
+  function tick(x) {
+    const en = !!x.available, hit = en && x.tinyml_score >= 0.7, av = !!x.direction_valid, prev = f.state;
+    let { state, hitCnt, missCnt } = f;
+    switch (state) {
+      case 0: hitCnt = 0; missCnt = 0; if (en) state = 1; break;
+      case 1: if (!en) state = 0; else if (hit) { state = 2; hitCnt = 1; } break;
+      case 2: if (!en) state = 0; else if (hit) { if (hitCnt + 1 >= 3) { state = 3; missCnt = 0; } else hitCnt++; } else { state = 1; hitCnt = 0; } break;
+      case 3: if (!en) state = 0; else if (hit && av) { state = 4; missCnt = 0; } else if (hit) missCnt = 0; else if (missCnt + 1 >= 4) { state = 1; hitCnt = 0; } else missCnt++; break;
+      case 4: if (!en) state = 0; else if (hit) missCnt = 0; else if (missCnt + 1 >= 4) { state = 1; hitCnt = 0; } else missCnt++; break;
+    }
+    Object.assign(f, { state, hitCnt, missCnt }); f.ticks++;
+    f.history.push({ tick: f.ticks, at: Date.now(), hit, av, state, hitCnt, missCnt, score: x.tinyml_score, angle: av ? x.angle_deg : null, servo: x.servo_deg });
+    if (f.history.length > 120) f.history.shift();
+    if (prev !== state) {
+      const t = NAMES[prev] + ' → ' + NAMES[state];
+      if (prev === 2 && state === 1) log('warn', 'FALSE ALARM · ' + t);
+      else if (state === 2) log('warn', 'CANDIDATE · score ' + Math.round(100 * x.tinyml_score) + '% · ' + t);
+      else if (state === 3) log('alarm', 'TARGET CONFIRMED · 3 consecutive hits · ' + t);
+      else if (state === 4) log('alarm', 'TRACKING · bearing ' + fmtA(x.angle_deg) + ' · ' + t);
+      else if (prev >= 3 && state === 1) log('ok', 'TARGET LOST · 4 misses · ' + t);
+      else log('info', 'FSM ' + t);
+    }
+  }
+  return { step() {
+    const sec = Math.floor((Date.now() - start) / 1000);
+    if (sec !== lastSec) { lastSec = sec; d = status(); if (d.updated_ms > 0) tick(d); }
+    return { d: { data: d, simulated: true }, f: { ...f, history: f.history.slice() }, ev: ev.slice(-80) };
+  } };
+})();
+
+// ---------------------------------------------------------------- polling
+async function poll() {
+  try {
+    let d, f, ev;
+    if (SRC.mode === 'browser-demo') { ({ d, f, ev } = demo.step()); }
+    else [d, f, ev] = await Promise.all([
+      apiFetch('/api/device').then(r => r.json()).catch(() => undefined),
+      apiFetch('/api/fsm').then(r => r.json()),
+      apiFetch('/api/events').then(r => r.json()),
+    ]);
+    if (!paused && !replay.on) { dev = d?.data ? d : dev; fsm = f; events = ev; }
+  } catch { fsm = { ...(fsm || {}), link: 'offline' }; }
+  render();
+  setTimeout(poll, 1000);
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  if (!fsm) return;
+  const d = dev?.data || {}, st = fsm.state ?? 0, sim = !!fsm.simulated, hist = fsm.history || [];
+  const last = hist[hist.length - 1];
+  const angleOk = !!d.direction_valid && Number.isFinite(d.angle_deg);
+  const score = Number.isFinite(d.tinyml_score) ? d.tinyml_score : null;
+
+  // link pill
+  const link = replay.on ? 'replay' : sim && fsm.link === 'live' ? 'demo' : fsm.link;
+  const [lt, ltone] = { replay: ['REPLAY', 'sig'], live: ['LIVE', 'ok'], demo: ['DEMO FEED', 'warn'], delayed: ['DELAYED', 'warn'], offline: ['LINK LOST', 'alarm'], connecting: ['CONNECTING', 'idle'] }[link] || ['CONNECTING', 'idle'];
+  $('link-pill').className = 'pill ' + ltone;
+  $('link-pill').innerHTML = lt + (paused ? ' <span class="sub">/ PAUSED</span>' : '');
+  $('demo-banner').hidden = !sim && !replay.on;
+  document.body.classList.toggle('replay', replay.on);
+  const bs = $('demo-banner').children;
+  bs[0].textContent = replay.on ? '▶ Replay · recorded trial ' + replay.label + ' · real hardware data' : '((·)) Simulated feed · Demo mode · Not live hardware';
+  bs[1].textContent = replay.on ? 'Frame ' + (replay.i + 1) + ' / ' + replay.frames.length : 'Exhibition simulation / 1 frame per second';
+
+  // status strip
+  set('s-state', NAMES[st], 'v dot ' + TONE[st]);
+  $('s-threat').textContent = THREAT[st][0];
+  set('s-bear', angleOk ? fmtA(d.angle_deg) : '—', 'v');
+  set('s-score', score === null ? '—' : Math.round(score * 100) + '%', 'v');
+  set('s-frame', pad(fsm.ticks || 0, 6), 'v');
+  set('s-src', replay.on ? 'RECORDED' : sim ? 'SIMULATED' : fsm.link === 'live' ? 'ESP32 LIVE' : 'ESP32', 'v ' + (replay.on ? 'sig' : sim ? 'warn' : 'ok'));
+
+  // threat bars, glitch on state change, alarm mode, ticker
+  const bars = [0, 1, 3, 5, 5][st];
+  $('s-threat-wrap').className = 'v ' + THREAT[st][1];
+  [...$('s-bars').children].forEach((b, i) => b.classList.toggle('on', i < bars));
+  if (prevState !== undefined && prevState !== st && !paused) {
+    for (const id of ['s-state', 'd-state', 's-threat']) { const e = $(id); e.classList.remove('glitch'); void e.offsetWidth; e.classList.add('glitch'); }
+  }
+  document.body.classList.toggle('alarm', st >= 3);
+  $('cb-mode').textContent = replay.on && st < 3 ? 'REPLAY · RECORDED TRIAL' : st >= 3 ? '▲ HOSTILE UAS — TARGET CONFIRMED ▲' : st === 2 ? 'CONTACT — VERIFYING' : sim ? 'SYSTEM ARMED · DEMO FEED' : 'SYSTEM ARMED';
+  tickerText(d, st, angleOk, score);
+
+  // targeting HUD on entering CONFIRMED
+  if ((prevState === undefined || prevState < 3) && st >= 3 && !paused) openHud(hist);
+  if (st < 3) hud.dismissed = false;
+  if (hud.open) hudUpdate(d, st, hist, angleOk, score);
+  prevState = st;
+
+  const page = curRoute;
+  if (page === '/' || !ROUTES.includes(page)) renderCmd(d, st, hist, angleOk, score, sim);
+  if (page === '/detail') renderLive(d, st, hist, angleOk, score);
+  if (page === '/circuit') renderCircuit(d);
+  if (page === '/signals') renderSignals(d, st, angleOk, score);
+  if (page === '/digital') renderDigital(d, st, hist);
+  renderLog();
+}
+function set(id, text, cls) { const e = $(id); e.textContent = text; if (cls !== undefined) e.className = cls; }
+
+// ---------------------------------------------------------------- live ops
+function renderLive(d, st, hist, angleOk, score) {
+  drawRadar(hist, angleOk ? d.angle_deg : null, st);
+  drawMap(hist, angleOk ? d.angle_deg : null, st);
+  const b = $('bear-big');
+  b.className = 'bear' + (angleOk ? '' : ' none');
+  b.innerHTML = (angleOk ? fmtA(d.angle_deg) : '—') + '<small>' + (angleOk ? 'RELATIVE BEARING' : 'NO BEARING') + '</small>';
+  $('arr-state').textContent = st >= 3 ? 'Array active / target locked' : 'Array active / scanning';
+
+  set('d-state', NAMES[st], 's ' + TONE[st]);
+  set('d-badge', BADGE[st], 'badge ' + TONE[st]);
+  $('d-score').textContent = score === null ? '—' : Math.round(score * 100);
+  $('d-bar').style.width = (score === null ? 0 : score * 100) + '%';
+  $('d-bar').style.background = score >= 0.7 ? (st >= 3 ? 'var(--danger)' : 'var(--primary)') : 'var(--primary)';
+  const hits = st >= 3 ? 3 : st === 2 ? (fsm.hitCnt || 1) : 0;
+  $('d-hits').textContent = hits + ' of 3';
+  [...$('d-seg').children].forEach((s, i) => s.classList.toggle('on', i < hits));
+  const servo = Number.isFinite(d.servo_deg) ? d.servo_deg + '°' : '—';
+  $('o-servo').innerHTML = st === 4 ? '<span class="ok">◢ ' + servo + ' TRACKING</span>' : '<span class="mut">' + servo + ' HOLD</span>';
+  $('o-buzz').innerHTML = st >= 3 ? '<span class="alarm">🔊 ON · ALARM</span>' : '<span class="mut">OFF</span>';
+
+  const L = d.mic_left_rms ?? 0, R = d.mic_right_rms ?? 0, max = 120;
+  $('m-l').style.width = Math.min(100, L / max * 100) + '%'; $('m-lv').textContent = d.mic_left_rms != null ? L.toFixed(0) : '—';
+  $('m-r').style.width = Math.min(100, R / max * 100) + '%'; $('m-rv').textContent = d.mic_right_rms != null ? R.toFixed(0) : '—';
+  const bal = L + R ? (R - L) / (L + R) * 100 : 0;
+  $('m-bal').textContent = L + R ? Math.abs(bal).toFixed(0) + '% ' + (bal >= 0 ? 'R' : 'L') : '—';
+  $('m-corr').textContent = Number.isFinite(d.correlation) ? d.correlation.toFixed(2) : '—';
+
+  $('out-tag').textContent = fsm.simulated ? 'Simulated' : 'Telemetry';
+  $('o-sd').innerHTML = d.recording ? '<span class="ok">● ON</span>' : '<span class="mut">OFF</span>';
+  $('o-stor').innerHTML = d.storage_error ? '<span class="alarm">ERROR</span>' : d.available ? '<span class="ok">OK</span>' : '—';
+  const up = Math.floor((d.uptime_ms || 0) / 1000);
+  $('o-up').textContent = d.uptime_ms ? pad(Math.floor(up / 3600)) + ':' + pad(Math.floor(up / 60) % 60) + ':' + pad(up % 60) : '—';
+  $('o-fw').textContent = d.firmware || '—';
+
+  drawLine($('ch-score'), hist.slice(-60).map(h => h.score), 0, 1, 'var(--primary)', 0.7);
+  drawLine($('ch-bear'), hist.slice(-60).map(h => h.angle), -90, 90, 'var(--signal)', null, true);
+}
+
+function drawRadar(hist, angle, st) {
+  const root = $('radar');
+  const cx = 320, cy = 300, R = 260, P = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  // the sweep is built once so its animation never restarts; everything else redraws each frame
+  if (!root.querySelector('.sweep')) {
+    root.innerHTML = '';
+    const defs = svg('defs', {}, root), grad = svg('linearGradient', { id: 'sw', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+    svg('stop', { offset: 0, 'stop-color': 'oklch(83% .17 135)', 'stop-opacity': 0 }, grad);
+    svg('stop', { offset: 1, 'stop-color': 'oklch(83% .17 135)', 'stop-opacity': .35 }, grad);
+    svg('g', { id: 'radar-dyn' }, root);
+    const sw = svg('g', { class: 'sweep' }, root);
+    const [x1, y1] = P(-14, R), [x2, y2] = P(0, R);
+    svg('path', { d: `M${cx} ${cy} L${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} Z`, fill: 'url(#sw)' }, sw);
+    svg('line', { x1: cx, y1: cy, x2, y2, stroke: 'oklch(83% .17 135)', 'stroke-width': 2, 'stroke-opacity': .9 }, sw);
+  }
+  const s = $('radar-dyn'); s.innerHTML = '';
+  root.classList.toggle('alarm', st >= 3);
+  svg('path', { d: `M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy} Z`, fill: 'var(--radar-fill)', stroke: 'var(--primary)', 'stroke-width': 2, style: 'filter:drop-shadow(0 0 6px var(--radar-glow))' }, s);
+  for (const f of [0.25, 0.5, 0.75]) svg('path', { d: `M${cx - R * f} ${cy} A${R * f} ${R * f} 0 0 1 ${cx + R * f} ${cy}`, fill: 'none', stroke: 'var(--primary)', 'stroke-opacity': .35 }, s);
+  for (let a = -90; a <= 90; a += 15) {
+    const [x, y] = P(a, R), [x2, y2] = P(a, R - 10);
+    svg('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: 'var(--primary)', 'stroke-opacity': a % 45 ? .1 : .2, 'stroke-dasharray': '3 5' }, s);
+    svg('line', { x1: x, y1: y, x2: x2, y2: y2, stroke: 'var(--primary)', 'stroke-opacity': .7 }, s);
+  }
+  const lab = (a, t) => { const [x, y] = P(a, R + 18); const e = svg('text', { x, y: Math.min(y + 4, cy + 4), 'text-anchor': a < 0 ? 'end' : a > 0 ? 'start' : 'middle' }, s); e.textContent = t; };
+  lab(0, '0°'); lab(-45, '−45°'); lab(45, '+45°'); lab(-90, '−90°'); lab(90, '+90°');
+  svg('line', { x1: cx - R - 4, y1: cy, x2: cx + R + 4, y2: cy, stroke: 'var(--primary)', 'stroke-opacity': .5 }, s);
+  const t1 = svg('text', { x: cx - R, y: cy + 24, class: 'mic', 'text-anchor': 'middle' }, s); t1.textContent = 'MIC L';
+  const t2 = svg('text', { x: cx + R, y: cy + 24, class: 'mic', 'text-anchor': 'middle' }, s); t2.textContent = 'MIC R';
+  const t3 = svg('text', { x: cx, y: cy + 24, 'text-anchor': 'middle' }, s); t3.textContent = 'SENSOR ORIGIN';
+  svg('circle', { cx: cx - R, cy, r: 4, fill: 'var(--primary)' }, s);
+  svg('circle', { cx: cx + R, cy, r: 4, fill: 'var(--primary)' }, s);
+  // fading trail of recent bearings
+  const trail = hist.slice(-12, -1).filter(h => h.angle != null);
+  trail.forEach((h, i) => { const [x, y] = P(h.angle, R * .82); svg('circle', { cx: x, cy: y, r: 2.5, fill: 'var(--primary)', 'fill-opacity': (i + 1) / trail.length * .6 }, s); });
+  if (angle != null) {
+    const col = st >= 3 ? 'var(--danger)' : 'var(--primary)';
+    const [x, y] = P(angle, R * .82);
+    svg('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: col, 'stroke-width': 2.5 }, s);
+    svg('circle', { cx: x, cy: y, r: 6, fill: 'none', stroke: col, 'stroke-width': 2, class: 'ping' }, s);
+    svg('circle', { cx: x, cy: y, r: 5, fill: col, style: 'filter:drop-shadow(0 0 6px ' + col + ')' }, s);
+    svg('rect', { x: x - 11, y: y - 11, width: 22, height: 22, fill: 'none', stroke: col, 'stroke-dasharray': '4 3' }, s);
+    const c = svg('text', { x: x + 16, y: y - 6, fill: col, style: 'fill:' + col }, s); c.textContent = 'CONTACT / 01';
+  }
+  svg('circle', { cx, cy, r: 5, fill: 'var(--primary)' }, s);
+}
+
+function drawLine(s, vals, lo, hi, color, thr, gaps) {
+  s.innerHTML = ''; const W = 600, H = 120, n = 60, y = v => H - 6 - (v - lo) / (hi - lo) * (H - 12);
+  for (const f of [0, .5, 1]) svg('line', { x1: 0, x2: W, y1: 6 + f * (H - 12), y2: 6 + f * (H - 12), stroke: 'var(--border)', 'stroke-opacity': .5, 'vector-effect': 'non-scaling-stroke' }, s);
+  if (thr != null) svg('line', { x1: 0, x2: W, y1: y(thr), y2: y(thr), stroke: 'var(--warning)', 'stroke-dasharray': '6 5', 'vector-effect': 'non-scaling-stroke' }, s);
+  const off = n - vals.length; let d = '', pen = false;
+  vals.forEach((v, i) => {
+    if (v == null) { pen = false; return; }
+    const x = (off + i) / (n - 1) * W;
+    d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y(Math.max(lo, Math.min(hi, v))).toFixed(1); pen = true;
+    if (!gaps) pen = true;
+  });
+  svg('path', { d, fill: 'none', stroke: color, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, s);
+}
+
+// ---------------------------------------------------------------- circuit
+function renderCircuit(d) {
+  const live = fsm.link === 'live' || fsm.link === 'delayed';
+  const items = [
+    ['Microphones', !live ? null : d.available && (d.mic_left_rms > 0 || d.mic_right_rms > 0) ? 'OK' : 'WARN'],
+    ['ESP32-S3', fsm.link === 'live' ? 'OK' : fsm.link === 'delayed' ? 'WARN' : 'FAULT'],
+    ['TinyML model', !live ? null : d.available ? 'OK' : 'WARN'],
+    ['Servo', live ? 'OK' : null], ['Buzzer', live ? 'OK' : null],
+    ['SD card', !live ? null : d.storage_error ? 'FAULT' : 'OK'],
+    ['TFT', live ? 'OK' : null], ['Battery', 'EST.'],
+  ];
+  $('health-tag').textContent = fsm.simulated ? 'Simulated status' : 'Derived from telemetry';
+  $('health').innerHTML = items.map(([n, s]) => {
+    const tone = s === 'OK' ? 'ok' : s === 'WARN' || s === 'EST.' ? 'warn' : s === 'FAULT' ? 'alarm' : 'idle';
+    return `<div><h5><svg><use href="#i-chip"/></svg>${n}</h5><div class="st ${tone}">${s ?? '—'}</div></div>`;
+  }).join('');
+  $('bat-v').textContent = CIRCUIT.battery_V.toFixed(2) + ' V';
+  $('loads').innerHTML = CIRCUIT.loads.map(l => `<div class="load"><div>${l.name}<small>${l.rail.toUpperCase()} RAIL</small></div><b>${l.V.toFixed(2)} V</b></div>`).join('');
+  const total = CIRCUIT.loads.reduce((a, l) => a + l.mA, 0), maxmA = Math.max(...CIRCUIT.loads.map(l => l.mA));
+  $('budget').innerHTML = CIRCUIT.loads.map(l => `<tr><td>${l.name}</td><td>${l.V.toFixed(2)} V</td><td>${l.mA} mA</td><td><div class="t"><i style="width:${l.mA / maxmA * 100}%;background:${l.color}"></i></div></td></tr>`).join('');
+  $('stack').innerHTML = CIRCUIT.loads.map(l => `<i style="flex:${l.mA};background:${l.color}"></i>`).join('');
+  const watts = CIRCUIT.loads.reduce((a, l) => a + l.V * l.mA, 0) / CIRCUIT.regulator_efficiency;
+  const batmA = watts / CIRCUIT.battery_V;
+  $('t-load').innerHTML = total + '<small>mA</small>';
+  $('t-bat').innerHTML = batmA.toFixed(0) + '<small>mA</small>';
+  $('t-run').innerHTML = (CIRCUIT.capacity_mAh * CIRCUIT.usable_battery / batmA).toFixed(1) + '<small>hrs</small>';
+}
+
+// ---------------------------------------------------------------- signals (hidden)
+function renderSignals(d, st, angleOk, score) {
+  $('c-mic').textContent = d.mic_left_rms != null ? d.mic_left_rms.toFixed(0) + ' / ' + d.mic_right_rms.toFixed(0) : '—';
+  $('c-cls').textContent = NAMES[st];
+  $('c-score').textContent = score === null ? '—' : Math.round(score * 100) + '%';
+  $('c-corr').textContent = Number.isFinite(d.correlation) ? d.correlation.toFixed(2) : '—';
+  $('c-tdoa').textContent = angleOk ? (0.14 * Math.sin(d.angle_deg * Math.PI / 180) / 343 * 1e6).toFixed(0) + ' µs' : '—';
+  $('c-bear').textContent = angleOk ? fmtA(d.angle_deg) : 'NO BEARING';
+}
+async function loadMatlab() {
+  try {
+    const r = SRC.mode === 'browser-demo' ? await fetch('data/matlab.json') : await apiFetch('/api/matlab'); const m = await r.json(); if (!r.ok) throw Error(m.error);
+    const kv = (k, v) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`;
+    $('matlab').innerHTML = '<div class="pb">' +
+      kv('Recording', String(m.file).split(/[\\/]/).pop()) + kv('Analysed', m.created) +
+      kv('Direction', m.direction + (Number.isFinite(m.angle_deg) ? ' · ' + m.angle_deg.toFixed(1) + '°' : '')) +
+      kv('Harmonic score', Number.isFinite(m.harmonic_score) ? (100 * m.harmonic_score).toFixed(1) + '%' : 'Unavailable') +
+      kv('Alert time', Number.isFinite(m.alert_fraction) ? (100 * m.alert_fraction).toFixed(1) + '%' : '—') +
+      kv('Simulink verification', `<span class="${/pass/i.test(m.simulink_status) ? 'ok' : 'warn'}">${m.simulink_status ?? '—'}</span>`) + '</div>';
+  } catch { /* keep empty state */ }
+}
+
+// image slots (MATLAB plots + Verilog waveforms). Images stay in this browser only.
+function slots() {
+  const make = (key, title) => {
+    const saved = store.get('stereon-img-' + key);
+    return `<div class="plot" data-key="${key}">${saved ? `<img src="${saved}" alt="${title}">` : `<svg><use href="#i-img"/></svg><h4>${title}</h4><p>Awaiting analysis image</p>`}
+      <label><svg><use href="#i-up"/></svg>${saved ? 'Replace' : 'Add image'}<input type="file" accept="image/*"></label></div>`;
+  };
+  document.querySelector('[data-plots="sig"]').innerHTML = [['spectrogram', 'Spectrogram'], ['spectrum', 'Spectrum'], ['xcorr', 'Cross-correlation']].map(([k, t]) => make(k, t)).join('');
+  document.querySelector('[data-plots="dig"]').innerHTML = [['i2s', 'I²S receiver'], ['fsm', 'Detector FSM'], ['pwm', 'Servo PWM']].map(([k, t]) =>
+    `<div><div class="vcard"><div class="h"><h4>${t}</h4><span>${store.get('stereon-img-v-' + k) ? 'WAVEFORM LOADED' : 'NOT VERIFIED'}</span></div>${make('v-' + k, t + ' waveform')}</div><p class="vnote">Icarus waveform and PASS / FAIL report</p></div>`).join('');
+}
+document.addEventListener('change', e => {
+  const input = e.target.closest('.plot input'); if (!input?.files[0]) return;
+  const key = input.closest('.plot').dataset.key, fr = new FileReader();
+  fr.onload = () => { store.set('stereon-img-' + key, fr.result); slots(); };
+  fr.readAsDataURL(input.files[0]);
+});
+
+// ---------------------------------------------------------------- digital (hidden)
+function renderDigital(d, st, hist) {
+  const tr = ['available', 'first hit', '3 hits', 'hit + angle valid'];
+  $('fsm').innerHTML = NAMES.map((n, i) =>
+    `<div class="st-box ${i === st ? 'on ' + (i >= 3 ? 'alarm' : i === 2 ? 'warn' : '') : ''}"><div class="c">${i.toString(2).padStart(3, '0')}</div><div class="n">${n}</div><i></i></div>` +
+    (i < 4 ? `<div class="tr"><span>→</span>${tr[i]}</div>` : '')).join('');
+  const last = hist[hist.length - 1] || {};
+  $('reg-tag').textContent = 'State / ' + st.toString(2).padStart(3, '0');
+  const reg = (k, v) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`;
+  $('regs').innerHTML = reg('hit', +!!last.hit) + reg('angle_valid', +!!last.av) + reg('hit_count', fsm.hitCnt ?? 0) +
+    reg('miss_count', fsm.missCnt ?? 0) + reg('state', st.toString(2).padStart(3, '0') + ' / ' + NAMES[st]) +
+    reg('alert', +(st >= 3)) + reg('servo PWM', Math.round(1000 + (d.servo_deg ?? 90) / 180 * 1000) + ' µs (derived)') +
+    reg('buzzer', st >= 3 ? '1 / ON' : '0 / OFF');
+  drawLA(hist.slice(-48));
+}
+function drawLA(h) {
+  const s = $('la'); s.innerHTML = '';
+  $('la-info').textContent = '1 SECOND / TICK · ' + h.length + ' TICKS CAPTURED';
+  const X0 = 120, W = 660, step = W / 48, rows = [['clk'], ['hit', f => f.hit], ['angle_valid', f => f.av], ['alert', f => f.state >= 3], ['state [2:0]']];
+  for (let i = 0; i <= 48; i++) svg('line', { x1: X0 + i * step, x2: X0 + i * step, y1: 10, y2: 245, stroke: 'var(--border)', 'stroke-opacity': .35 }, s);
+  rows.forEach(([name, fn], r) => {
+    const y = 30 + r * 46, t = svg('text', { x: 20, y: y + 4 }, s); t.textContent = name;
+    if (name === 'clk') {
+      let d = `M${X0} ${y + 10}`;
+      h.forEach((_, i) => { const x = X0 + i * step; d += `L${x} ${y - 10}L${x + step / 2} ${y - 10}L${x + step / 2} ${y + 10}L${x + step} ${y + 10}`; });
+      svg('path', { d, fill: 'none', stroke: 'var(--primary)', 'stroke-width': 1.5 }, s);
+    } else if (fn) {
+      let d = '';
+      h.forEach((f, i) => { const v = fn(f) ? y - 10 : y + 10, x = X0 + i * step; d += (i ? 'L' : 'M') + x + ' ' + v + 'L' + (x + step) + ' ' + v; });
+      svg('path', { d, fill: 'none', stroke: name === 'alert' ? 'var(--danger)' : 'var(--primary)', 'stroke-width': 1.5 }, s);
+    } else {
+      let i = 0;
+      while (i < h.length) {
+        let j = i; while (j < h.length && h[j].state === h[i].state) j++;
+        const x1 = X0 + i * step, x2 = X0 + j * step;
+        svg('path', { d: `M${x1 + 3} ${y - 10}L${x2 - 3} ${y - 10}L${x2} ${y}L${x2 - 3} ${y + 10}L${x1 + 3} ${y + 10}L${x1} ${y}Z`, fill: 'none', stroke: 'var(--signal)', 'stroke-width': 1.2 }, s);
+        if (x2 - x1 > 26) { const t2 = svg('text', { x: x1 + 6, y: y + 4, style: 'fill:var(--signal)' }, s); t2.textContent = h[i].state.toString(2).padStart(3, '0'); }
+        i = j;
+      }
+    }
+  });
+  const a = svg('text', { x: X0, y: 262 }, s); a.textContent = '−48 TICKS';
+  const b = svg('text', { x: X0 + W, y: 262, 'text-anchor': 'end' }, s); b.textContent = 'LATEST';
+}
+$('vcd').onclick = () => {
+  const h = (fsm?.history || []).slice(-48);
+  let v = `$date ${new Date().toISOString()} $end\n$timescale 1 s $end\n$scope module stereon $end\n$var wire 1 ! hit $end\n$var wire 1 " angle_valid $end\n$var wire 1 # alert $end\n$var wire 3 $ state $end\n$upscope $end\n$enddefinitions $end\n`;
+  h.forEach((f, i) => { v += `#${i}\n${+!!f.hit}!\n${+!!f.av}"\n${+(f.state >= 3)}#\nb${f.state.toString(2)} $\n`; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([v], { type: 'text/plain' })); a.download = 'stereon-live-run.vcd'; a.click();
+};
+
+// ---------------------------------------------------------------- event log
+function renderLog() {
+  const ev = events.slice(-40).reverse();
+  $('log-n').textContent = events.length;
+  $('log-last').textContent = ev[0]?.text || '—';
+  const tone = { ok: 'ok', warn: 'warn', alarm: 'alarm', info: 'mut' };
+  $('log-body').innerHTML = ev.map(e => `<div><time>${hms(new Date(e.at))}</time><span class="${tone[e.level] || ''}">${e.text}</span></div>`).join('');
+}
+
+// ---------------------------------------------------------------- targeting HUD
+function openHud(hist) {
+  if (hud.open || hud.dismissed || hud.zooming) return;
+  if (curRoute === '/' && !hud.zoomed) {
+    // command view: dive into the contact first, then show the targeting HUD
+    hud.zooming = true;
+    const w = $('cmd-wrap'), p = cmd.contactXY || [innerWidth / 2, innerHeight / 2];
+    w.style.transformOrigin = p[0] + 'px ' + p[1] + 'px'; w.classList.add('zoom');
+    setTimeout(() => { hud.zooming = false; hud.zoomed = true; openHud(hist); }, 700);
+    return;
+  }
+  hud.open = true; hud.lostAt = null; hud.since = Date.now();
+  const h = $('hud'); h.hidden = false; h.dataset.lost = 'false';
+  const lock = h.querySelector('.lock'); lock.style.animation = 'none'; void lock.offsetWidth; lock.style.animation = '';
+  $('hud-sim').hidden = !fsm.simulated && !replay.on;
+  $('hud-sim').textContent = replay.on ? 'RECORDED TRIAL · REPLAY' : 'SIMULATED THREAT · DEMO MODE';
+  siren(true);
+  requestAnimationFrame(hudFrame);
+}
+function hudUpdate(d, st, hist, angleOk, score) {
+  const valid = [...hist].reverse().find(x => x.angle != null && x.state >= 2);
+  hud.angle = angleOk ? d.angle_deg : valid ? valid.angle : null;
+  hud.score = score;
+  const A = hud.angle, f1 = a => (a >= 0 ? '+' : '') + a.toFixed(1), side = a => a < -10 ? 'LEFT' : a > 10 ? 'RIGHT' : 'CENTRE';
+  $('h-conf').innerHTML = (score === null ? '—' : (100 * score).toFixed(1)) + '<small>%</small>';
+  $('h-brg').innerHTML = (Number.isFinite(A) ? f1(A) : '—') + '<small>°</small>';
+  $('h-corr').textContent = Number.isFinite(d.correlation) ? d.correlation.toFixed(2) : '—';
+  $('h-dcorr').textContent = $('h-corr').textContent;
+  $('h-mics').textContent = d.mic_left_rms != null ? 'L ' + d.mic_left_rms.toFixed(0) + ' · R ' + d.mic_right_rms.toFixed(0) : 'L — · R —';
+  const back = [...hist].reverse().findIndex(x => x.state < 3);
+  $('h-frames').textContent = back === -1 ? hist.length : back;
+  $('h-dir').textContent = Number.isFinite(A) ? f1(A) + '° ' + side(A) : '—';
+  $('h-locked').style.visibility = st === 4 ? 'visible' : 'hidden';
+  $('h-mast').textContent = st === 4 && Number.isFinite(d.servo_deg) ? 'Servo mast · slewed to ' + d.servo_deg + '°' : 'Servo mast · awaiting bearing';
+  const active = st >= 3, h = $('hud');
+  $('h-cm').textContent = active ? 'ALERT ON' : 'ALERT OFF'; $('h-cm').classList.toggle('off', !active);
+  if (active) {
+    hud.lostAt = null; h.dataset.lost = 'false';
+    $('h-status').textContent = st === 4 ? 'TRACKING' : 'CONFIRMED'; $('h-tag').textContent = 'DRONE DETECTED';
+  } else {
+    hud.lostAt ??= Date.now();
+    const left = Math.max(0, 8 - Math.floor((Date.now() - hud.lostAt) / 1000));
+    h.dataset.lost = 'true'; $('h-tag').textContent = 'TARGET LOST'; $('h-status').textContent = 'TARGET LOST · ' + left + 's';
+    if (!left) { closeAlert(); hud.dismissed = false; }
+  }
+  hudCompass(hist);
+}
+function hudFrame() {
+  if (!hud.open) return;
+  const cv = $('hud-frame'), c = cv.getContext('2d'), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const lost = $('hud').dataset.lost === 'true', G = lost ? '#ffb020' : '#ff3030', Gd = lost ? '#7a5a1a' : '#8a2a2a', Gf = lost ? '#3d2c0c' : '#4a1515';
+  const top = 40, bot = H - 40, L = 70, R = W - 70, k = 40, gapX = W * 0.22, gapY = H * 0.2;
+  c.lineWidth = 2; c.strokeStyle = G;
+  const seg = p => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+  seg([[L, top + gapY], [L, top + k], [L + k, top], [W / 2 - gapX, top]]); seg([[W / 2 + gapX, top], [R - k, top], [R, top + k], [R, top + gapY]]);
+  seg([[L, bot - gapY], [L, bot - k], [L + k, bot], [W / 2 - gapX, bot]]); seg([[W / 2 + gapX, bot], [R - k, bot], [R, bot - k], [R, bot - gapY]]);
+  // bearing rulers
+  const ang = hud.angle, span = 60, px = (W - 2 * L) / span, centre = Number.isFinite(ang) ? ang : 0;
+  c.font = '14px "IBM Plex Mono", Consolas, monospace'; c.textAlign = 'center'; c.lineWidth = 1;
+  for (let b = Math.ceil(centre - span / 2); b <= centre + span / 2; b++) {
+    if (b < -90 || b > 90) continue;
+    const x = W / 2 + (b - centre) * px, major = b % 5 === 0;
+    c.strokeStyle = major ? Gd : Gf; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, major ? 12 : 6); c.moveTo(x, H); c.lineTo(x, H - (major ? 12 : 6)); c.stroke();
+    if (b % 10 === 0 && Math.abs(x - W / 2) > 175) { c.fillStyle = Gd; const t = (b > 0 ? '+' : '') + b + '°'; c.fillText(t, x, 28); c.fillText(t, x, H - 18); }
+  }
+  c.strokeStyle = G; c.lineWidth = 1.5;
+  const t = Number.isFinite(ang) ? (ang >= 0 ? '+' : '') + ang.toFixed(1) + '°' : '—', sd = Number.isFinite(ang) ? (ang < -10 ? 'LEFT' : ang > 10 ? 'RIGHT' : 'CENTRE') : '—';
+  for (const y of [6, H - 34]) { c.strokeRect(W / 2 - 150, y, 300, 28); c.beginPath(); c.moveTo(W / 2, y); c.lineTo(W / 2, y + 28); c.stroke(); }
+  c.fillStyle = '#f2f5f2'; c.font = '15px "IBM Plex Mono", Consolas, monospace';
+  c.fillText('BRG ' + t, W / 2 - 75, 25); c.fillText(sd, W / 2 + 75, 25); c.fillText('BRG ' + t, W / 2 - 75, H - 15); c.fillText(sd, W / 2 + 75, H - 15);
+  c.fillStyle = G; c.fillText('ACOUSTIC SIGNATURE · MICRO FPV PROFILE', W / 2, 58);
+  // side scales
+  for (let v = 0; v <= 100; v += 5) {
+    const y = bot - 60 - v / 100 * (bot - top - 120), major = v % 25 === 0;
+    c.strokeStyle = major ? Gd : Gf; c.beginPath(); c.moveTo(0, y); c.lineTo(major ? 16 : 8, y); c.moveTo(W, y); c.lineTo(W - (major ? 16 : 8), y); c.stroke();
+    if (major) { c.fillStyle = Gd; c.textAlign = 'left'; c.fillText(v + '%', 20, y + 5); c.textAlign = 'right'; c.fillText(String(v), W - 20, y + 5); }
+  }
+  c.textAlign = 'center';
+  if (hud.score != null) { const y = bot - 60 - hud.score * (bot - top - 120); c.fillStyle = G; c.beginPath(); c.moveTo(2, y); c.lineTo(14, y - 7); c.lineTo(14, y + 7); c.fill(); }
+  // crosshair + scanning line
+  c.strokeStyle = Gf; c.beginPath(); c.moveTo(W / 2, 40); c.lineTo(W / 2, H - 40); c.moveTo(46, H * 0.51); c.lineTo(W - 46, H * 0.51); c.stroke();
+  const sy = top + ((performance.now() / 12) % (bot - top));
+  const grd = c.createLinearGradient(0, sy - 40, 0, sy); grd.addColorStop(0, 'transparent'); grd.addColorStop(1, lost ? 'rgba(255,176,32,.12)' : 'rgba(255,48,48,.14)');
+  c.fillStyle = grd; c.fillRect(L, sy - 40, R - L, 40);
+  // timer
+  const s = Math.floor((Date.now() - hud.since) / 1000);
+  $('h-timer').textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+  requestAnimationFrame(hudFrame);
+}
+function hudCompass(hist) {
+  const p = $('h-compass'), x = p.getContext('2d'), w = p.width, h = p.height, cx = w / 2, cy = h / 2 + 10, R = 170;
+  const lost = $('hud').dataset.lost === 'true', G = lost ? '#ffb020' : '#ff3030';
+  x.clearRect(0, 0, w, h); x.lineWidth = 2; x.strokeStyle = lost ? '#3d2c0c' : '#4a1515';
+  for (const f of [0.35, 0.7, 1]) { x.beginPath(); x.arc(cx, cy, R * f, 0, 2 * Math.PI); x.stroke(); }
+  x.strokeStyle = lost ? '#7a5a1a' : '#8a2a2a'; x.beginPath(); x.moveTo(cx - R - 20, cy); x.lineTo(cx + R + 20, cy); x.moveTo(cx, cy - R - 20); x.lineTo(cx, cy + R + 20); x.stroke();
+  x.fillStyle = G; x.font = '24px "IBM Plex Mono", Consolas, monospace'; x.textAlign = 'center';
+  x.fillText('FRONT', cx, cy - R - 28); x.fillText('L', cx - R - 40, cy + 8); x.fillText('R', cx + R + 40, cy + 8); x.fillText('BACK', cx, cy + R + 48);
+  const pts = hist.slice(-20);
+  pts.forEach((f, i) => {
+    if (f.angle == null) return;
+    const a = f.angle * Math.PI / 180, last = i === pts.length - 1, r = R * 0.75, bx = cx + r * Math.sin(a), by = cy - r * Math.cos(a);
+    x.globalAlpha = last ? 1 : 0.15 + 0.5 * i / pts.length; x.fillStyle = last ? G : '#f2f5f2';
+    x.beginPath(); x.arc(bx, by, last ? 11 : 6, 0, 2 * Math.PI); x.fill();
+    if (last) {
+      x.globalAlpha = 1; x.strokeStyle = G; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, cy); x.lineTo(bx, by); x.stroke();
+      x.strokeStyle = '#f2f5f2'; x.lineWidth = 2; const s = 20;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.moveTo(bx + sx * s, by + sy * (s - 8)); x.lineTo(bx + sx * s, by + sy * s); x.lineTo(bx + sx * (s - 8), by + sy * s); x.stroke(); }
+      x.fillStyle = G; x.fillText((f.angle >= 0 ? '+' : '') + f.angle.toFixed(0) + '°', bx, by + 46);
+    }
+  });
+  x.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- telemetry ticker
+let tickerLast = 0;
+function tickerText(d, st, angleOk, score) {
+  if (Date.now() - tickerLast < 8000 && tickerLast) return; // refresh text between passes so the scroll doesn't jump
+  tickerLast = Date.now();
+  const it = [
+    ['STATUS', NAMES[st], st >= 3], ['THREAT', THREAT[st][0], st >= 3], ['ARRAY', '2× INMP441 · 16 kHz'],
+    ['SCORE', score === null ? '—' : Math.round(score * 100) + '%', score >= 0.7], ['BRG', angleOk ? fmtA(d.angle_deg) : 'NO LOCK'],
+    ['CORR', Number.isFinite(d.correlation) ? d.correlation.toFixed(2) : '—'], ['SERVO', Number.isFinite(d.servo_deg) ? d.servo_deg + '°' : '—'],
+    ['L/R', d.mic_left_rms != null ? d.mic_left_rms.toFixed(0) + '/' + d.mic_right_rms.toFixed(0) : '—'],
+    ['FRAME', pad(fsm.ticks || 0, 6)], ['MODEL', 'EDGE IMPULSE · INT8'], ['BASELINE', '140 MM'], ['FOV', '180° FRONT'],
+    ['SOURCE', fsm.simulated ? 'SIMULATED FEED' : 'ESP32 LIVE'],
+  ];
+  $('ticker').innerHTML = it.map(([k, v, hot]) => `${k} ${hot ? '<em>' + v + '</em>' : '<b>' + v + '</b>'}`).join(' &nbsp;▸&nbsp; ');
+}
+
+// ---------------------------------------------------------------- boot sequence (once per browser session)
+function boot() {
+  try { if (sessionStorage.getItem('stereon-booted')) return; sessionStorage.setItem('stereon-booted', '1'); } catch {}
+  const b = $('boot'), log = $('boot-log'), bar = $('boot-bar'); b.hidden = false;
+  const lines = [
+    ['POWER-ON SELF TEST', 'OK'], ['ESP32-S3 N16R8 · DUAL CORE 240 MHz', 'OK'], ['I²S BUS · SCK 4 · WS 5 · SD 6', 'OK'],
+    ['MIC ARRAY · 2× INMP441 · 140 MM BASELINE', 'OK'], ['TINYML MODEL · EDGE IMPULSE · INT8', 'LOADED'],
+    ['GCC-PHAT BEARING ENGINE · FFT 512', 'OK'], ['SERVO MAST · MG90S', 'CENTRED'], ['DETECTOR FSM · 3-HIT CONFIRM', 'ARMED'],
+  ];
+  let i = 0, done = false;
+  const finish = () => { if (done) return; done = true; b.classList.add('out'); setTimeout(() => { b.hidden = true; b.classList.remove('out'); }, 650); };
+  b.onclick = finish; addEventListener('keydown', finish, { once: true });
+  const step = () => {
+    if (done) return;
+    if (i < lines.length) {
+      const [t, s] = lines[i++];
+      log.innerHTML += `&gt; ${t.padEnd(44, '.')} <span class="ok">[${s}]</span>\n`;
+      bar.style.width = (i / lines.length * 100) + '%';
+      setTimeout(step, 230);
+    } else {
+      log.innerHTML += `\n<span class="w">&gt;&gt; SYSTEM ARMED · ACOUSTIC SURVEILLANCE ACTIVE</span>`;
+      setTimeout(finish, 900);
+    }
+  };
+  setTimeout(step, 400);
+}
+
+
+// ---------------------------------------------------------------- tactical map
+let mapImg = null;
+{ const im = new Image(); im.onload = () => { mapImg = 'map.jpg'; $('map-tag').textContent = 'Satellite · bearing-only'; }; im.src = 'map.jpg'; }
+function drawMap(hist, angle, st) {
+  const s = $('tmap'); s.innerHTML = '';
+  const W = 800, H = 380, sx = 400, sy = 300, G = 'oklch(83% .17 135)', red = 'oklch(67% .21 25)';
+  if (mapImg) {
+    svg('image', { href: mapImg, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice', opacity: .75 }, s);
+    svg('rect', { width: W, height: H, fill: 'oklch(13% .02 140 / .35)' }, s);
+  } else {
+    // stylised terrain: static contour lines + survey grid (decoration, not real geography)
+    const contours = [[60, .9], [95, .8], [135, .7], [175, .55], [220, .45]];
+    contours.forEach(([r, o], i) => svg('path', { d: `M${-40} ${330 - i * 30} C 160 ${250 - r * .6}, 300 ${360 - r}, 470 ${280 - r * .5} S 760 ${210 - i * 20}, 860 ${250 - i * 34}`, fill: 'none', stroke: G, 'stroke-opacity': .07 + o * .04, 'stroke-width': 1 }, s));
+    contours.forEach(([r], i) => svg('path', { d: `M560 ${80 + i * 4} m -${r * .55} 0 a ${r * .55} ${r * .3} 0 1 0 ${r * 1.1} 0 a ${r * .55} ${r * .3} 0 1 0 -${r * 1.1} 0`, fill: 'none', stroke: G, 'stroke-opacity': .08, 'stroke-dasharray': i % 2 ? '4 4' : '' }, s));
+  }
+  for (let x = 0, c = 0; x <= W; x += 100, c++) {
+    svg('line', { x1: x, x2: x, y1: 0, y2: H, stroke: G, 'stroke-opacity': .12 }, s);
+    if (x < W) { const t = svg('text', { x: x + 6, y: 14 }, s); t.textContent = String.fromCharCode(65 + c); }
+  }
+  for (let y = 0, r = 1; y <= H; y += 95, r++) {
+    svg('line', { x1: 0, x2: W, y1: y, y2: y, stroke: G, 'stroke-opacity': .12 }, s);
+    if (y < H) { const t = svg('text', { x: 6, y: y + 28 }, s); t.textContent = r; }
+  }
+  // north arrow
+  svg('path', { d: 'M760 30 l8 22 -8 -6 -8 6z', fill: G }, s); const n = svg('text', { x: 760, y: 68, 'text-anchor': 'middle', style: 'fill:' + G }, s); n.textContent = 'N';
+  // coverage fan (front half-plane) and illustrative range rings
+  const P = (b, r) => { const a = (MAP.heading_deg + b) * Math.PI / 180; return [sx + r * Math.sin(a), sy - r * Math.cos(a)]; };
+  const fan = (r) => { const [x1, y1] = P(-90, r), [x2, y2] = P(90, r); return `M${sx} ${sy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z`; };
+  svg('path', { d: fan(280), fill: G, 'fill-opacity': .04, stroke: G, 'stroke-opacity': .35, 'stroke-dasharray': '6 6' }, s);
+  for (const r of [90, 180, 270]) { const [x1, y1] = P(-90, r), [x2, y2] = P(90, r); svg('path', { d: `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`, fill: 'none', stroke: G, 'stroke-opacity': .18 }, s); }
+  // bearing history rays
+  hist.slice(-15, -1).filter(h => h.angle != null).forEach((h, i, a) => {
+    const [x, y] = P(h.angle, 300); svg('line', { x1: sx, y1: sy, x2: x, y2: y, stroke: G, 'stroke-opacity': (i + 1) / a.length * .25 }, s);
+  });
+  // live bearing cone (±8° uncertainty)
+  if (angle != null) {
+    const col = st >= 3 ? red : G, [ax, ay] = P(angle - 8, 330), [bx, by] = P(angle + 8, 330), [cx2, cy2] = P(angle, 330);
+    svg('path', { d: `M${sx} ${sy} L${ax} ${ay} L${bx} ${by} Z`, fill: col, 'fill-opacity': .18, class: 'cone' }, s);
+    svg('line', { x1: sx, y1: sy, x2: cx2, y2: cy2, stroke: col, 'stroke-width': 2, 'stroke-dasharray': '10 6' }, s);
+    const [tx, ty] = P(angle, 200), t = svg('text', { x: tx + 10, y: ty, style: 'fill:' + col + ';font-size:12px' }, s);
+    t.textContent = (st >= 3 ? 'HOSTILE UAS · ' : 'CONTACT · ') + 'BRG ' + fmtA(angle);
+  }
+  // sensor
+  svg('circle', { cx: sx, cy: sy, r: 22, fill: 'none', stroke: G, 'stroke-opacity': .5, class: 'ping' }, s);
+  svg('rect', { x: sx - 9, y: sy - 9, width: 18, height: 18, fill: 'oklch(13% .004 140)', stroke: G, 'stroke-width': 2, transform: `rotate(45 ${sx} ${sy})` }, s);
+  svg('circle', { cx: sx, cy: sy, r: 3, fill: G }, s);
+  const l1 = svg('text', { x: sx + 22, y: sy + 26, style: 'fill:' + G }, s); l1.textContent = MAP.label;
+  const l2 = svg('text', { x: sx + 22, y: sy + 40 }, s); l2.textContent = MAP.site + ' · FACING ' + MAP.heading_deg + '°';
+}
+
+// ---------------------------------------------------------------- trial replay (real recorded ESP32 frames)
+const replay = { on: false, frames: [], i: 0, timer: null, label: '', runs: [] };
+const fmtRun = r => { const d = new Date(r.start); return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }) + ' ' + hms(d); };
+async function loadRuns() {
+  try {
+    const runs = SRC.mode === 'browser-demo' ? await fetch('runs/index.json').then(r => r.ok ? r.json() : []).catch(() => []) : await apiFetch('/api/runs').then(r => r.json());
+    if (!Array.isArray(runs)) return;
+    replay.runs = runs;
+    $('rp-empty').hidden = runs.length > 0; $('rp-ui').hidden = runs.length === 0;
+    const sel = $('rp-sel'), cur = sel.value;
+    sel.innerHTML = runs.map(r => `<option value="${r.name}">${fmtRun(r)} · ${r.frames} frames · ${r.hits} hits</option>`).join('');
+    if (cur && runs.some(r => r.name === cur)) sel.value = cur;
+    showRunMeta();
+  } catch {}
+}
+function showRunMeta() {
+  const r = replay.runs.find(x => x.name === $('rp-sel').value); if (!r) return;
+  const secs = (r.end - r.start) / 1000;
+  $('rp-meta').innerHTML = `<div><span class="lbl">Duration</span><b>${secs.toFixed(0)} s</b></div><div><span class="lbl">Frames</span><b>${r.frames}</b></div><div><span class="lbl">Drone hits</span><b class="${r.hits ? 'alarm' : ''}">${r.hits}</b></div>`;
+  $('rp-total').textContent = secs.toFixed(1) + ' s';
+}
+$('rp-sel').onchange = () => { showRunMeta(); if (replay.on) startReplay(); };
+function fsmReplay(frames, upto) {
+  const H = [], f = { state: 0, hitCnt: 0, missCnt: 0 };
+  for (let k = 0; k <= upto; k++) {
+    const d = frames[k].d, en = !!d.available, hit = en && d.tinyml_score >= 0.7, av = !!d.direction_valid;
+    let { state, hitCnt, missCnt } = f;
+    switch (state) {
+      case 0: hitCnt = 0; missCnt = 0; if (en) state = 1; break;
+      case 1: if (!en) state = 0; else if (hit) { state = 2; hitCnt = 1; } break;
+      case 2: if (!en) state = 0; else if (hit) { if (hitCnt + 1 >= 3) { state = 3; missCnt = 0; } else hitCnt++; } else { state = 1; hitCnt = 0; } break;
+      case 3: if (!en) state = 0; else if (hit && av) { state = 4; missCnt = 0; } else if (hit) missCnt = 0; else if (missCnt + 1 >= 4) { state = 1; hitCnt = 0; } else missCnt++; break;
+      case 4: if (!en) state = 0; else if (hit) missCnt = 0; else if (missCnt + 1 >= 4) { state = 1; hitCnt = 0; } else missCnt++; break;
+    }
+    Object.assign(f, { state, hitCnt, missCnt });
+    H.push({ tick: k + 1, at: frames[k].t, hit, av, state, hitCnt, missCnt, score: d.tinyml_score, angle: av ? d.angle_deg : null, servo: d.servo_deg });
+  }
+  return { ...f, ticks: upto + 1, history: H.slice(-120), link: 'live', simulated: false, source: 'RECORDED TRIAL' };
+}
+function replayShow() {
+  const fr = replay.frames[replay.i];
+  fsm = fsmReplay(replay.frames, replay.i); dev = { data: fr.d };
+  $('rp-scrub').value = replay.i; $('rp-t').textContent = ((fr.t - replay.frames[0].t) / 1000).toFixed(1) + ' s';
+  render();
+}
+async function startReplay() {
+  const name = $('rp-sel').value; if (!name) return;
+  clearInterval(replay.timer);
+  replay.frames = SRC.mode === 'browser-demo' ? await fetch('runs/' + name.replace('.jsonl', '.json')).then(r => r.json()) : await apiFetch('/api/runs/' + name).then(r => r.json());
+  if (!replay.frames.length) return;
+  replay.on = true; replay.i = 0; replay.label = fmtRun({ start: replay.frames[0].t }); prevState = undefined; hud.dismissed = false;
+  events = [{ at: Date.now(), level: 'info', text: 'REPLAY START · ' + name }];
+  $('rp-scrub').max = replay.frames.length - 1; $('rp-stop').hidden = false;
+  $('rp-play').innerHTML = '<svg><use href="#i-pause"/></svg>Pause';
+  replayShow();
+  replay.timer = setInterval(() => {
+    if (replay.i >= replay.frames.length - 1) { clearInterval(replay.timer); replay.timer = null; $('rp-play').innerHTML = '<svg><use href="#i-play"/></svg>Replay'; return; }
+    replay.i++; replayShow();
+  }, 1000);
+}
+function stopReplay() {
+  clearInterval(replay.timer); replay.timer = null; replay.on = false; prevState = undefined; closeAlert(); hud.dismissed = false;
+  $('rp-stop').hidden = true; $('rp-play').innerHTML = '<svg><use href="#i-play"/></svg>Replay'; $('rp-scrub').value = 0; $('rp-t').textContent = '0.0 s';
+}
+$('rp-play').onclick = () => {
+  if (!replay.on || (!replay.timer && replay.i >= replay.frames.length - 1)) return startReplay();
+  if (replay.timer) { clearInterval(replay.timer); replay.timer = null; $('rp-play').innerHTML = '<svg><use href="#i-play"/></svg>Resume'; }
+  else {
+    $('rp-play').innerHTML = '<svg><use href="#i-pause"/></svg>Pause';
+    replay.timer = setInterval(() => { if (replay.i >= replay.frames.length - 1) { clearInterval(replay.timer); replay.timer = null; return; } replay.i++; replayShow(); }, 1000);
+  }
+};
+$('rp-stop').onclick = stopReplay;
+$('rp-scrub').oninput = e => { if (!replay.on) return; replay.i = +e.target.value; prevState = fsmReplay(replay.frames, replay.i).state; replayShow(); };
+
+
+// ---------------------------------------------------------------- command view (full-screen Live ops)
+const cmd = { angle: null, score: 0, st: 0, hist: [], levels: [], lastTick: -1, lastAt: 0, d: {}, contactXY: null };
+const droneImg = new Image(); droneImg.src = 'betafpv-target.png';
+function renderCmd(d, st, hist, angleOk, score, sim) {
+  cmd.d = d; cmd.st = st; cmd.hist = hist; cmd.target = angleOk ? d.angle_deg : null; cmd.scoreT = score ?? 0;
+  if (fsm.ticks !== cmd.lastTick) {
+    cmd.lastTick = fsm.ticks; cmd.lastAt = performance.now();
+    cmd.levels.push([d.mic_left_rms ?? 0, d.mic_right_rms ?? 0]); if (cmd.levels.length > 61) cmd.levels.shift();
+  }
+  const tone = TONE[st];
+  set('c-state', NAMES[st], 'cmd-state ' + tone);
+  $('c-threat').textContent = THREAT[st][0];
+  $('c-threat').parentElement.className = 'cmd-threat ' + THREAT[st][1];
+  [...$('c-bars').children].forEach((b, i) => b.classList.toggle('on', i < [0, 1, 3, 5, 5][st]));
+  $('c-score').textContent = score === null ? '—' : Math.round(score * 100);
+  $('c-score').parentElement.className = 'cmd-score ' + (score >= 0.7 ? (st >= 3 ? 'alarm' : 'warn') : '');
+  const hits = st >= 3 ? 3 : st === 2 ? (fsm.hitCnt || 1) : 0;
+  $('c-hits').textContent = st >= 3 ? 'TARGET CONFIRMED · 3 / 3 HITS' : hits + ' / 3 HITS TO CONFIRM';
+  $('c-servo').textContent = Number.isFinite(d.servo_deg) ? d.servo_deg + (st === 4 ? '° TRACKING' : '° HOLD') : '—';
+  $('c-servo').className = st === 4 ? 'ok' : '';
+  $('c-buzz').textContent = st >= 3 ? 'ON · ALARM' : 'OFF'; $('c-buzz').className = st >= 3 ? 'alarm' : '';
+  $('c-corr').textContent = Number.isFinite(d.correlation) ? d.correlation.toFixed(2) : '—';
+  $('c-mics').textContent = d.mic_left_rms != null ? d.mic_left_rms.toFixed(0) + ' / ' + d.mic_right_rms.toFixed(0) : '—';
+  $('c-frame').textContent = pad(fsm.ticks || 0, 6);
+  set('c-src', replay.on ? 'RECORDED TRIAL' : sim ? 'SIMULATED' : fsm.link === 'live' ? 'ESP32 LIVE' : 'ESP32 · ' + String(fsm.link).toUpperCase(), replay.on ? 'sig' : sim ? 'warn' : 'ok');
+  const note = $('c-note');
+  note.textContent = replay.on ? '▶ REPLAY · RECORDED TRIAL ' + replay.label + ' · REAL HARDWARE DATA' : sim ? 'SIMULATED FEED · DEMO MODE · NOT LIVE HARDWARE' : '';
+  note.className = 'cmd-note' + (replay.on ? ' sig' : '');
+}
+setInterval(() => { const n = new Date(); if ($('c-clock')) { $('c-clock').textContent = hms(n); $('c-zulu').textContent = pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes()) + ':' + pad(n.getUTCSeconds()); } }, 250);
+
+function cmdLoop(now) {
+  requestAnimationFrame(cmdLoop);
+  if (curRoute !== '/' || document.hidden) return;
+  const cv = $('cmd'), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const st = cmd.st, alarm = st >= 3, cand = st === 2;
+  const G = alarm ? '#ff3b3b' : '#a6e35f', Gd = alarm ? 'rgba(255,59,59,' : 'rgba(166,227,95,', A = '#ffb020', WH = '#eef2ea';
+  // smoothing
+  if (cmd.target != null) cmd.angle = cmd.angle == null ? cmd.target : cmd.angle + (cmd.target - cmd.angle) * 0.08;
+  else if (cmd.angle != null && !alarm) cmd.angle = null;
+  cmd.score += ((cmd.scoreT || 0) - cmd.score) * 0.1;
+  const t = now / 1000, cx = W / 2, cy = H * 0.72, R = Math.min(W * 0.33, H * 0.55);
+  const P = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const arc = (r, a0 = -90, a1 = 90, keep) => { if (!keep) c.beginPath(); c.arc(cx, cy, r, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); };
+
+  // glow floor
+  const gl = c.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15); gl.addColorStop(0, Gd + '0.10)'); gl.addColorStop(1, Gd + '0)');
+  c.fillStyle = gl; c.beginPath(); c.moveTo(cx, cy); arc(R * 1.15, -90, 90, true); c.closePath(); c.fill();
+  // rings
+  for (const f of [0.25, 0.5, 0.75]) { c.strokeStyle = Gd + '0.22)'; c.lineWidth = 1; arc(R * f); c.stroke(); }
+  c.save(); c.shadowColor = G; c.shadowBlur = 18; c.strokeStyle = G; c.lineWidth = 3; arc(R); c.stroke(); c.restore();
+  c.strokeStyle = Gd + '0.25)'; c.lineWidth = 1; arc(R + 26); c.stroke();
+  // spokes + ticks
+  for (let a = -90; a <= 90; a += 5) {
+    const major = a % 15 === 0, [x1, y1] = P(a, R), [x2, y2] = P(a, R + (a % 45 === 0 ? 22 : major ? 14 : 7));
+    c.strokeStyle = major ? G : Gd + '0.5)'; c.lineWidth = major ? 2 : 1; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    if (major) { const [sx, sy] = P(a, R); c.strokeStyle = Gd + (a % 45 === 0 ? '0.16)' : '0.08)'); c.setLineDash([4, 8]); c.beginPath(); c.moveTo(cx, cy); c.lineTo(sx, sy); c.stroke(); c.setLineDash([]); }
+    if (a % 45 === 0) { const [lx, ly] = P(a, R + 46); c.fillStyle = WH; c.font = '15px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText((a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(a) + '°', lx, ly + 5); }
+  }
+  // sweep beam
+  const sa = 90 * Math.sin(t * 0.9), dir = Math.cos(t * 0.9) >= 0 ? -1 : 1;
+  for (let k = 0; k < 28; k++) {
+    const a0 = sa + dir * k * 0.9, a1 = sa + dir * (k + 1) * 0.9;
+    if (a0 < -90 || a0 > 90) continue;
+    c.fillStyle = Gd + (0.32 * (1 - k / 28)).toFixed(3) + ')';
+    c.beginPath(); c.moveTo(cx, cy); arc(R, Math.min(a0, a1), Math.max(a0, a1), true); c.closePath(); c.fill();
+  }
+  { const [x, y] = P(sa, R); c.save(); c.shadowColor = G; c.shadowBlur = 12; c.strokeStyle = G; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.restore(); }
+  // baseline + mics
+  c.strokeStyle = G; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - R - 30, cy); c.lineTo(cx + R + 30, cy); c.stroke();
+  c.font = '600 13px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+  for (const [x, l] of [[cx - R, 'MIC L'], [cx + R, 'MIC R']]) { c.fillStyle = G; c.beginPath(); c.arc(x, cy, 6, 0, 7); c.fill(); c.fillText(l, x, cy + 28); }
+  c.fillStyle = '#8a9a84'; c.font = '11px "IBM Plex Mono", monospace'; c.fillText('SENSOR · 140 MM BASELINE', cx, cy + 28);
+  c.save(); c.shadowColor = G; c.shadowBlur = 14; c.fillStyle = G; c.beginPath(); c.arc(cx, cy, 7, 0, 7); c.fill(); c.restore();
+  // bearing trail
+  const trail = cmd.hist.slice(-16, -1).filter(h => h.angle != null);
+  trail.forEach((h, i) => { const [x, y] = P(h.angle, R * 0.72); c.fillStyle = (h.state >= 3 ? 'rgba(255,59,59,' : 'rgba(166,227,95,') + ((i + 1) / trail.length * 0.6).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fill(); });
+  // contact
+  cmd.contactXY = null;
+  if (cmd.angle != null && (st >= 2 || cmd.target != null)) {
+    const col = alarm ? '#ff3b3b' : cand ? A : G, [x, y] = P(cmd.angle, R * 0.72); cmd.contactXY = [x, y + 22];
+    c.save(); c.strokeStyle = col; c.lineWidth = 2.5; c.shadowColor = col; c.shadowBlur = 16; c.setLineDash([12, 7]);
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.setLineDash([]); c.restore();
+    for (let k = 0; k < 2; k++) { const ph = ((t * 0.9 + k / 2) % 1); c.strokeStyle = col; c.globalAlpha = 1 - ph; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 8 + ph * 46, 0, 7); c.stroke(); }
+    c.globalAlpha = 1;
+    if (st >= 2 && droneImg.complete && droneImg.naturalWidth) {
+      const w = 96, h = w * droneImg.naturalHeight / droneImg.naturalWidth;
+      c.save(); c.filter = alarm ? 'hue-rotate(-115deg) saturate(2.4) drop-shadow(0 0 8px #ff3b3b)' : 'hue-rotate(-55deg) saturate(1.6) drop-shadow(0 0 6px #ffb020)';
+      c.globalAlpha = 0.95; c.drawImage(droneImg, x - w / 2, y - h / 2, w, h); c.restore();
+    }
+    const s = 34, b = 12; c.strokeStyle = WH; c.lineWidth = 2.5;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(x + sx * s, y + sy * (s - b)); c.lineTo(x + sx * s, y + sy * s); c.lineTo(x + sx * (s - b), y + sy * s); c.stroke(); }
+    c.fillStyle = col; c.font = '600 15px "IBM Plex Mono", monospace'; c.textAlign = cmd.angle > 0 ? 'right' : 'left';
+    const lx = x + (cmd.angle > 0 ? -46 : 46);
+    c.fillText(alarm ? 'HOSTILE UAS' : cand ? 'CONTACT · VERIFYING' : 'CONTACT', lx, y - 8);
+    c.fillStyle = WH; c.font = '13px "IBM Plex Mono", monospace'; c.fillText('BRG ' + fmtA(cmd.angle) + (alarm ? ' · LOCKED' : ''), lx, y + 12);
+  }
+  // bearing tape (top)
+  { const tw = Math.min(760, W * 0.5), tx0 = cx - tw / 2, ty = 30, ctr = cmd.angle ?? 0, span = 60;
+    c.strokeStyle = Gd + '0.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(tx0, ty + 26); c.lineTo(tx0 + tw, ty + 26); c.stroke();
+    c.font = '12px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+    for (let b = Math.ceil(ctr - span / 2); b <= ctr + span / 2; b++) {
+      if (b < -90 || b > 90) continue;
+      const x = cx + (b - ctr) / span * tw, maj = b % 5 === 0;
+      c.strokeStyle = maj ? G : Gd + '0.4)'; c.beginPath(); c.moveTo(x, ty + 26); c.lineTo(x, ty + 26 - (maj ? 12 : 5)); c.stroke();
+      if (b % 10 === 0 && Math.abs(x - cx) > 70) { c.fillStyle = '#8a9a84'; c.fillText((b > 0 ? '+' : '') + b, x, ty + 6); }
+    }
+    c.fillStyle = 'rgba(8,10,8,.9)'; c.fillRect(cx - 64, ty - 12, 128, 30); c.strokeStyle = G; c.lineWidth = 1.5; c.strokeRect(cx - 64, ty - 12, 128, 30);
+    c.fillStyle = cmd.angle == null ? '#8a9a84' : WH; c.font = '600 15px "IBM Plex Mono", monospace';
+    c.fillText(cmd.angle == null ? 'NO BEARING' : 'BRG ' + (cmd.angle >= 0 ? '+' : '−') + Math.abs(cmd.angle).toFixed(1) + '°', cx, ty + 8);
+    c.fillStyle = G; c.beginPath(); c.moveTo(cx, ty + 30); c.lineTo(cx - 6, ty + 40); c.lineTo(cx + 6, ty + 40); c.fill(); }
+  // side scales: confidence (left), mic level (right)
+  const sy0 = H * 0.30, sy1 = H * 0.70, sh = sy1 - sy0;
+  const scale = (x, side, label) => {
+    for (let v = 0; v <= 100; v += 5) { const y = sy1 - v / 100 * sh, m = v % 25 === 0; c.strokeStyle = m ? Gd + '0.8)' : Gd + '0.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + side * (m ? 16 : 8), y); c.stroke(); if (m) { c.fillStyle = '#6f7d6a'; c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = side > 0 ? 'left' : 'right'; c.fillText(v, x + side * 22, y + 4); } }
+    c.save(); c.translate(x + side * 10, sy0 - 26); c.fillStyle = '#6f7d6a'; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = side > 0 ? 'left' : 'right'; c.fillText(label, 0, 0); c.restore();
+  };
+  scale(18, 1, 'CONFIDENCE %'); scale(W - 18, -1, 'MIC LEVEL');
+  { const yT = sy1 - 0.7 * sh; c.strokeStyle = A; c.lineWidth = 2; c.beginPath(); c.moveTo(6, yT); c.lineTo(44, yT); c.stroke(); c.fillStyle = A; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.fillText('THRESHOLD', 50, yT + 3);
+    const y = sy1 - Math.max(0, Math.min(1, cmd.score)) * sh, col = cmd.score >= 0.7 ? (alarm ? '#ff3b3b' : A) : G;
+    c.fillStyle = col; c.globalAlpha = .25; c.fillRect(6, y, 6, sy1 - y); c.globalAlpha = 1; c.fillRect(6, y, 6, 3);
+    c.beginPath(); c.moveTo(14, y + 1); c.lineTo(28, y - 7); c.lineTo(28, y + 9); c.fill(); }
+  { const lv = cmd.levels.at(-1) || [0, 0];
+    lv.forEach((v, i) => { const h = Math.min(1, v / 120) * sh, x = W - 12 - i * 9; c.fillStyle = i ? '#7cc7d6' : G; c.globalAlpha = .8; c.fillRect(x, sy1 - h, 6, h); c.globalAlpha = 1; });
+    c.fillStyle = '#6f7d6a'; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = 'right'; c.fillText('L  R', W - 6, sy1 + 16); }
+  // acoustic activity trace (bottom): mic RMS, mirrored L up / R down, scrolling
+  { const x0 = W * 0.32, x1 = W * 0.68, ym = H * 0.885, hh = H * 0.05, L = cmd.levels, n = 60;
+    const frac = Math.min(1, (now - cmd.lastAt) / 1000), step = (x1 - x0) / (n - 1);
+    c.strokeStyle = Gd + '0.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, ym); c.lineTo(x1, ym); c.stroke();
+    for (const [ch, sign, col] of [[0, -1, G], [1, 1, '#7cc7d6']]) {
+      c.beginPath(); c.moveTo(x1, ym);
+      for (let k = L.length - 1; k >= 0; k--) { const x = x1 - (L.length - 1 - k + frac) * step; if (x < x0) break; c.lineTo(x, ym + sign * Math.min(1, L[k][ch] / 110) * hh); }
+      c.lineTo(Math.max(x0, x1 - (L.length - 1 + frac) * step), ym); c.closePath();
+      c.fillStyle = col; c.globalAlpha = .22; c.fill(); c.globalAlpha = .9; c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); c.globalAlpha = 1;
+    }
+    c.fillStyle = '#6f7d6a'; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.fillText('ACOUSTIC ACTIVITY · MIC RMS · L ▲  R ▼ · LAST 60 s', x0, ym - hh - 8); }
+  // screen corner brackets
+  c.strokeStyle = alarm ? '#ff3b3b' : Gd + '0.6)'; c.lineWidth = 2; const m = 22, k2 = 46;
+  for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(x, y + sy * k2); c.lineTo(x, y); c.lineTo(x + sx * k2, y); c.stroke(); }
+}
+requestAnimationFrame(cmdLoop);
+
+// ---------------------------------------------------------------- start
+paintPause(); paintAudio(); slots(); boot();
+route(hashRoute());
+connect().then(() => { poll(); loadRuns(); loadMatlab(); setInterval(loadRuns, 15000); setInterval(loadMatlab, 10000); });

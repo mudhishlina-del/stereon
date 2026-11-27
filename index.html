@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEREON · Live Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h4l3-8 6 16 3-8h4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-bat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="1"/><path d="M22 10v4"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h6M9 11h6M9 15h3"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3M7 8l5-5 5 5M4 15v6h16v-6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 15v6h16v-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/><circle cx="10" cy="16" r="2"/><path d="M12 16v-5l3 1"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H6v16h2M16 4h2v16h-2"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4a2 2 0 0 1 2 2V14"/></symbol>
+  </defs>
+</svg>
+
+<div class="classbar" id="classbar"><span>◆ STEREON // COUNTER-UAS // ACOUSTIC SENTINEL ◆</span><span id="cb-mode">SYSTEM ARMED</span><span>◆ DEFENSIVE AIRSPACE SAFETY · KSA ◆</span></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#/"><svg><use href="#i-target"/></svg><div><h1>STEREON</h1><small>Acoustic detection console</small></div></a>
+    <nav class="tabs">
+      <a class="tab" data-route="/" href="#/"><svg><use href="#i-radio"/></svg>Live ops</a>
+      <a class="tab hidden-tab" data-route="/circuit" href="#/circuit"><svg><use href="#i-chip"/></svg>Circuit</a>
+      <a class="tab hidden-tab" data-route="/signals" href="#/signals"><svg><use href="#i-wave"/></svg>Signals</a>
+      <a class="tab hidden-tab" data-route="/digital" href="#/digital"><svg><use href="#i-flow"/></svg>Digital</a>
+      <a class="tab hidden-tab" data-route="/detail" href="#/detail"><svg><use href="#i-target"/></svg>Detail</a>
+    </nav>
+    <div class="top-right">
+      <div class="mission"><b>COUNTER-UAS</b><br>ACOUSTIC SURVEILLANCE</div>
+      <button class="audio" id="audio" title="Alarm sound">🔇 SIREN OFF</button>
+      <div class="pill warn" id="link-pill">CONNECTING</div>
+      <div class="clock"><div><span id="clk-l">--:--:--</span><small>LOCAL</small></div><div class="z"><span id="clk-z">--:--:--</span> ZULU</div></div>
+    </div>
+  </header>
+
+  <section class="strip">
+    <div><label>System state</label><div class="v dot idle" id="s-state">—</div></div>
+    <div><label>Threat level</label><div class="v idle" id="s-threat-wrap"><span class="tbars" id="s-bars"><i></i><i></i><i></i><i></i><i></i></span><span id="s-threat">—</span></div></div>
+    <div><label>Bearing</label><div class="v" id="s-bear">—</div></div>
+    <div><label>Score</label><div class="v" id="s-score">—</div></div>
+    <div><label>Frame number</label><div class="v" id="s-frame">000000</div></div>
+    <div><label>Data source</label><div class="v" id="s-src">—</div></div>
+  </section>
+  <div class="banner" id="demo-banner" hidden><span>((·)) Simulated feed · Demo mode · Not live hardware</span><span>Exhibition simulation / 1 frame per second</span></div>
+
+  <!-- ===================================================== LIVE OPS -->
+  <main class="page cmd" data-page="/">
+    <div class="cmd-wrap" id="cmd-wrap"><canvas id="cmd" aria-label="Acoustic bearing radar, command view"></canvas></div>
+    <div class="cmd-tl">
+      <a class="cmd-brand" href="#/" data-route="/"><svg><use href="#i-target"/></svg><span>STEREON</span></a>
+      <div class="cmd-sub">COUNTER-UAS · ACOUSTIC SENTINEL</div>
+      <div class="cmd-state" id="c-state">—</div>
+      <div class="cmd-threat"><span class="tbars" id="c-bars"><i></i><i></i><i></i><i></i><i></i></span><span id="c-threat">—</span><small>THREAT</small></div>
+    </div>
+    <div class="cmd-tr">
+      <div class="cmd-lbl">DRONE CONFIDENCE</div>
+      <div class="cmd-score"><span id="c-score">—</span><small>%</small></div>
+      <div class="cmd-hits" id="c-hits">0 / 3 HITS TO CONFIRM</div>
+    </div>
+    <div class="cmd-bl">
+      <div><span>SERVO MAST</span><b id="c-servo">—</b></div>
+      <div><span>BUZZER</span><b id="c-buzz">—</b></div>
+      <div><span>CORRELATION</span><b id="c-corr">—</b></div>
+      <div><span>MIC L / R</span><b id="c-mics">—</b></div>
+    </div>
+    <div class="cmd-br">
+      <div class="cmd-clock" id="c-clock">--:--:--</div>
+      <div><span>ZULU</span><b id="c-zulu">--:--:--</b></div>
+      <div><span>FRAME</span><b id="c-frame">000000</b></div>
+      <div><span>SOURCE</span><b id="c-src">—</b></div>
+      <button class="cmd-btn" id="c-siren">🔇 SIREN OFF</button>
+    </div>
+    <div class="cmd-note" id="c-note"></div>
+    <a class="cmd-detail" href="#/detail" data-route="/detail">DETAIL VIEW ▸</a>
+  </main>
+
+  <main class="page" data-page="/detail" hidden>
+    <div class="phead">
+      <div><h2><span>05</span>Live operations · detail</h2><p>Acoustic surveillance · front half-plane coverage</p></div>
+      <div class="ctrls"><button class="btn js-pause"></button><button class="ibtn js-full" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
+    </div>
+    <div class="grid row-live">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-target"/></svg>Acoustic bearing</h3><span class="tag">GCC-PHAT / direction finding</span></div>
+        <div class="radar-wrap">
+          <div class="radar-meta"><span class="ok" id="arr-state">Array active / scanning</span><span>Field of view · 180°</span></div>
+          <svg class="radar" id="radar" viewBox="0 0 640 330"></svg>
+        </div>
+        <div class="radar-foot">
+          <div class="bear none" id="bear-big">—<small>NO BEARING</small></div>
+          <div class="r">AZIMUTH −90° / +90°<br>BASELINE 140 mm</div>
+        </div>
+        <div class="caption">ⓘ Mics 14 cm apart · front half-plane only · time difference of arrival</div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-shield"/></svg>Detection status</h3><span class="tag">TinyML / Edge Impulse</span></div>
+        <div class="pb">
+          <div class="det-state"><div class="s idle" id="d-state">IDLE</div><div class="badge idle" id="d-badge">STANDBY</div></div>
+          <div class="score"><span class="lbl">Drone confidence</span><div class="big"><span id="d-score">—</span><small>%</small></div></div>
+          <div class="bar"><i id="d-bar" style="width:0"></i><b></b></div>
+          <div class="bar-l"><span>0%</span><span>70% threshold</span><span>100%</span></div>
+          <div class="hits"><span><b id="d-hits">0 of 3</b> hits to confirm</span><span class="seg" id="d-seg"><i></i><i></i><i></i></span></div>
+          <div class="outs">
+            <div><span class="lbl">Servo mast</span><div class="v" id="o-servo">—</div></div>
+            <div><span class="lbl">Buzzer</span><div class="v" id="o-buzz">—</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="grid row-live">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-target"/></svg>Tactical picture</h3><span class="tag" id="map-tag">Bearing-only · north up</span></div>
+        <svg class="tmap" id="tmap" viewBox="0 0 800 380"></svg>
+        <div class="caption" id="map-cap">Acoustic sensors give direction, not distance · range rings are illustrative</div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-play"/></svg>Trial replay</h3><span class="tag" id="rp-tag">Real hardware recordings</span></div>
+        <div class="pb" id="rp">
+          <div class="rp-empty" id="rp-empty"><svg><use href="#i-file"/></svg><h4>No recorded trial yet</h4><p>Every run with the ESP32 connected is saved automatically. Replay it here if the hall is too loud for a live demo.</p></div>
+          <div id="rp-ui" hidden>
+            <label class="lbl" for="rp-sel">Recorded trial</label>
+            <select id="rp-sel"></select>
+            <div class="rp-meta" id="rp-meta"></div>
+            <div class="rp-ctrl">
+              <button class="btn" id="rp-play"><svg><use href="#i-play"/></svg>Replay</button>
+              <button class="btn" id="rp-stop" hidden>■ Exit replay</button>
+            </div>
+            <input type="range" id="rp-scrub" min="0" max="0" value="0">
+            <div class="rp-time"><span id="rp-t">0.0 s</span><span id="rp-total">0.0 s</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="grid row-3">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-wave"/></svg>Microphone array</h3><span class="tag">I²S / 16 kHz</span></div>
+        <div class="pb">
+          <div class="mic-row"><span>L</span><span class="t"><i id="m-l" style="background:var(--primary)"></i></span><span id="m-lv">—</span></div>
+          <div class="mic-row"><span>R</span><span class="t"><i id="m-r" style="background:var(--signal)"></i></span><span id="m-rv">—</span></div>
+          <div class="kv"><span>L / R balance</span><span id="m-bal">—</span></div>
+          <div class="kv"><span>Correlation peak</span><span id="m-corr">—</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-send"/></svg>System outputs</h3><span class="tag" id="out-tag">—</span></div>
+        <div class="pb">
+          <div class="kv"><span>SD recording</span><span id="o-sd">—</span></div>
+          <div class="kv"><span>Storage</span><span id="o-stor">—</span></div>
+          <div class="kv"><span>Uptime</span><span id="o-up">—</span></div>
+          <div class="kv"><span>Firmware</span><span id="o-fw">—</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-target"/></svg>Training drone</h3><span class="tag">Target / 01</span></div>
+        <div class="drone">
+          <div class="img"><span class="note">ILLUSTRATION</span><img src="betafpv-target.png" alt="Training drone illustration"></div>
+          <div class="meta"><div><h4>Coreless quadcopter</h4><p>ESP32-S3 flight controller · 4 × 7 mm motors</p></div><a href="https://claude.ai/artifact/ExgeKw3BFt4XVwpnA9ze5x" target="_blank" rel="noopener">3D simulation ↗</a></div>
+        </div>
+      </section>
+    </div>
+    <div class="grid row-2">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-pulse"/></svg>Confidence history</h3><span class="tag">Last 60 frames</span></div>
+        <div class="pb"><svg class="chart" id="ch-score" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+          <div class="chart-l"><span>−60 frames</span><span><span class="ok">● Drone score</span> &nbsp; <span class="warn">-- 70% threshold</span></span><span>Now</span></div></div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-target"/></svg>Bearing history</h3><span class="tag">Front half-plane</span></div>
+        <div class="pb"><svg class="chart" id="ch-bear" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+          <div class="chart-l"><span>−60 frames</span><span class="sig">● Relative bearing</span><span>Now</span></div></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================== CIRCUIT -->
+  <main class="page" data-page="/circuit" hidden>
+    <div class="phead">
+      <div><h2><span>02</span>Circuit &amp; hardware</h2><p>Subsystems · power distribution · signal buses</p></div>
+      <div class="ctrls"><button class="btn js-pause"></button><button class="ibtn js-full" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
+    </div>
+    <div class="sec-h"><span><svg><use href="#i-shield"/></svg>Subsystem health</span><span class="tag" id="health-tag">—</span></div>
+    <div class="health" id="health"></div>
+    <div class="grid row-power">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-bat"/></svg>Power distribution</h3><span class="tag">2S LiPo / regulated rails</span></div>
+        <div class="power">
+          <div class="bat"><svg><use href="#i-bat"/></svg><h4>2S LiPo</h4><p>2 × 3.7 V · 2000 mAh</p><div class="vv" id="bat-v">—</div><div class="est">CONFIGURED ESTIMATE</div></div>
+          <div class="regs">
+            <div class="reg"><svg><use href="#i-bolt"/></svg><h4>3.3 V regulator</h4><p>Logic &amp; peripherals</p></div>
+            <div class="reg"><svg><use href="#i-bolt"/></svg><h4>5 V regulator</h4><p>Servo power</p></div>
+          </div>
+          <div class="loads" id="loads"></div>
+        </div>
+        <div class="power-note">Voltage values are editable exhibition estimates · not measured telemetry</div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-bus"/></svg>Signal buses</h3><span class="tag">Interface map</span></div>
+        <div class="pb" style="padding-top:4px">
+          <div class="bus"><div class="n ok">I²S</div><div class="p">SCK <b>GPIO4</b> · WS <b>GPIO5</b> · SD <b>GPIO6</b></div><div class="d">Dual INMP441 microphone array</div></div>
+          <div class="bus"><div class="n sig">SPI</div><div class="p">TFT display + SD card</div><div class="d">Shared bus · separate chip select</div></div>
+          <div class="bus"><div class="n warn">PWM</div><div class="p">MG90S servo mast</div><div class="d">Directional alignment toward confirmed bearing</div></div>
+          <div class="bus"><div class="n">GPIO</div><div class="p">Buzzer <b>GPIO17</b></div><div class="d">Confirmed-target audible output</div></div>
+        </div>
+      </section>
+    </div>
+    <div class="grid row-budget">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-bolt"/></svg>Current budget</h3><span class="tag">Configured estimates</span></div>
+        <div class="pb">
+          <table class="budget"><thead><tr><th>SUBSYSTEM</th><th>VOLTAGE</th><th>CURRENT</th><th>LOAD SHARE</th></tr></thead><tbody id="budget"></tbody></table>
+          <div class="stack" id="stack"></div>
+          <div class="totals">
+            <div><span class="lbl">Total load</span><div class="n" id="t-load">—</div></div>
+            <div><span class="lbl">Battery current</span><div class="n" id="t-bat">—</div></div>
+            <div><span class="lbl">Est. runtime</span><div class="n" id="t-run">—</div></div>
+          </div>
+          <div class="tot-note">90% regulator efficiency · 80% usable battery · currents depend on operating load</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-board"/></svg>Flight controller · the target</h3><span class="tag">Custom / 4-layer PCB</span></div>
+        <div class="fc-art">
+          <svg width="250" height="165" viewBox="0 0 250 165">
+            <rect x="1" y="1" width="248" height="163" rx="8" fill="var(--pcb)" stroke="var(--primary)" stroke-width="1.5"/>
+            <g fill="none" stroke="var(--primary)" stroke-width="1" opacity=".55"><path d="M14 14h52v134H14M236 14h-60v134h60"/></g>
+            <g fill="none" stroke="var(--warning)" stroke-width="1.5"><circle cx="14" cy="14" r="5"/><circle cx="236" cy="14" r="5"/><circle cx="14" cy="148" r="5"/><circle cx="236" cy="148" r="5"/></g>
+            <rect x="34" y="62" width="28" height="28" fill="#000" stroke="var(--border)"/>
+            <text x="48" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--muted)">IMU</text>
+            <rect x="77" y="43" width="96" height="72" fill="#000" stroke="var(--border)"/>
+            <text x="125" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="var(--fg)">ESP32-S3</text>
+            <text x="125" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--muted)">FLIGHT CONTROL</text>
+            <text x="125" y="143" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--muted)">4 × CORELESS MOTOR OUTPUTS</text>
+          </svg>
+          <p>FUNCTIONAL ILLUSTRATION · NOT PCB ARTWORK</p>
+        </div>
+        <div class="fc-specs">
+          <div><span class="lbl">Controller</span><div>ESP32-S3</div></div>
+          <div><span class="lbl">Board stack</span><div>4 layers</div></div>
+          <div><span class="lbl">Propulsion</span><div>4 × 7 mm motors</div></div>
+          <div><span class="lbl">Attitude sensor</span><div>IMU</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================== SIGNALS (hidden) -->
+  <main class="page" data-page="/signals" hidden>
+    <div class="phead">
+      <div><h2><span>03</span>Signals &amp; systems</h2><p>Acoustic signal processing · analysis &amp; verification</p></div>
+      <div class="ctrls"><button class="btn js-pause"></button><button class="ibtn js-full" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
+    </div>
+    <section class="panel" style="margin-bottom:16px">
+      <div class="ph"><h3><svg><use href="#i-wave"/></svg>Signal chain · live values</h3><span class="tag">16 kHz / dual channel</span></div>
+      <div class="chain">
+        <div class="blk"><span class="lbl">Microphones</span><div class="v" id="c-mic">—</div><p>16 kHz · I²S</p></div><div class="arr">→</div>
+        <div class="blk"><span class="lbl">Framing</span><div class="v">1.0 s</div><p>0.5 s hop</p></div><div class="arr">→</div>
+        <div class="col2">
+          <div class="blk"><span class="lbl">MFE features</span><div class="v">Mel energy</div><p>Feature extraction</p></div><div class="arr">→</div>
+          <div class="blk"><span class="lbl">TinyML classifier</span><div class="v" id="c-cls">—</div><p>Edge Impulse</p></div><div class="arr">→</div>
+          <div class="blk hi"><span class="lbl">Drone score</span><div class="v ok" id="c-score">—</div><p>Threshold ≥ 70%</p></div>
+          <div class="blk"><span class="lbl">GCC-PHAT</span><div class="v" id="c-corr">—</div><p>FFT 512 · 300–1200 Hz</p></div><div class="arr">→</div>
+          <div class="blk"><span class="lbl">TDOA</span><div class="v" id="c-tdoa">—</div><p>Δt between mics</p></div><div class="arr">→</div>
+          <div class="blk hi-s"><span class="lbl">Bearing</span><div class="v sig" id="c-bear">—</div><p>Front half-plane</p></div>
+        </div>
+      </div>
+    </section>
+    <div class="grid row-power">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-code"/></svg>Analysis model</h3><span class="tag">Signals &amp; systems</span></div>
+        <div class="eqs">
+          <div class="eq"><span class="lbl">Sampling</span><div class="f">x[n] = x(n / f<sub>s</sub>), f<sub>s</sub> = 16 kHz</div></div>
+          <div class="eq"><span class="lbl">FFT / spectrum</span><div class="f">X[k] = ∑ x[n] e<sup>−j2πkn/N</sup></div><div class="n">n = 0 … N−1</div></div>
+          <div class="eq"><span class="lbl">Cross-correlation</span><div class="f">R<sub>LR</sub>[ℓ] = ∑ x<sub>L</sub>[n] x<sub>R</sub>[n−ℓ]</div></div>
+          <div class="eq"><span class="lbl">GCC-PHAT</span><div class="f">R<sub>PHAT</sub> = IFFT( X<sub>L</sub>X<sub>R</sub>* / |X<sub>L</sub>X<sub>R</sub>*| )</div></div>
+          <div class="eq wide"><span class="lbl">TDOA → angle</span><div class="f">θ = arcsin(c · Δt / d)</div><div class="n">d = 0.14 m · c = 343 m/s · Δt = argmax R / f<sub>s</sub></div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-file"/></svg>Recording analysis</h3><span class="tag">MATLAB / Simulink</span></div>
+        <div id="matlab"><div class="empty"><svg><use href="#i-file"/></svg><h4>No analysed recording</h4><p>MATLAB / Simulink report not found</p></div></div>
+      </section>
+    </div>
+    <div class="sec-h"><span><svg><use href="#i-pulse"/></svg>MATLAB plots</span><span class="tag">Analysis assets</span></div>
+    <div class="plots" data-plots="sig"></div>
+  </main>
+
+  <!-- ===================================================== DIGITAL (hidden) -->
+  <main class="page" data-page="/digital" hidden>
+    <div class="phead">
+      <div><h2><span>04</span>Digital logic</h2><p>Detector state machine · registers &amp; timing</p></div>
+      <div class="ctrls"><button class="btn js-pause"></button><button class="ibtn js-full" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
+    </div>
+    <section class="panel" style="margin-bottom:16px">
+      <div class="ph"><h3><svg><use href="#i-flow"/></svg>Detector FSM · live</h3><span class="tag">Same logic as sim/detector_fsm.v</span></div>
+      <div class="fsm" id="fsm"></div>
+      <div class="fsm-foot"><span>↩ CANDIDATE → LISTENING · 1 MISS</span><span>↩ CONFIRMED / TRACKING → LISTENING · 4 MISSES</span></div>
+    </section>
+    <div class="grid row-dig">
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-chip"/></svg>Registers &amp; I/O</h3><span class="tag" id="reg-tag">State / 000</span></div>
+        <div class="pb" id="regs"></div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h3><svg><use href="#i-pulse"/></svg>Logic analyzer</h3><span class="tag">Last 48 ticks</span></div>
+        <div class="pb">
+          <div class="la-top"><span id="la-info">1 SECOND / TICK</span><button class="btn" id="vcd"><svg><use href="#i-down"/></svg>Export as VCD</button></div>
+          <svg class="la" id="la" viewBox="0 0 800 270"></svg>
+        </div>
+      </section>
+    </div>
+    <div class="sec-h"><span><svg><use href="#i-code"/></svg>Verilog simulation</span><span class="tag">Icarus / verification artifacts</span></div>
+    <div class="vsim" data-plots="dig"></div>
+  </main>
+
+  <section class="log" id="log" data-open="false">
+    <button class="log-head" id="log-head"><span class="l"><svg><use href="#i-radio"/></svg>Event log <span class="mut">/ <span id="log-n">0</span> events</span></span><span class="r"><span id="log-last">—</span><svg width="14" height="14"><use href="#i-chev"/></svg></span></button>
+    <div class="log-body" id="log-body"></div>
+  </section>
+  <div class="ticker"><span class="tk-tag">TELEMETRY</span><div class="tk-win"><div class="tk-run" id="ticker"></div></div></div>
+  <footer class="foot"><div><span><svg width="12" height="12"><use href="#i-shield"/></svg>Defensive airspace safety</span><span>Saudi Arabia</span></div><div>STEREON / ESP32-S3 · ECE exhibition</div></footer>
+</div>
+
+<!-- ===================================================== TARGETING HUD (opens on CONFIRMED) -->
+<div class="hud" id="hud" hidden data-lost="false">
+  <canvas id="hud-frame" aria-hidden="true"></canvas>
+  <div class="hud-flash"></div>
+  <button class="hud-back" id="hud-close">◂ ESC · RETURN TO CONSOLE</button>
+  <div class="hud-sim" id="hud-sim">SIMULATED THREAT · DEMO MODE</div>
+
+  <div class="hud-left">
+    <div><div class="threat"><span class="tbars"><i></i><i></i><i></i><i></i><i></i></span><b>HIGH</b></div><p class="wl">Threat level</p></div>
+    <div class="chip"><span>ON</span><span class="wl">Acoustic signature<br>matching</span></div>
+    <div><p class="hl">Microphone array</p><div class="hv" id="h-mics">L — · R —</div><p class="wl dim">2× INMP441 · 14 cm baseline</p></div>
+    <div class="chip"><span>AI</span><span class="wl">On-device<br>target classifier</span></div>
+    <div class="h-lib">
+      <div class="hv">1/1</div><p class="wl">Signature profile<br>matched</p>
+      <div class="cm" id="h-cm">ALERT ON</div>
+      <p class="wl" id="h-mast" style="margin-top:14px">Servo mast · awaiting bearing</p>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <div><p class="hl">Type</p><div class="htype">MICRO FPV</div><p class="wl dim">QUADCOPTER · TRAINED PROFILE</p></div>
+    <div><p class="hl">Match confidence</p><div class="hv" id="h-conf">—<small>%</small></div></div>
+    <div><p class="hl">Bearing</p><div class="hv" id="h-brg">—<small>°</small></div></div>
+    <div><p class="hl">Correlation peak</p><div class="hv" id="h-corr">—</div></div>
+    <div><p class="hl">Frames tracked</p><div class="hv" id="h-frames">0</div></div>
+  </div>
+
+  <div class="hud-target">
+    <img src="betafpv-target.png" alt="Training drone illustration">
+    <span class="htag" id="h-tag">DRONE DETECTED</span>
+    <div class="lock"></div>
+    <div class="locked" id="h-locked"><i>✓</i>LOCKED-ON-BEARING</div>
+    <div class="hdir"><span>DIR.:</span> <b id="h-dir">—</b><br><span>CORR.:</span> <b id="h-dcorr">—</b></div>
+  </div>
+
+  <div class="hud-timer"><p class="wl">Time since detection</p><b id="h-timer">00:00:00</b><p id="h-status">TRACKING</p></div>
+  <canvas class="hud-compass" id="h-compass" width="600" height="500" aria-label="Target bearing relative to the sensor"></canvas>
+</div>
+
+<!-- ===================================================== BOOT SEQUENCE -->
+<div class="boot" id="boot" hidden>
+  <div class="boot-in">
+    <svg class="boot-logo"><use href="#i-target"/></svg>
+    <div class="boot-title">STEREON</div>
+    <div class="boot-sub">COUNTER-UAS ACOUSTIC SENTINEL</div>
+    <pre id="boot-log"></pre>
+    <div class="boot-bar"><i id="boot-bar"></i></div>
+    <div class="boot-skip">CLICK OR PRESS ANY KEY TO SKIP</div>
+  </div>
+</div>
+<div class="fx-scan" aria-hidden="true"></div>
+<div class="fx-vig" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
