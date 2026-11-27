@@ -434,16 +434,24 @@ function lineChart(cv, sp) {
   const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
   const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  const rows = (Array.isArray(sp.rows[0]) ? sp.rows : [sp.rows]).filter(r => Array.isArray(r));
-  const L = 40, R = W - 8, T = 8, B = H - 20;
-  const xs = rows.map(r => r[0]), x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
+  let rows = (Array.isArray(sp.rows[0]) ? sp.rows : [sp.rows]).filter(r => Array.isArray(r));
+  // long MATLAB series (e.g. 160 000 harmonic samples): keep min/max per pixel bucket so peaks survive
+  if (rows.length > 2000) { const n = Math.ceil(rows.length / 1000), out = [];
+    for (let i = 0; i < rows.length; i += n) { const seg = rows.slice(i, i + n); let lo = seg[0], hi = seg[0];
+      for (const r of seg) { if ((r[1] ?? Infinity) < (lo[1] ?? Infinity)) lo = r; if ((r[1] ?? -Infinity) > (hi[1] ?? -Infinity)) hi = r; }
+      out.push(lo[0] <= hi[0] ? lo : hi, lo[0] <= hi[0] ? hi : lo); } rows = out; }
+  const L = 52, R = W - 8, T = 8, B = H - 20;
+  let x0 = Infinity, x1 = -Infinity; for (const r of rows) { if (r[0] < x0) x0 = r[0]; if (r[0] > x1) x1 = r[0]; }
+  const valid = rows.some(r => sp.cols.some(k => Number.isFinite(r[k])));
+  if (!valid) { c.fillStyle = '#6f7d6a'; c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+    c.fillText(cv.dataset.k === 'bearing' ? 'No valid bearing in this recording' : 'No data in this export', W / 2, H / 2); return; }
   let y0 = sp.y ? sp.y[0] : Infinity, y1 = sp.y ? sp.y[1] : -Infinity;
   if (!sp.y) { for (const r of rows) for (const k of sp.cols) { const v = r[k]; if (Number.isFinite(v)) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); } }
     if (sp.thr != null) { y0 = Math.min(y0, sp.thr); y1 = Math.max(y1, sp.thr); }
     if (!Number.isFinite(y0)) { y0 = 0; y1 = 1; } const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad; }
   const X = v => L + (v - x0) / (x1 - x0 || 1) * (R - L), Y = v => B - (v - y0) / (y1 - y0 || 1) * (B - T);
   c.strokeStyle = 'rgba(166,227,95,.10)'; c.lineWidth = 1; c.font = '9px "IBM Plex Mono", monospace'; c.fillStyle = '#6f7d6a';
-  for (let k = 0; k <= 4; k++) { const yv = y0 + k / 4 * (y1 - y0), y = Y(yv); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.textAlign = 'right'; c.fillText(Math.abs(yv) >= 100 ? yv.toFixed(0) : Math.abs(yv) >= 1 ? yv.toFixed(1) : yv.toFixed(3), L - 4, y + 3); }
+  for (let k = 0; k <= 4; k++) { const yv = y0 + k / 4 * (y1 - y0), y = Y(yv); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.textAlign = 'right'; const span = Math.abs(y1 - y0); c.fillText(span < 0.05 ? (yv === 0 ? '0' : yv.toExponential(1)) : Math.abs(yv) >= 100 ? yv.toFixed(0) : span >= 2 ? yv.toFixed(1) : yv.toFixed(2), L - 4, y + 3); }
   c.textAlign = 'center'; for (let k = 0; k <= 4; k++) { const xv = x0 + k / 4 * (x1 - x0); c.fillText((xv >= 100 ? xv.toFixed(0) : xv.toFixed(2)) + (k === 4 ? ' ' + sp.x : ''), X(xv), H - 6); }
   if (sp.thr != null) { c.strokeStyle = '#ffb020'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(L, Y(sp.thr)); c.lineTo(R, Y(sp.thr)); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb020'; c.textAlign = 'left'; c.fillText('threshold ' + sp.thr.toFixed(0) + ' %', L + 4, Y(sp.thr) - 4); }
   sp.cols.forEach((k, si) => {
