@@ -51,6 +51,7 @@ function route(path, push) {
   document.title = 'STEREON · ' + TITLES[path];
   document.body.classList.toggle('cmdview', path === '/');
   if (path === '/signals' && !$('gallery').childElementCount) { renderGallery(); loadSignalsData(); }
+  if (path === '/signals') requestAnimationFrame(() => drawMatlabCharts());
   if (path === '/digital') { loadVerilog(); requestAnimationFrame(() => { for (const k in vstate) drawWave(k); }); }
   scrollTo(0, 0);
   render();
