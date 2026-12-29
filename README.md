@@ -11,7 +11,7 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 
 **[🎮 Play the STEREON games](https://stereon-games.netlify.app/)** · **[▶ Try the dashboard demo](https://mudhishlina-del.github.io/stereon/demo/)** · **[Read: the signal processing, step by step](docs/SIGNAL_PROCESSING.md)**
 
-| ![STEREON listening for the target drone](media/photos/stereon-with-target-drone.jpg) | ![STEREON at Affinity EXPO 2026 with its live dashboard](media/photos/stereon-with-live-dashboard.jpg) |
+| ![STEREON listening for the target drone](media/photos/stereon-with-target-drone.jpg) | ![STEREON at Affinity EXPO 2026](media/photos/booth-affinity-expo.jpg) |
 |---|---|
 
 ![STEREON live dashboard: target confirmed](media/screenshots/01-target-confirmed.png)
@@ -42,9 +42,9 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 
 ## The hardware
 
-| The booth at Affinity EXPO 2026 | On the bench: wiring and soldering |
+| At the Signals & Systems exhibition, with the live dashboard | On the bench: wiring and soldering |
 |---|---|
-| ![](media/photos/booth-affinity-expo.jpg) | ![](media/photos/build-bench.jpg) |
+| ![](media/photos/stereon-with-live-dashboard.jpg) | ![](media/photos/build-bench.jpg) |
 | **STEREON's on-device radar display** | **The 4-layer flight-controller PCB I designed for the target drone** |
 | ![](media/photos/stereon-tft-radar-screen.jpg) | ![](media/photos/flight-controller-pcb-4-layer.jpg) |
 
