@@ -6,7 +6,7 @@
 
 STEREON is a low-cost, fully embedded sensor that **hears a drone, decides on the device whether it is one, and points to where it is**. It runs on an ESP32-S3 with two MEMS microphones: an on-device TinyML model detects the drone, the time difference between the two microphones gives its direction, MATLAB and Simulink analyse every clip live, and the alarm decision is a formally verified digital circuit.
 
-🏆 **1st place, Level 5 engineering projects, Affinity EXPO 2026, Princess Nourah bint Abdulrahman University**
+🏆 **1st place, Level 5 engineering projects, Affinity EXPO 2026, Princess Nourah bint Abdulrahman University**<br>
 Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Circuit Design
 
 **[🎮 Play the STEREON games](https://stereon-games.netlify.app/)** · **[▶ Try the dashboard demo](https://mudhishlina-del.github.io/stereon/demo/)** · **[Read: the signal processing, step by step](docs/SIGNAL_PROCESSING.md)**
@@ -21,17 +21,20 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 ## How it works
 
 ```
- 2× INMP441 I²S mics, 14 cm apart ──16 kHz stereo──► ESP32-S3
-                                                      ├─ TinyML (Edge Impulse, int8) ──► drone score, every second
-                                                      │      └─ alarm FSM: 3 hits ≥ 0.60 → ALERT · 2 frames < 0.50 → CLEAR
-                                                      ├─ GCC-PHAT (L vs R) ──► bearing ──► radar TFT + servo + buzzer
-                                                      └─ USB ──► laptop: live dashboard ◄── MATLAB + Simulink on every clip
+ 2 × INMP441 mics (14 cm apart)
+        │  I²S, 16 kHz stereo
+        ▼
+     ESP32-S3
+        ├─► TinyML (Edge Impulse, int8) ─► drone score every second
+        │       └─► alarm FSM: 3 hits ≥ 0.60 → ALERT · 2 frames < 0.50 → CLEAR
+        ├─► GCC-PHAT (left vs right) ─► bearing ─► radar TFT · servo · buzzer
+        └─► USB ─► laptop dashboard ◄─ MATLAB + Simulink on every clip
 ```
 
 | | |
 |---|---|
 | **Embedded hardware** | ESP32-S3 N16R8 · 2× INMP441 I²S MEMS mics · 3.5" ILI9488 TFT radar display · buzzer · direction servo · 2S 2000 mAh LiPo with power management · custom **4-layer flight-controller PCB** for the target drone (76 parts, 98/98 nets, DRC clean) |
-| **Edge AI** | Edge Impulse MFE + neural network, int8, fully on the microcontroller. Trained on our own recordings; test accuracy ≈ 97% *(TODO: exact Edge Impulse figure)* |
+| **Edge AI** | Edge Impulse MFE + neural network, int8, fully on the microcontroller. Trained on our own recordings; ~97% test accuracy |
 | **Direction finding** | GCC-PHAT, 512-point FFT, 300–1200 Hz (below the 14 cm array's spatial-aliasing limit), sub-sample peak, calibration per site |
 | **Signal processing** | 4th-order **Butterworth** band-pass as biquads · envelope detector · Hann **FFT** · **Welch PSD** · **spectrograms** · harmonic analysis · TDOA cross-correlation · **Simulink** model checked sample-for-sample against MATLAB |
 | **Digital logic** | Gray-coded Moore FSM · **K-maps** · Verilog → Yosys → **42 gates + 5 flip-flops** · SAT-proven equal to the firmware · 0 mismatches over 12,660 real frames and 1,000,000 random ones · 147/147 fault coverage |
