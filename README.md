@@ -45,8 +45,10 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 | At the Signals & Systems exhibition, with the live dashboard | On the bench: wiring and soldering |
 |---|---|
 | ![](media/photos/stereon-with-live-dashboard.jpg) | ![](media/photos/build-bench.jpg) |
-| **STEREON's on-device radar display** | **The 4-layer flight-controller PCB I designed for the target drone** |
-| ![](media/photos/stereon-tft-radar-screen.jpg) | ![](media/photos/flight-controller-pcb-4-layer.jpg) |
+
+**The 4-layer flight-controller PCB I designed for the target drone**
+
+<img src="media/photos/flight-controller-pcb-4-layer.jpg" width="520">
 
 The PCB was designed in EasyEDA: 76 components, 98/98 nets routed, DRC clean.
 
@@ -58,8 +60,18 @@ These screenshots come from the real dashboard, replaying a round recorded at Af
 | Signal chain, live values | Live MATLAB + Simulink analysis of an EXPO clip |
 |---|---|
 | ![](media/screenshots/03-signal-chain.png) | ![](media/screenshots/04-matlab-live-analysis.png) |
-| **Cross-correlation, spectrogram, filter response** | **Beat STEREON: the visitors' game** |
-| ![](media/screenshots/05-matlab-xcorr-spectrogram-filter.png) | ![](media/screenshots/07-beat-stereon-game.png) |
+
+**Cross-correlation, spectrogram, filter response**
+
+![](media/screenshots/05-matlab-xcorr-spectrogram-filter.png)
+
+## Beat STEREON: watch the logic think
+
+While you fly, the panel on the right shows the alert state machine running gate by gate: the current state (IDLE → HIT1 → HIT2 → ALERT), the 8-bit score byte, the HIT/LOW comparators and the "3 in a row" counter. Here the drone is in the red zone and the FSM has just reached **HIT2**: one more HIT and STEREON raises the alert.
+
+![Beat STEREON with the live alert FSM](media/screenshots/08-beat-stereon-live-fsm.png)
+
+*Public version, in offline simulation mode: the score comes from a labelled loudness model, and HIT/ALERT are decided by the verified 42-gate netlist. At the exhibition, visitors' phones played the real drone recording and the real STEREON decided. Play it at [stereon-games.netlify.app](https://stereon-games.netlify.app/).*
 
 ## Signal processing
 
