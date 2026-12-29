@@ -11,7 +11,7 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 
 **[🎮 Play the STEREON games](https://stereon-games.netlify.app/)** · **[▶ Try the dashboard demo](https://mudhishlina-del.github.io/stereon/demo/)** · **[Read: the signal processing, step by step](docs/SIGNAL_PROCESSING.md)**
 
-| ![STEREON at Affinity EXPO 2026 with its live dashboard](media/photos/stereon-with-live-dashboard.jpg) | ![STEREON's radar display](media/photos/stereon-tft-radar-screen.jpg) |
+| ![STEREON listening for the target drone](media/photos/stereon-with-target-drone.jpg) | ![STEREON at Affinity EXPO 2026 with its live dashboard](media/photos/stereon-with-live-dashboard.jpg) |
 |---|---|
 
 ![STEREON live dashboard: target confirmed](media/screenshots/01-target-confirmed.png)
@@ -42,15 +42,13 @@ Built across ⚡ Circuits II · 📡 Signals & Systems · 💡 Digital Logic Cir
 
 ## The hardware
 
-| The booth at Affinity EXPO 2026 | First place |
+| The booth at Affinity EXPO 2026 | On the bench: wiring and soldering |
 |---|---|
-| ![](media/photos/booth-affinity-expo.jpg) | ![](media/photos/first-place-certificate.jpg) |
-| **STEREON and the target drone** | **On the bench: wiring and soldering** |
-| ![](media/photos/stereon-with-target-drone.jpg) | ![](media/photos/build-bench.jpg) |
+| ![](media/photos/booth-affinity-expo.jpg) | ![](media/photos/build-bench.jpg) |
+| **STEREON's on-device radar display** | **The 4-layer flight-controller PCB I designed for the target drone** |
+| ![](media/photos/stereon-tft-radar-screen.jpg) | ![](media/photos/flight-controller-pcb-4-layer.jpg) |
 
-**The 4-layer flight-controller PCB I designed for the target drone** (EasyEDA: 76 components, 98/98 nets routed, DRC clean)
-
-![4-layer flight-controller PCB](media/photos/flight-controller-pcb-4-layer.jpg)
+The PCB was designed in EasyEDA: 76 components, 98/98 nets routed, DRC clean.
 
 ## At the exhibition: real STEREON data
 
@@ -78,6 +76,12 @@ A real STEREON clip through the MATLAB pipeline: harmonic comb in the spectrum, 
 ![Gate-level schematic](media/stereon_alert_schematic.png)
 
 `hit = valid·s7·(s6 + s5 + s4·s3·(s2 + s1))` (score ≥ 0.60) and `low = NAND(valid, s7)` (score < 0.50) feed a 5-state Gray-coded machine: IDLE 000 → HIT1 001 → HIT2 011 → ALERT 010 ⇄ ALERT_LOW 110. Gray coding needs the fewest flip-flop toggles (1,424, against 1,666 for binary and 1,878 for one-hot). Details: [`digital_logic/verified_logic_v2/`](digital_logic/verified_logic_v2/).
+
+## The Digital Logic poster
+
+[![STEREON: Verified Logic for Acoustic Drone Alerts (Digital Logic poster)](media/poster/STEREON-digital-logic-poster.png)](media/poster/STEREON-digital-logic-poster.png)
+
+**[Full-resolution PNG](media/poster/STEREON-digital-logic-poster.png)** · **[PDF](media/poster/STEREON-digital-logic-poster.pdf)**
 
 ## The demo
 
@@ -110,6 +114,12 @@ Copy `firmware/RollingRecorder/HotspotSecrets.example.h` to `HotspotSecrets.h` a
 - The exhibition drone sound was a real drone recording played through a speaker, not a drone flying in the hall.
 - Zero mismatches means the Verilog matches the firmware logic exactly. It is not a measure of detection accuracy.
 - Two microphones give a left/right angle only. Acoustic range is short, and loud halls reduce it.
+
+## Recognition
+
+🏆 1st place, Level 5 engineering projects, Affinity EXPO 2026, Department of Electrical Engineering, PNU.
+
+<img src="media/photos/first-place-certificate.jpg" alt="First-place certificate" width="420">
 
 ## Team
 
