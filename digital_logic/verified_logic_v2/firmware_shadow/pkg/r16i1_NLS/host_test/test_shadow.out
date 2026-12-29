@@ -1,0 +1,8 @@
+NL shadow: 15042 frames, 0 mismatches with the firmware rule, state 0, confirm 0, alert 0, 0 cycles/frame (max 0), fault none
+NL shadow: 2826 frames, 0 mismatches with the firmware rule, state 0, confirm 0, alert 0, 0 cycles/frame (max 0), fault none
+shadow netlist vs logged device alert: 12660 compared, 0 mismatches
+NL: shadow model only: hit stuck-at-0 injected (the device alert is not affected)
+after 10 drone frames: firmware alert 1 (unchanged decision), shadow alert 0, mismatches 8, first at frame 3
+NL: usage  nl fault <net> <0|1>   (net names as in final_netlist.json, e.g. hit, alert, U12.Y)
+NL: fault cleared (registers keep their value; send  nl reset  to restart the comparison)
+{"nl_mode":"shadow","nl_alert":false,"nl_state":0,"nl_confirm":0,"nl_frames":10,"nl_mismatches":8,"nl_first_mismatch":3,"nl_cycles":0,"nl_cycles_max":0,"nl_fault":"none"}

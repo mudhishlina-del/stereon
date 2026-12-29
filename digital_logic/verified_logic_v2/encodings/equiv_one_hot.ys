@@ -1,0 +1,20 @@
+read_verilog alert_one_hot.v
+rename stereon_alert_enc encx
+read_verilog ../stereon_alert_fsm.v
+read_verilog wrap_gold.v
+proc
+hierarchy -top wrap_gold
+flatten
+rename wrap_gold gold
+design -stash gold_d
+read_verilog alert_one_hot.v
+read_verilog wrap_enc.v
+proc
+hierarchy -top wrap_enc
+flatten
+rename wrap_enc encw
+design -copy-from gold_d -as gold gold
+miter -equiv -flatten -make_assert gold encw miter
+hierarchy -top miter
+opt_clean
+sat -verify -tempinduct -prove-asserts -set-init-zero -set-at 1 in_rst 1 -seq 1 -maxsteps 20 miter

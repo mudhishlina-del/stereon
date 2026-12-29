@@ -1,0 +1,8 @@
+read_json gray_tmr.json
+techmap -map ../dff2coarse.v
+read_verilog -formal inv_gray_tmr.v
+prep -top inv_top
+flatten
+async2sync
+dffunmap
+sat -verify -tempinduct -prove-asserts -set-init-zero -seq 1 -maxsteps 20 inv_top

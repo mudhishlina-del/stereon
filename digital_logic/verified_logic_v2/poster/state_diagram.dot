@@ -1,0 +1,9 @@
+digraph fsm { rankdir=LR; bgcolor="white"; node [shape=circle, fontname="Helvetica", fontsize=12, width=1.1, fixedsize=true];
+ IDLE [label="IDLE\n000"]; HIT1 [label="HIT1\n001"]; HIT2 [label="HIT2\n011"];
+ ALERT [label="ALERT\n010\nalert=1", shape=doublecircle, color="#d9412b"]; ALERT_LOW [label="ALERT_LOW\n110\nalert=1", shape=doublecircle, color="#d9412b"];
+ edge [fontname="Helvetica", fontsize=11];
+ IDLE -> HIT1 [label="H"]; HIT1 -> HIT2 [label="H"]; HIT2 -> ALERT [label="H"];
+ HIT1 -> IDLE [label="¬H"]; HIT2 -> IDLE [label="¬H"]; IDLE -> IDLE [label="¬H"];
+ ALERT -> ALERT [label="¬L"]; ALERT -> ALERT_LOW [label="L"]; ALERT_LOW -> ALERT [label="¬L"]; ALERT_LOW -> IDLE [label="L"];
+ note [shape=box, fontsize=10, fixedsize=false, label="Gray codes: one bit changes per step on the main path\nH = score >= 154/256 (0.60) and valid    L = score < 128/256 (0.50) or no result\nunused codes 100, 101, 111 -> IDLE with alert = 0 (proven)"];
+}

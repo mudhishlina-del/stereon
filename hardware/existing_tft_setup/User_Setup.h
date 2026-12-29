@@ -1,0 +1,39 @@
+
+#ifndef USER_SETUP_H
+#define USER_SETUP_H
+
+#define USER_SETUP_INFO "ESP32-S3 N16R8 3.5 TFT"
+
+// DISPLAY DRIVER
+// Assumed ILI9488 controller
+#define ILI9488_DRIVER
+
+// DISPLAY RESOLUTION
+#define TFT_WIDTH  320
+#define TFT_HEIGHT 480
+
+// ESP32-S3 PIN CONNECTIONS
+#define TFT_MISO 13
+#define TFT_MOSI 11
+#define TFT_SCLK 12
+
+#define TFT_CS   10
+#define TFT_DC    8
+#define TFT_RST   9
+
+// FONT SUPPORT
+#define LOAD_GLCD
+#define LOAD_FONT2
+#define LOAD_FONT4
+#define LOAD_FONT6
+#define LOAD_FONT7
+#define LOAD_FONT8
+#define LOAD_GFXFF
+
+#define SMOOTH_FONT
+
+// SPI SPEED
+#define SPI_FREQUENCY       20000000
+#define SPI_READ_FREQUENCY  10000000
+
+#endif

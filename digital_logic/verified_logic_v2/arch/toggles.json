@@ -1,0 +1,38 @@
+{
+ "rtl_binary": {
+  "frames": 17868,
+  "ff_toggles": 1666,
+  "gate_output_toggles": 26763,
+  "ff_toggles_per_1000_frames": 93.2
+ },
+ "rtl_gray": {
+  "frames": 17868,
+  "ff_toggles": 1424,
+  "gate_output_toggles": 24101,
+  "ff_toggles_per_1000_frames": 79.7
+ },
+ "rtl_onehot": {
+  "frames": 17868,
+  "ff_toggles": 1878,
+  "gate_output_toggles": 37744,
+  "ff_toggles_per_1000_frames": 105.1
+ },
+ "kmap_min": {
+  "frames": 17868,
+  "ff_toggles": 1666,
+  "gate_output_toggles": 26317,
+  "ff_toggles_per_1000_frames": 93.2
+ },
+ "kmap_safe": {
+  "frames": 17868,
+  "ff_toggles": 1666,
+  "gate_output_toggles": 26359,
+  "ff_toggles_per_1000_frames": 93.2
+ },
+ "kmap_gray_safe": {
+  "frames": 17868,
+  "ff_toggles": 1424,
+  "gate_output_toggles": 24361,
+  "ff_toggles_per_1000_frames": 79.7
+ }
+}

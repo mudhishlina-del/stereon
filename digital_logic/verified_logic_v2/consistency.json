@@ -1,0 +1,72 @@
+[
+ {
+  "check": "Gray codes: final RTL == Lab",
+  "ok": true,
+  "detail": "{'IDLE': 0, 'HIT1': 1, 'HIT2': 3, 'ALERT': 2, 'ALERT_LOW': 6}"
+ },
+ {
+  "check": "Gray codes: final RTL == poster state diagram",
+  "ok": true,
+  "detail": "{'IDLE': 0, 'HIT1': 1, 'HIT2': 3, 'ALERT': 2, 'ALERT_LOW': 6}"
+ },
+ {
+  "check": "Gray codes: final RTL == generated C header comment",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Netlist: Lab embeds final_netlist.json",
+  "ok": true,
+  "detail": "0280694db98667bf"
+ },
+ {
+  "check": "Netlist: C header generated from final_netlist.json",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Netlist: shadow firmware header == final C header",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Netlist: final == architecture study rtl_gray",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K-map equations == state table (all 24 specified cells x 4 outputs)",
+  "ok": true,
+  "detail": "0 wrong cells"
+ },
+ {
+  "check": "K-map circuit proven equal to official RTL (from reset and power-up)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Final netlist proven equal to official RTL (from reset and power-up)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Lab fault summary == fault_classes.json",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Lab gate count == synthesis stat",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Timing diagram VCD export (Lab, replay 300 frames): netlist alert == device alert",
+  "ok": true,
+  "detail": "287 compared, 0 mismatches, 63 signals"
+ },
+ {
+  "check": "Phone game state codes == final Gray codes (IDLE 000, HIT1 001, HIT2 011, ALERT 010, ALERT_LOW 110)",
+  "ok": true,
+  "detail": "play.html NAMES/GCODE updated"
+ }
+]

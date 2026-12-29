@@ -1,0 +1,11 @@
+# STEREON official alert FSM -> generic gate-level netlist (AND / OR / NOT + D flip-flops)
+read_verilog stereon_alert_fsm.v
+synth -top stereon_alert_fsm -flatten -nofsm
+dfflegalize -cell $_DFF_P_ 01
+abc -g AND,OR
+opt_clean -purge
+rename -enumerate -pattern U% t:$_AND_ t:$_OR_ t:$_NOT_
+rename -enumerate -pattern FF% t:$_DFF_P_
+tee -o netlist_stat.txt stat
+write_verilog -noattr -noexpr netlist.v
+write_json netlist.json

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0a">
+<title>BEAT STEREON</title>
+<style>
+:root { --bg:#0a0d0a; --card:#101510; --line:#2c3a2c; --fg:#eef3ea; --mut:#8fa38c; --g:#b6f36a; --gd:rgba(182,243,106,.14);
+  --warn:#f2c14e; --red:#ff4b3e; --sig:#7fd6e8; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "Rajdhani", "Bahnschrift", system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body { background: linear-gradient(rgba(140,190,120,.06) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, rgba(140,190,120,.06) 1px, transparent 1px) 0 0/24px 24px, var(--bg); }
+.scan { position: fixed; inset: 0; pointer-events: none; z-index: 50; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.22) 2px 3px); opacity: .5; }
+.bar { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: flex; justify-content: space-between; padding: calc(4px + env(safe-area-inset-top)) 12px 4px; font: 600 10px var(--mono); letter-spacing: .18em; color: #0b0f0a; background: var(--g); }
+body.alarm .bar { background: var(--red); color: #fff; }
+.screen { position: fixed; inset: 0; padding: calc(34px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); display: none; flex-direction: column; }
+.screen.on { display: flex; }
+h1 { font: 700 42px/1 var(--sans); letter-spacing: .04em; margin-top: 10px; }
+h1 b { color: var(--g); }
+.sub { font: 500 13px var(--mono); color: var(--mut); letter-spacing: .08em; margin-top: 6px; }
+.card { border: 1px solid var(--line); background: rgba(16,21,16,.92); padding: 14px; margin-top: 14px; }
+.card h3 { font: 600 11px var(--mono); letter-spacing: .16em; color: var(--mut); margin-bottom: 8px; }
+.card p, .card li { font: 500 17px/1.3 var(--sans); }
+.card ol { padding-left: 20px; }
+.card li { margin: 4px 0; }
+.card li b { color: var(--g); }
+input { width: 100%; margin-top: 6px; padding: 12px; background: #070907; border: 1px solid var(--line); color: var(--fg); font: 600 22px var(--mono); letter-spacing: .1em; text-transform: uppercase; border-radius: 0; outline: none; }
+input:focus { border-color: var(--g); }
+.btn { display: block; width: 100%; margin-top: 14px; padding: 16px; border: 1px solid var(--g); background: var(--g); color: #0b0f0a; font: 700 20px var(--sans); letter-spacing: .12em; text-align: center; }
+.btn.ghost { background: transparent; color: var(--g); }
+.btn:disabled { opacity: .35; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); font: 600 11px var(--mono); letter-spacing: .12em; color: var(--mut); }
+.pill.live { border-color: var(--g); color: var(--g); }
+.pill.bad { border-color: var(--red); color: var(--red); }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.note { font: 500 12px/1.4 var(--mono); color: var(--mut); margin-top: 10px; }
+.grow { flex: 1; }
+/* ---- play screen */
+#play { padding-left: 10px; padding-right: 10px; padding-top: calc(28px + env(safe-area-inset-top)); }
+.vrd { display: flex; flex-direction: column; min-height: 44px; }
+.st { font: 700 23px/1.1 var(--sans); white-space: nowrap; letter-spacing: .06em; }
+.st.warn { color: var(--warn); } .st.al { color: var(--red); } .st.ok { color: var(--g); }
+.hold { font: 600 12px var(--mono); color: var(--g); min-height: 15px; }
+.chip { margin-top: 6px; border: 1px solid var(--g); background: rgba(16,21,16,.95); padding: 8px; }
+.ch-h { display: flex; justify-content: space-between; font: 600 9.5px var(--mono); letter-spacing: .1em; color: var(--mut); }
+.ch-h #chLive { color: var(--g); }
+.fsm { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 7px; }
+.fsm div { border: 1px solid var(--line); padding: 4px 2px; text-align: center; transition: background .15s; }
+.fsm b { display: block; font: 700 13px var(--sans); letter-spacing: .03em; }
+.fsm i { display: block; font: 500 9.5px var(--mono); font-style: normal; color: var(--mut); }
+.fsm div.on { background: var(--g); border-color: var(--g); color: #0b0f0a; } .fsm div.on i { color: #0b0f0a; }
+.fsm div.on.w { background: var(--warn); border-color: var(--warn); }
+.fsm div.on.a { background: var(--red); border-color: var(--red); color: #fff; } .fsm div.on.a i { color: #fff; }
+.regs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; margin-top: 8px; }
+.reg { display: flex; flex-direction: column; gap: 2px; }
+.reg.w { grid-column: span 3; flex-direction: row; align-items: center; gap: 8px; }
+.reg > span:first-child { font: 500 9.5px var(--mono); color: var(--mut); letter-spacing: .06em; }
+.reg.gov { border-top: 1px dashed var(--line); padding-top: 6px; flex-wrap: wrap; row-gap: 4px; }
+.reg.gov > span:not(.bits) { font: 500 9.5px var(--mono); color: var(--mut); }
+.reg.gov > span:first-child { color: var(--sig); font-weight: 600; }
+.reg em { font: 600 11px var(--mono); font-style: normal; color: var(--fg); }
+.bits { display: inline-flex; gap: 2px; }
+.bits b { width: 17px; height: 19px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); font: 600 11px var(--mono); color: var(--mut); }
+.bits b.on { background: var(--g); border-color: var(--g); color: #0b0f0a; }
+.bits.al b.on { background: var(--red); border-color: var(--red); color: #fff; }
+.why { margin-top: 7px; font: 500 11.5px/1.35 var(--mono); color: var(--fg); min-height: 31px; }
+.why b { color: var(--warn); font-weight: 600; }
+.mid { display: grid; grid-template-columns: 1fr 112px; gap: 8px; margin-top: 8px; }
+canvas#radar { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); background: rgba(5,8,5,.85); }
+.side { display: flex; flex-direction: column; gap: 6px; }
+.sv { border: 1px solid var(--line); background: var(--card); padding: 5px 7px; }
+.sv span { display: block; font: 500 9.5px var(--mono); color: var(--mut); letter-spacing: .08em; }
+.sv b { display: block; font: 600 17px var(--mono); margin-top: 1px; }
+#quiet { flex: 1; min-height: 64px; border: 1px solid var(--sig); color: var(--sig); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 17px var(--sans); letter-spacing: .1em; text-align: center; }
+#quiet small { font: 500 9.5px var(--mono); color: var(--mut); margin-top: 4px; letter-spacing: .04em; }
+#quiet.on { background: rgba(127,214,232,.18); }
+#stick { position: relative; flex: 1; min-height: 140px; margin-top: 8px; border: 1px dashed var(--line); }
+#stick .base { position: absolute; width: 130px; height: 130px; border-radius: 50%; border: 1px solid var(--g); left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: .5; }
+#stick .knob { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: var(--gd); border: 2px solid var(--g); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#stick span { position: absolute; left: 8px; top: 6px; font: 500 10px var(--mono); color: var(--mut); letter-spacing: .1em; }
+canvas#la { display: block; width: 100%; height: 250px; }
+#result { overflow-y: auto; touch-action: pan-y; }
+.banner { position: fixed; left: 0; right: 0; top: 40%; z-index: 45; padding: 18px; text-align: center; font: 700 30px var(--sans); letter-spacing: .1em; background: rgba(10,13,10,.92); border-top: 1px solid var(--g); border-bottom: 1px solid var(--g); display: none; }
+/* ---- result */
+.big { font: 700 46px/1 var(--sans); letter-spacing: .04em; margin-top: 18px; }
+.big.won { color: var(--g); } .big.lost { color: var(--red); }
+.strip { display: grid; grid-template-columns: 34px repeat(8, 1fr); gap: 3px; align-items: end; margin-top: 6px; font: 600 10px var(--mono); }
+.strip .lbl { color: var(--mut); text-align: right; padding-right: 4px; font-size: 9.5px; }
+.strip .bar { height: 86px; position: relative; background: #141a14; border: 1px solid var(--line); }
+.strip .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #8fa38c; }
+.strip .bar i.h { background: var(--g); } .strip .bar i.l { background: #4b5d4b; }
+.strip .bar .t60 { position: absolute; left: 0; right: 0; bottom: 60%; border-top: 1px dashed var(--g); }
+.strip .bar .t50 { position: absolute; left: 0; right: 0; bottom: 50%; border-top: 1px dashed #f2c14e; }
+.strip .cell { text-align: center; padding: 4px 0; border: 1px solid var(--line); }
+.strip .cell.on { background: var(--g); color: #0b0f0b; border-color: var(--g); }
+.strip .cell.al { background: #ff4b3e; color: #fff; border-color: #ff4b3e; }
+.strip .st { font-size: 9px; line-height: 1.2; }
+.fsmchain { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; font: 700 14px var(--mono); }
+.fsmchain span { padding: 7px 8px; border: 1px solid var(--line); color: var(--mut); }
+.fsmchain span.on { background: var(--g); color: #0b0f0b; border-color: var(--g); } .fsmchain span.al { background: #ff4b3e; color: #fff; border-color: #ff4b3e; }
+.fsmchain em { font-style: normal; color: var(--mut); }
+.rules { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+.rules div { border: 1px solid var(--line); padding: 8px 6px; text-align: center; font: 600 12px var(--mono); }
+.rules b { display: block; font: 700 18px var(--sans); color: var(--g); }
+.lt { width: 100%; border-collapse: collapse; font: 500 11.5px var(--mono); margin-top: 4px; }
+.lt th, .lt td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: center; }
+.lt th { color: var(--mut); font-weight: 600; font-size: 10px; }
+.lt tr.h td { color: var(--g); } .lt tr.a td { background: rgba(255,75,62,.22); color: #fff; }
+.lt b.on { color: var(--g); }
+.qbtn { display: inline-block; margin: 4px 4px 0 0; padding: 9px 10px; border: 1px solid var(--line); background: none; color: var(--fg); font: 600 12px var(--mono); }
+.qbtn.ok { border-color: var(--g); color: var(--g); } .qbtn.no { border-color: #ff4b3e; color: #ff4b3e; }
+.kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font: 500 15px var(--mono); }
+.kv span:first-child { color: var(--mut); }
+/* ================= JUDGE MODE + SIMULATION (v4) ================= */
+html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.screen.scroll { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+/* home */
+#home { justify-content: flex-start; }
+#home h1 { font-size: clamp(42px, 9vmin, 92px); }
+#home .sub { font-size: clamp(13px, 2.2vmin, 22px); }
+.mode { display: block; width: 100%; margin-top: clamp(12px, 2.2vmin, 26px); padding: clamp(16px, 3vmin, 34px) 18px; text-align: left;
+  border: 2px solid var(--g); background: transparent; color: var(--g); font-family: var(--sans); }
+.mode b { display: block; font: 700 clamp(24px, 4.6vmin, 50px)/1.05 var(--sans); letter-spacing: .06em; }
+.mode span { display: block; font: 500 clamp(13px, 2.2vmin, 22px)/1.3 var(--mono); color: var(--mut); margin-top: 6px; }
+.mode.go { background: var(--g); color: #0b0f0a; } .mode.go span { color: #1b2a12; }
+.mode.ghost { border-color: var(--line); color: var(--fg); }
+.mode:active { transform: scale(.985); }
+.simnote { margin-top: auto; padding-top: 12px; font: 500 clamp(12px, 1.9vmin, 18px)/1.4 var(--mono); color: #ffb020; }
+.back { align-self: flex-start; margin-top: 6px; padding: 8px 2px; background: none; border: 0; color: var(--mut); font: 600 clamp(12px, 2vmin, 18px) var(--mono); letter-spacing: .1em; }
+/* tags: what is real and what is simulated */
+.tag { display: inline-block; padding: 5px 10px; font: 700 clamp(11px, 1.9vmin, 18px) var(--mono); letter-spacing: .12em; }
+.tag.real { background: var(--g); color: #0b0f0a; }
+.tag.sim { background: #ffb020; color: #0b0f0a; }
+/* judge setup */
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.steps3 div { border: 1px solid var(--line); background: var(--card); padding: clamp(10px, 2vmin, 22px) 6px; text-align: center; }
+.steps3 b { display: block; font: 700 clamp(24px, 5vmin, 54px)/1 var(--sans); color: var(--g); }
+.steps3 span { display: block; margin-top: 6px; font: 600 clamp(11px, 1.9vmin, 18px)/1.25 var(--mono); color: var(--fg); }
+.micbox { margin-top: 12px; border: 1px solid var(--line); background: var(--card); padding: 12px; }
+.micbox h3 { font: 600 clamp(11px, 1.8vmin, 16px) var(--mono); letter-spacing: .14em; color: var(--mut); }
+.micbar { position: relative; height: clamp(26px, 4.4vmin, 44px); margin-top: 8px; background: #141a14; border: 1px solid var(--line); }
+.micbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--mut); transition: width .25s; }
+.micbar i.ok { background: var(--g); } .micbar i.lo { background: var(--warn); }
+.micbar .zone { position: absolute; top: -1px; bottom: -1px; border-left: 2px dashed var(--g); }
+.micbar .zone::after { content: 'LOUD ENOUGH'; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font: 600 clamp(10px, 1.6vmin, 15px) var(--mono); color: var(--g); white-space: nowrap; }
+.micv { display: flex; justify-content: space-between; margin-top: 6px; font: 600 clamp(12px, 2vmin, 19px) var(--mono); }
+#tRes { min-height: 1.4em; margin-top: 8px; font: 600 clamp(14px, 2.3vmin, 22px)/1.35 var(--sans); }
+.btn.big { padding: clamp(18px, 3.4vmin, 34px); font-size: clamp(22px, 4.2vmin, 42px); }
+/* judge play */
+#jplay, #sim { padding: calc(30px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+.jtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.jtime { font: 700 clamp(22px, 4.4vmin, 46px) var(--mono); }
+.jgrid { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 10px; margin-top: 8px; }
+@media (orientation: landscape) and (min-width: 700px) { .jgrid { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr; } }
+.jside { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.track { border: 1px solid var(--line); background: var(--card); padding: 10px 12px; }
+.track .ln { position: relative; height: clamp(34px, 6vmin, 60px); margin: 4px 0; }
+.track .ln::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--line); }
+.track .node { position: absolute; left: 0; top: 50%; transform: translate(0, -50%); padding: 4px 6px; background: var(--g); color: #0b0f0a; font: 700 clamp(10px, 1.7vmin, 15px) var(--mono); }
+.track.al .node { background: var(--red); color: #fff; }
+.track .zn { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,75,62,.14); border-right: 1px solid var(--red); }
+.track .dr { position: absolute; top: 50%; transform: translate(-50%, -50%); font: 700 clamp(22px, 4vmin, 40px) var(--sans); color: var(--warn); transition: left .1s linear; }
+.track .tx { display: flex; justify-content: space-between; gap: 8px; font: 600 clamp(12px, 2vmin, 19px)/1.3 var(--mono); }
+.track .tx b { color: var(--warn); }
+.track .ph { font: 500 clamp(11px, 1.7vmin, 15px)/1.3 var(--mono); color: var(--mut); margin-top: 4px; }
+.jbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: clamp(84px, 14vmin, 170px); max-height: 340px; }
+.jbtns button { border: 2px solid var(--g); background: transparent; color: var(--g); font: 700 clamp(20px, 4.2vmin, 42px)/1.05 var(--sans); letter-spacing: .06em; touch-action: none; }
+.jbtns button small { display: block; font: 500 clamp(11px, 1.8vmin, 16px) var(--mono); color: var(--mut); margin-top: 6px; letter-spacing: .02em; }
+.jbtns button.on { background: var(--g); color: #0b0f0a; } .jbtns button.on small { color: #1b2a12; }
+.jbtns #jAway { border-color: var(--sig); color: var(--sig); } .jbtns #jAway.on { background: var(--sig); color: #0b0f0a; }
+.jhint { font: 600 clamp(13px, 2.2vmin, 21px)/1.35 var(--sans); color: var(--fg); min-height: 2.7em; }
+.jhint.w { color: var(--warn); }
+/* the big logic panel (shared by JUDGE and SIMULATION) */
+.pnl { border: 2px solid var(--g); background: rgba(16,21,16,.96); padding: clamp(8px, 1.6vmin, 18px); display: flex; flex-direction: column; gap: clamp(6px, 1.3vmin, 14px); min-height: 0; overflow: hidden; justify-content: space-evenly; }
+.pnl .ph { display: flex; justify-content: space-between; font: 600 clamp(10px, 1.6vmin, 15px) var(--mono); letter-spacing: .1em; color: var(--mut); }
+.pfsm { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, .8vmin, 8px); }
+.pfsm div { border: 1px solid var(--line); padding: clamp(6px, 1.4vmin, 16px) 2px; text-align: center; transition: background .15s, transform .15s; }
+.pfsm b { display: block; font: 700 clamp(13px, 3.1vmin, 34px)/1 var(--sans); letter-spacing: .02em; }
+.pfsm i { display: block; font: 600 clamp(12px, 2.5vmin, 27px) var(--mono); font-style: normal; color: var(--mut); margin-top: 4px; }
+.pfsm div.on { background: var(--g); border-color: var(--g); color: #0b0f0a; transform: scale(1.04); } .pfsm div.on i { color: #0b0f0a; }
+.pfsm div.on.w { background: var(--warn); border-color: var(--warn); }
+.pfsm div.on.a { background: var(--red); border-color: var(--red); color: #fff; } .pfsm div.on.a i { color: #fff; }
+.psc { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.plab { font: 600 clamp(10px, 1.6vmin, 15px)/1.2 var(--mono); color: var(--mut); letter-spacing: .08em; }
+.pbits { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(2px, .5vmin, 5px); }
+.pbits b { display: flex; align-items: center; justify-content: center; height: clamp(26px, 5.2vmin, 58px); border: 1px solid var(--line); font: 700 clamp(14px, 3vmin, 32px) var(--mono); color: var(--mut); }
+.pbits b.on { background: var(--g); border-color: var(--g); color: #0b0f0a; }
+.pval { font: 700 clamp(20px, 4.4vmin, 48px) var(--mono); min-width: 3.2ch; text-align: right; }
+.pmeter { position: relative; margin-bottom: clamp(22px, 3.6vmin, 34px); height: clamp(12px, 2vmin, 20px); background: #141a14; border: 1px solid var(--line); }
+.pmeter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mut); transition: width .3s; }
+.pmeter i.h { background: var(--g); } .pmeter i.l { background: #4b5d4b; }
+.pmeter .m60, .pmeter .m50 { position: absolute; top: -5px; bottom: -5px; border-left: 2px solid var(--g); }
+.pmeter .m50 { border-color: var(--warn); }
+.pmeter .m60::after, .pmeter .m50::after { position: absolute; top: 100%; transform: translateX(-50%); font: 600 clamp(9px, 1.4vmin, 13px) var(--mono); }
+.pmeter .m60::after { content: '0.60 HIT'; color: var(--g); } .pmeter .m50::after { content: '0.50 LOW'; color: var(--warn); }
+.plamps { display: grid; grid-template-columns: 1fr 1fr 1.25fr 1.4fr; gap: clamp(4px, 1vmin, 10px); }
+.lp { border: 1px solid var(--line); padding: clamp(5px, 1.2vmin, 12px) 4px; text-align: center; }
+.lp span { display: block; font: 600 clamp(10px, 1.6vmin, 15px)/1.15 var(--mono); color: var(--mut); }
+.lp b { display: block; font: 700 clamp(22px, 5vmin, 56px)/1 var(--mono); margin-top: 3px; color: var(--mut); }
+.lp.on { border-color: var(--g); background: var(--gd); } .lp.on b { color: var(--g); }
+.lp.lw.on { border-color: var(--warn); background: rgba(242,193,78,.14); } .lp.lw.on b { color: var(--warn); }
+.lp.al.on { border-color: var(--red); background: var(--red); } .lp.al.on b, .lp.al.on span { color: #fff; }
+.dots { display: flex; justify-content: center; gap: clamp(4px, 1vmin, 9px); margin-top: 4px; }
+.dots i { width: clamp(12px, 2.6vmin, 28px); height: clamp(12px, 2.6vmin, 28px); border-radius: 50%; border: 2px solid var(--line); }
+.dots i.on { background: var(--warn); border-color: var(--warn); }
+.lp .cb { font: 600 clamp(10px, 1.6vmin, 15px) var(--mono); color: var(--fg); margin-top: 3px; }
+.pclk { display: flex; align-items: center; gap: 10px; font: 600 clamp(11px, 1.8vmin, 17px) var(--mono); color: var(--mut); }
+.pclk i { display: inline-block; width: clamp(28px, 5vmin, 50px); height: clamp(14px, 2.4vmin, 24px); border: 2px solid var(--line); border-left: 0; position: relative; }
+.pclk.f i { border-color: var(--g); } .pclk.f { color: var(--g); }
+.pwhy { font: 600 clamp(15px, 2.7vmin, 28px)/1.3 var(--sans); color: var(--fg); min-height: 2.6em; }
+.pwhy b { color: var(--warn); }
+/* simulation */
+.sinp { border: 2px solid #ffb020; padding: clamp(8px, 1.6vmin, 16px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.sinp span { font: 600 clamp(11px, 1.8vmin, 17px) var(--mono); color: #ffb020; letter-spacing: .08em; }
+.sinp b { font: 700 clamp(22px, 4.6vmin, 50px) var(--mono); }
+.sinp em { font: 600 clamp(14px, 2.6vmin, 28px) var(--mono); font-style: normal; color: var(--mut); }
+.ffs { display: grid; grid-template-columns: repeat(3, 1fr) 10px repeat(2, 1fr); gap: clamp(4px, .8vmin, 8px); }
+.ff { border: 1px solid var(--line); text-align: center; padding: clamp(4px, 1vmin, 10px) 2px; }
+.ff span { display: block; font: 600 clamp(9px, 1.5vmin, 14px) var(--mono); color: var(--mut); }
+.ff .d { font: 600 clamp(12px, 2.2vmin, 22px) var(--mono); color: var(--sig); }
+.ff .q { font: 700 clamp(18px, 3.6vmin, 38px) var(--mono); }
+.ff.chg { border-color: var(--g); background: var(--gd); }
+.sq { font: 700 clamp(15px, 2.6vmin, 26px)/1.25 var(--sans); }
+.sbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, .8vmin, 8px); }
+.sbtns button { padding: clamp(10px, 2.2vmin, 24px) 2px; border: 2px solid var(--line); background: transparent; color: var(--fg); font: 700 clamp(13px, 2.8vmin, 30px)/1.05 var(--sans); }
+.sbtns button i { display: block; font: 600 clamp(11px, 2vmin, 21px) var(--mono); font-style: normal; color: var(--mut); margin-top: 3px; }
+.sbtns button.pick { border-color: var(--sig); color: var(--sig); }
+.sbtns button.ok { border-color: var(--g); background: var(--g); color: #0b0f0a; } .sbtns button.ok i { color: #0b0f0a; }
+.sbtns button.no { border-color: var(--red); color: var(--red); }
+#sClk { margin-top: 0; }
+#sClk.pulse { animation: pul 1s infinite; }
+@keyframes pul { 50% { box-shadow: 0 0 0 6px rgba(182,243,106,.25); } }
+.wave { display: grid; grid-template-columns: 52px repeat(12, 1fr); gap: 2px; font: 600 clamp(9px, 1.5vmin, 13px) var(--mono); }
+.wave .l { color: var(--mut); text-align: right; padding-right: 4px; }
+.wave .c { height: clamp(14px, 2.4vmin, 22px); border: 1px solid #1c251c; display: flex; align-items: center; justify-content: center; }
+.wave .c.h { background: var(--g); color: #0b0f0a; } .wave .c.a { background: var(--red); color: #fff; } .wave .c.k { border-top: 2px solid var(--g); border-left: 2px solid var(--g); border-bottom: 0; }
+.wave .c.cur { outline: 1px dashed #ffb020; }
+.sfb { font: 600 clamp(14px, 2.4vmin, 24px)/1.3 var(--sans); min-height: 2.6em; }
+.sfb b { color: var(--g); } .sfb .x { color: var(--red); }
+.sgrid { flex: 1; min-height: 0; display: grid; grid-template-rows: auto; gap: 8px; margin-top: 8px; align-content: start; }
+@media (orientation: landscape) and (min-width: 700px) { .sgrid { grid-template-columns: 1.15fr 1fr; align-content: stretch; } }
+.scol { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.alertflash { position: fixed; inset: 0; z-index: 46; display: none; align-items: center; justify-content: center; flex-direction: column; background: rgba(255,75,62,.92); color: #fff; text-align: center; }
+.alertflash b { font: 700 clamp(48px, 13vmin, 150px)/1 var(--sans); letter-spacing: .06em; }
+.alertflash span { font: 600 clamp(14px, 2.6vmin, 26px)/1.4 var(--mono); margin-top: 12px; padding: 0 16px; }
+/* pilot mode on tablets: keep the stick on screen */
+canvas#radar { width: clamp(120px, calc(100vh - 560px), 100%); margin: 0 auto; }
+#stick { min-height: 150px !important; }
+@media (min-width: 700px) { #stick { min-height: 200px; } #stick .base { width: 180px; height: 180px; } #stick .knob { width: 76px; height: 76px; } }
+
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div class="bar"><span>STEREON // COUNTER-DRONE TRIAL</span><span id="barR">BEAT STEREON</span></div>
+
+<!-- 1: intro -->
+<!-- 0: mode select (v4) -->
+<section class="screen scroll on" id="home">
+  <h1>BEAT <b>STEREON</b></h1>
+  <div class="sub">A REAL 42-GATE STATE MACHINE IS LISTENING. CAN IT CATCH YOUR DRONE?</div>
+  <button class="mode go" id="mArc" onclick="location.href='/arcade'"><b>▶ DRONE ARCADE</b><span>new · drag your drone, grab packets, dodge 3 HITs in a row</span></button>
+  <button class="mode" id="mJudge"><b>▶ JUDGE MODE</b><span>30 s · the real STEREON listens · no flying skills needed</span></button>
+  <button class="mode" id="mSim"><b>SIMULATION CHALLENGE</b><span>no sound · predict every clock edge of the 42-gate chip</span></button>
+  <button class="mode ghost" id="mPilot"><b>PILOT MODE</b><span>advanced · fly the drone with a joystick</span></button>
+  <p class="simnote">SIMULATED: the drone, its flight and the motor cut. REAL (judge &amp; pilot modes): the drone sound and STEREON's detection. No real drone is controlled.</p>
+</section>
+
+<!-- J1: judge setup -->
+<section class="screen scroll" id="jset">
+  <button class="back" data-home>◀ MODES</button>
+  <h1>JUDGE <b>MODE</b></h1>
+  <div class="steps3">
+    <div><b>MAX</b><span>phone / iPad volume</span></div>
+    <div><b>→ ◉</b><span>speaker facing STEREON</span></div>
+    <div><b>20 cm</b><span>from the microphones</span></div>
+  </div>
+  <div class="micbox">
+    <h3>WHAT STEREON'S MICROPHONES HEAR · REAL, LIVE</h3>
+    <div class="micbar"><i id="micI"></i><b class="zone" id="micZ"></b></div>
+    <div class="micv"><span id="micV">–</span><span id="lkJ">connecting…</span></div>
+    <button class="btn ghost" id="tSnd">TEST SOUND · 1.5 s</button>
+    <div id="tRes"></div>
+  </div>
+  <div class="grow"></div>
+  <button class="btn big" id="jGo" disabled>START · 30 s</button>
+  <p class="note" id="jNote"></p>
+</section>
+
+<!-- J2: judge round -->
+<section class="screen" id="jplay">
+  <div class="jtop"><span class="tag real">REAL MICROPHONES · REAL STEREON</span><span class="jtime" id="jT">30</span></div>
+  <div class="jgrid">
+    <div class="pnl" id="jPnl"></div>
+    <div class="jside">
+      <div class="track" id="jTrack">
+        <div class="tx"><span>VIRTUAL DISTANCE <b id="jR">20 m</b></span><span>PHONE VOLUME <b id="jV">0 %</b></span></div>
+        <div class="ln"><b class="zn" id="jZn"></b><span class="node">STEREON</span><span class="dr" id="jDr">✈</span></div>
+        <div class="ph">Simulated drone. Only its distance is virtual: it sets your phone's volume. The phone itself stays on the pad.</div>
+      </div>
+      <div class="jbtns"><button id="jAway">◀ BACK OFF<small>hold: quieter</small></button><button id="jIn">FLY IN ▶<small>hold: louder</small></button></div>
+      <div class="jhint" id="jHint">The drone flies in by itself. Watch the state machine.</div>
+    </div>
+  </div>
+</section>
+
+<!-- S: deterministic simulation challenge -->
+<section class="screen scroll" id="sim">
+  <div class="jtop"><span class="tag sim">SIMULATION · SCRIPTED INPUTS · NOT MICROPHONE DATA</span><button class="back" data-home style="margin:0">◀ MODES</button></div>
+  <div class="sgrid">
+    <div class="scol">
+      <div class="sinp"><span id="sStep">STEP 1 / 12</span><b id="sIn">0.30</b><em id="sInB">77 = 01001101</em></div>
+      <div class="pnl" id="sPnl"></div>
+    </div>
+    <div class="scol">
+      <div class="ffs" id="sFF"></div>
+      <div class="sq" id="sQ">Which state will the next clock edge load?</div>
+      <div class="sbtns" id="sB"></div>
+      <button class="btn big" id="sClk">CLOCK ↑</button>
+      <div class="sfb" id="sFb"></div>
+      <div class="wave" id="sW"></div>
+    </div>
+  </div>
+</section>
+
+<div class="alertflash" id="aFlash"><b>ALERT</b><span id="aFlashT"></span></div>
+
+<section class="screen" id="intro">
+  <h1>BEAT <b>STEREON</b></h1>
+  <div class="sub">YOU ARE THE DRONE. CAN YOU GET PAST IT?</div>
+  <div class="card">
+    <h3>MISSION</h3>
+    <ol>
+      <li>Fly to the <b>red zone</b> around the STEREON node and <b>hover there 4 s</b>.</li>
+      <li>Your phone plays a <b>real BetaFPV drone recording</b>. The real STEREON is listening.</li>
+      <li>Closer = louder. Buildings block sound. <b>QUIET</b> mode = slower but quieter.</li>
+      <li>If STEREON confirms you (3 hits in a row) before you finish, <b>it wins</b>.</li>
+    </ol>
+    <p style="margin:8px 0 0;font-size:13px;color:#ffb020"><b>SIMULATION:</b> the drone, its flight and the motor PWM cut are simulated on your phone. The sound and STEREON's detection are real. No real drone is controlled.</p>
+  </div>
+  <div class="card">
+    <h3>CALLSIGN</h3>
+    <input id="name" maxlength="14" placeholder="YOUR NAME" autocomplete="off" autocapitalize="characters">
+  </div>
+  <div class="grow"></div>
+  <button class="btn" id="goReady">CONTINUE</button>
+</section>
+
+<!-- 2: ready -->
+<section class="screen" id="ready">
+  <h1>PRE-<b>FLIGHT</b></h1>
+  <div class="sub" id="rdName">PILOT</div>
+  <div class="card">
+    <h3>STEREON LINK</h3>
+    <p><span class="pill" id="lk"><i></i>CONNECTING</span> <span class="pill" id="lkSt">–</span></p>
+    <p class="note" id="lkNote"></p>
+  </div>
+  <div class="card">
+    <h3>BEFORE YOU START</h3>
+    <ol>
+      <li>Turn your phone volume to <b>MAX</b> (silent switch off).</li>
+      <li>Put the phone on the <b>DRONE PAD</b> next to STEREON, speaker towards it.</li>
+      <li>Fly with your thumb. Don't move the phone.</li>
+    </ol>
+  </div>
+  <div class="grow"></div>
+  <button class="btn" id="start" disabled>LAUNCH</button>
+  <p class="note" id="startNote"></p>
+</section>
+
+<!-- 3: play -->
+<section class="screen" id="play">
+  <div class="vrd"><span class="st ok" id="st">LISTENING</span><span class="hold" id="hold"></span></div>
+  <div class="chip" id="chip">
+    <div class="ch-h"><span>ALERT CHIP · stereon_alert_fsm.v</span><span id="chLive">LIVE</span></div>
+    <div class="fsm" id="fsm"></div>
+    <div class="regs">
+      <div class="reg w"><span>score[7:0]</span><span class="bits" id="bScore"></span><em id="vScore">0/256</em></div>
+      <div class="reg"><span>hit</span><span class="bits" id="bHit"></span></div>
+      <div class="reg"><span>low</span><span class="bits" id="bLow"></span></div>
+      <div class="reg"><span>state[2:0]</span><span class="bits" id="bSt"></span></div>
+      <div class="reg"><span>confirm[1:0]</span><span class="bits" id="bCf"></span></div>
+      <div class="reg"><span>alert</span><span class="bits" id="bAl"></span></div>
+      <div class="reg w gov"><span>pwm_governor <b style="color:#ffb020">(SIMULATED)</b></span><span>engaged</span><span class="bits" id="bGov"></span><span>MOT duty[8:0]</span><span class="bits" id="bDuty"></span><em id="vDuty">175</em></div>
+    </div>
+    <div class="why" id="why">waiting for the first device frame…</div>
+  </div>
+  <div class="mid">
+    <canvas id="radar"></canvas>
+    <div class="side">
+      <div class="sv"><span>DISTANCE</span><b id="dist">–</b></div>
+      <div class="sv"><span>YOUR NOISE</span><b id="noise">–</b></div>
+      <div class="sv"><span>BATTERY</span><b id="batt">60 s</b></div>
+      <div id="quiet">QUIET<small>hold: slow &amp; quiet</small></div>
+    </div>
+  </div>
+  <div id="stick"><span>FLY</span><div class="base"></div><div class="knob" id="knob"></div></div>
+</section>
+
+<!-- 4: result -->
+<section class="screen" id="result">
+  <div class="big" id="rBig">–</div>
+  <div class="sub" id="rSub"></div>
+  <div class="card"><h3>YOUR FLIGHT ON THE LOGIC ANALYZER · REAL DEVICE FRAMES</h3><canvas id="la"></canvas></div>
+  <div class="card" id="rStats"></div>
+  <div class="card"><h3>WHAT JUST HAPPENED</h3><p id="rWhy" style="font-size:15px"></p></div>
+  <div class="card"><h3>HOW THE CHIP DECIDED · YOUR LAST FRAMES</h3><div id="rLogic"></div></div>
+  <div class="card"><h3>YOUR TURN · PREDICT THE NEXT STATE</h3><div id="rQuiz"></div></div>
+  <div class="card" style="border-color:var(--g)"><h3>NOW LOOK AT THE BIG SCREEN →</h3><p style="font-size:17px">It is replaying <b>your flight</b> through the 42-gate chip, clock by clock. Then try <b>CHALLENGE</b>: break the chip yourself.</p></div>
+  <div class="grow"></div>
+  <button class="btn" id="again">FLY AGAIN</button>
+</section>
+
+<div class="banner" id="banner"></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const ID = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+let CAL = { gain: 1, r_full: 3 };
+let DEV = null;                    // latest real-device view from the server
+const show = (id) => { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); };
+const post = (p, b) => fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ID, ...b }) });
+try { $('name').value = localStorage.getItem('bsName') || ''; } catch (e) { }
+
+// ---------------- world (metres; node at 0,0; +y = north)
+const ZONE = 3, HOLD = 4, BATT = 60, VMAX = 4.5, VQ = 1.8;
+const BUILD = [ [-14, 6, 8, 5], [6, 9, 6, 9], [-4, -13, 10, 4], [10, -10, 5, 7], [-19, -8, 5, 9] ];   // x, y, w, h
+const G = { x: 0, y: -26, vx: 0, vy: 0, hdg: 0, t: 0, hold: 0, quiet: false, stick: [0, 0], run: false, minR: 99, trail: [], gain: 0, shadow: false };
+function hitsBuilding(x, y) { for (const [bx, by, w, h] of BUILD) if (x > bx && x < bx + w && y > by && y < by + h) return true; return false; }
+function segRect(x1, y1, x2, y2, [bx, by, w, h]) {   // does the segment cross the rectangle?
+  let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
+  for (const [p, q] of [[-dx, x1 - bx], [dx, bx + w - x1], [-dy, y1 - by], [dy, by + h - y1]]) {
+    if (p === 0) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
+  }
+  return true;
+}
+
+// ---------------- audio: real BetaFPV hover recording through the phone speaker
+const A = { ctx: null, src: null, g: null };
+async function audioInit() {
+  if (A.ctx) { await A.ctx.resume(); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  A.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await A.ctx.decodeAudioData(await (await fetch('/drone.wav')).arrayBuffer());
+  A.g = A.ctx.createGain(); A.g.gain.value = 0; A.g.connect(A.ctx.destination);
+  A.src = A.ctx.createBufferSource(); A.src.buffer = buf; A.src.loop = true; A.src.connect(A.g); A.src.start();
+}
+function audioSet(gain, rate) {
+  if (!A.ctx) return; const t = A.ctx.currentTime;
+  A.g.gain.setTargetAtTime(gain, t, 0.06); A.src.playbackRate.setTargetAtTime(rate, t, 0.12);
+}
+
+// ---------------- screens
+$('goReady').onclick = async () => {
+  const nm = ($('name').value || 'PILOT').toUpperCase().slice(0, 14);
+  try { localStorage.setItem('bsName', nm); } catch (e) { }
+  try { await audioInit(); } catch (e) { }
+  const r = await post('/api/join', { name: nm }).catch(() => null);
+  if (!r) { alert('Cannot reach the STEREON laptop. Are you on its Wi-Fi?'); return; }
+  const j = await r.json();
+  if (r.status === 409) { alert('Another pilot (' + j.name + ') is flying right now. Wait for them to finish.'); return; }
+  CAL = j.cal || CAL; $('rdName').textContent = 'PILOT ' + j.name; $('barR').textContent = j.name;
+  show('ready'); readyLoop();
+};
+let readyTimer = null;
+async function readyLoop() {
+  clearTimeout(readyTimer);
+  if (!$('ready').classList.contains('on')) return;
+  try { const j = await (await fetch('/api/state', { cache: 'no-store' })).json(); DEV = j.device; CAL = j.cal || CAL; } catch (e) { DEV = null; }
+  const live = DEV && DEV.live;
+  $('lk').className = 'pill ' + (live ? 'live' : 'bad'); $('lk').lastChild.textContent = live ? 'LIVE' : 'OFFLINE';
+  $('lkSt').textContent = !live ? '–' : DEV.alert ? 'ALERTING' : 'LISTENING · ' + DEV.score.toFixed(2);
+  $('lkNote').textContent = !live ? 'The STEREON device is not reporting. Ask the team to check the dashboard.' : DEV.alert ? 'STEREON is still alerting from something else. Wait until it says CLEAR.' : 'Real device ' + (DEV.firmware || '') + ' is listening.';
+  $('start').disabled = !live || DEV.alert;
+  readyTimer = setTimeout(readyLoop, 500);
+}
+$('start').onclick = async () => {
+  await audioInit();
+  const r = await post('/api/start', {}); const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('startNote').textContent = j.error || 'Could not start'; return; }
+  const a = Math.random() * Math.PI * 2;      // start 26 m out, random side
+  Object.assign(G, { x: 26 * Math.sin(a), y: -26 * Math.cos(a), vx: 0, vy: 0, t: 0, hold: 0, run: true, minR: 99, trail: [], done: false, caught: false, landing: false, landT: 0, pend: null, alt: 1 });
+  G.hdg = Math.atan2(-G.x, -G.y);
+  show('play'); document.body.classList.remove('alarm'); fitRadar(); last = performance.now(); requestAnimationFrame(frame); sendLoop();
+};
+$('again').onclick = () => { show('ready'); post('/api/join', { name: $('name').value || 'PILOT' }).then(readyLoop); };
+
+// ---------------- controls
+(function stick() {
+  const s = $('stick'), k = $('knob'); let id = null, cx = 0, cy = 0;
+  let R = 60;
+  const set = (dx, dy) => { const m = Math.hypot(dx, dy), f = m > R ? R / m : 1; dx *= f; dy *= f; k.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; G.stick = [dx / R, -dy / R]; };
+  s.addEventListener('pointerdown', (e) => { R = Math.max(50, s.querySelector('.base').offsetWidth / 2 - 6); id = e.pointerId; const b = s.getBoundingClientRect(); cx = b.left + b.width / 2; cy = b.top + b.height / 2; s.setPointerCapture(id); set(e.clientX - cx, e.clientY - cy); });
+  s.addEventListener('pointermove', (e) => { if (e.pointerId === id) set(e.clientX - cx, e.clientY - cy); });
+  const up = (e) => { if (e.pointerId === id) { id = null; set(0, 0); } };
+  s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+  const q = $('quiet');
+  q.addEventListener('pointerdown', (e) => { q.setPointerCapture(e.pointerId); G.quiet = true; q.classList.add('on'); });
+  const qu = () => { G.quiet = false; q.classList.remove('on'); };
+  q.addEventListener('pointerup', qu); q.addEventListener('pointercancel', qu);
+})();
+
+// ---------------- game loop
+let last = 0;
+function frame(now) {
+  if (!G.run) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G.landing) {
+    G.landT += dt; G.alt = Math.max(0, 1 - G.landT / 3.2);
+    G.stick = [G.stick[0] * 0.2, G.stick[1] * 0.2];
+    audioSet(Math.max(0, G.gain * G.alt), 0.72 + 0.2 * G.alt);
+    G.vx *= 0.9; G.vy *= 0.9; G.x += G.vx * dt; G.y += G.vy * dt;
+    draw(); hud();
+    if (G.landT >= 3.6) { G.run = false; G.landing = false; showResult(G.pend.res, G.pend.frames); return; }
+    requestAnimationFrame(frame); return;
+  }
+  const vmax = G.quiet ? VQ : VMAX;
+  const tx = G.stick[0] * vmax, ty = G.stick[1] * vmax;
+  G.vx += (tx - G.vx) * Math.min(1, dt * 2.5); G.vy += (ty - G.vy) * Math.min(1, dt * 2.5);
+  let nx = G.x + G.vx * dt, ny = G.y + G.vy * dt;
+  if (hitsBuilding(nx, ny)) { if (!hitsBuilding(nx, G.y)) ny = G.y; else if (!hitsBuilding(G.x, ny)) nx = G.x; else { nx = G.x; ny = G.y; } G.vx *= 0.3; G.vy *= 0.3; }
+  G.x = Math.max(-30, Math.min(30, nx)); G.y = Math.max(-30, Math.min(30, ny));
+  if (Math.hypot(G.vx, G.vy) > 0.3) G.hdg = Math.atan2(G.vx, G.vy);
+  G.t += dt;
+  const r = Math.hypot(G.x, G.y); G.minR = Math.min(G.minR, r);
+  G.shadow = BUILD.some((b) => segRect(G.x, G.y, 0, 0, b));
+  const spd = Math.hypot(G.vx, G.vy) / VMAX;
+  G.gain = CAL.gain * Math.min(1, CAL.r_full / Math.max(0.5, r)) * (G.shadow ? 0.3 : 1) * (G.quiet ? 0.4 : 1);
+  audioSet(G.gain, (G.quiet ? 0.86 : 1) + 0.08 * spd);
+  if (G.trail.length === 0 || Math.hypot(G.x - G.trail[G.trail.length - 1][0], G.y - G.trail[G.trail.length - 1][1]) > 0.6) { G.trail.push([G.x, G.y]); if (G.trail.length > 300) G.trail.shift(); }
+  G.inZone = r < ZONE;
+  G.hold = G.inZone ? G.hold + dt : 0;
+  if (G.hold >= HOLD && !G.done) { G.done = true; G.event = 'won'; }
+  if (G.t >= BATT && !G.done) { G.done = true; G.event = 'timeout'; }
+  draw(); hud();
+  requestAnimationFrame(frame);
+}
+let sendBusy = false;
+async function sendLoop() {
+  if (!G.run) return;
+  if (!sendBusy) {
+    sendBusy = true;
+    const ev = G.event; G.event = null;
+    try {
+      const r = await post('/api/pos', { r: Math.hypot(G.x, G.y), x: G.x, y: G.y, hdg: G.hdg, gain: G.gain, quiet: G.quiet, shadow: G.shadow, inZone: G.inZone, event: ev });
+      const j = await r.json(); DEV = j.device;
+      const s = j.session;
+      if (s && s.result) end(s.result, s.frames || []);
+      else if (ev) G.event = ev;                     // not acknowledged yet: send again
+    } catch (e) { if (ev) G.event = ev; }
+    sendBusy = false;
+  }
+  setTimeout(sendLoop, 200);
+}
+function end(res, frames) {
+  if (!G.run || G.landing || G.pend) return;
+  if (res.outcome === 'caught') { G.pend = { res, frames }; G.landing = true; G.landT = 0; document.body.classList.add('alarm'); return; }
+  G.run = false; showResult(res, frames);
+}
+function showResult(res, frames) {
+  G.run = false; audioSet(0, 1);
+  const won = res.outcome === 'won';
+  document.body.classList.toggle('alarm', res.outcome === 'caught');
+  $('rBig').textContent = won ? 'YOU BEAT STEREON' : res.outcome === 'caught' ? 'DETECTED · FORCED DOWN' : res.outcome === 'timeout' ? 'BATTERY EMPTY' : 'ABORTED';
+  $('rBig').className = 'big ' + (won ? 'won' : 'lost');
+  $('rSub').textContent = won ? 'THE NODE NEVER CONFIRMED YOU' : res.outcome === 'caught' ? 'REAL STEREON ALERT → SIMULATED GOVERNOR CAPPED YOUR VIRTUAL MOTORS' : '';
+  const kv = (a, b) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`;
+  $('rStats').innerHTML = '<h3>DEBRIEF · ' + res.name + '</h3>' + kv('Flight time', res.time_s + ' s') + kv('Closest to node', res.closest_m + ' m') +
+    (res.caught_at_m != null ? kv('Caught at', res.caught_at_m + ' m') : '') + kv('Highest STEREON score', res.max_score.toFixed(2)) + kv('Time in QUIET mode', res.quiet_s + ' s');
+  const tr = []; let prev = null;
+  for (const f of (frames || [])) { if (!f.sy) continue; if (prev !== null && f.st !== prev) tr.push(`${f.t.toFixed(1)} s: score ${(f.k / 256).toFixed(2)} → ${NAMES[f.st][0]}`); prev = f.st; }
+  const trace = tr.length ? ' Your flight: ' + tr.slice(-6).join(' · ') + '.' : '';
+  $('rWhy').textContent = (won
+    ? 'STEREON never heard 3 scores ≥ 0.60 in a row, so its state machine never reached ALERT.'
+    : res.outcome === 'caught'
+      ? 'Three scores ≥ 0.60 in a row: IDLE → HIT1 → HIT2 → ALERT. In this simulation the alert bit then caps the virtual drone\'s motors at 45 % (pwm_governor.v), below the 68 % needed to hover. No real drone is controlled.'
+      : 'Try again: use buildings to block the sound and QUIET mode near the node.');
+  logicTable(frames || []); quizStart();
+  if (typeof MODE !== 'undefined' && MODE === 'judge') judgeDebrief(res);
+  show('result'); requestAnimationFrame(() => drawLA(frames || []));
+}
+
+// ---------------- debrief: the actual logic behind the result
+const bin8 = (k) => (k >>> 0).toString(2).padStart(8, '0');
+function logicTable(frames) {
+  const fs = frames.filter((f) => f.sy).slice(-8);
+  if (!fs.length) { $('rLogic').innerHTML = '<p style="font-size:14px">No synced device frames in this flight.</p>'; return; }
+  let run = 0, best = 0; for (const f of frames.filter((x) => x.sy)) { run = f.v && f.k >= 154 ? run + 1 : 0; best = Math.max(best, run); }
+  const reached = new Set(frames.filter((f) => f.sy).map((f) => f.st));
+  const chain = [0, 1, 2, 3].map((i) => `<span class="${reached.has(i) ? (i === 3 ? 'al' : 'on') : ''}">${NAMES[i][0]} ${NAMES[i][1]}</span>`).join('<em>→</em>');
+  const col = (f, fn) => fs.map(fn).join('');
+  const hitOf = (f) => (f.v && f.k >= 154 ? 1 : 0);
+  $('rLogic').innerHTML = `<div class="fsmchain">${chain}</div>
+    <div class="strip">
+      <div class="lbl">score</div>${col(0, (f) => `<div class="bar"><i class="${hitOf(f) ? 'h' : f.k < 128 ? 'l' : ''}" style="height:${f.v ? Math.round(100 * f.k / 256) : 0}%"></i><b class="t60"></b><b class="t50"></b></div>`)}
+      <div class="lbl">HIT</div>${col(0, (f) => `<div class="cell ${hitOf(f) ? 'on' : ''}">${hitOf(f)}</div>`)}
+      <div class="lbl">state</div>${col(0, (f) => `<div class="cell st ${f.st >= 3 ? 'al' : f.st ? 'on' : ''}">${NAMES[f.st][0]}<br>${NAMES[f.st][1]}</div>`)}
+      <div class="lbl">ALERT</div>${col(0, (f) => `<div class="cell ${f.a ? 'al' : ''}">${f.a ? 1 : 0}</div>`)}
+    </div>
+    <div class="rules"><div><b>≥ 0.60</b>HIT = 1</div><div><b>3 HITS</b>in a row → ALERT</div><div><b>&lt; 0.50 ×2</b>→ clear</div></div>
+    <p style="font-size:14px;margin-top:8px">Your longest run of hits: <b>${best}</b>${best >= 3 ? ' → alert.' : ' → not enough.'} Green dashed line = 0.60, yellow = 0.50.</p>
+    <details style="margin-top:6px"><summary style="font:600 11px var(--mono);color:var(--mut)">SCORE BYTES ▸</summary>
+    <table class="lt"><tr><th>s</th><th>score</th><th>score byte</th><th>hit</th><th>low</th><th>state</th><th>alert</th></tr>${fs.map((f) => `<tr><td>${f.t.toFixed(1)}</td><td>${f.v ? (f.k / 256).toFixed(2) : '—'}</td><td>${f.v ? bin8(f.k) : '—'}</td><td>${hitOf(f)}</td><td>${!f.v || f.k < 128 ? 1 : 0}</td><td>${NAMES[f.st][1]}</td><td>${f.a ? 1 : 0}</td></tr>`).join('')}</table></details>`;
+}
+const QN = ['IDLE', 'HIT1', 'HIT2', 'ALERT', 'A_LOW'];
+const nextSt = (s, h, l) => [h ? 1 : 0, h ? 2 : 0, h ? 3 : 0, l ? 4 : 3, l ? 0 : 3][s];
+let QZ = { n: 0, ok: 0 };
+function quizStart() { QZ = { n: 0, ok: 0 }; quizQ(); }
+function quizQ() {
+  if (QZ.n >= 3) { $('rQuiz').innerHTML = `<p style="font-size:15px">You predicted <b>${QZ.ok} / 3</b> clock edges correctly. ${QZ.ok === 3 ? 'You think like the chip.' : 'The rule: 3 scores ≥ 0.60 in a row to alert, 2 below 0.50 to clear.'}</p><button class="qbtn" id="qAgain">3 MORE</button>`; $('qAgain').onclick = quizStart; return; }
+  const s = Math.floor(Math.random() * 5), ks = [215, 160, 154, 153, 140, 128, 127, 60], k = ks[Math.floor(Math.random() * ks.length)];
+  const h = k >= 154, l = k < 128, n = nextSt(s, h, l);
+  $('rQuiz').innerHTML = `<p style="font-size:15px">Question ${QZ.n + 1}/3. The chip is in <b>${QN[s]} ${NAMES[s][1]}</b>. Next score: <b>${(k / 256).toFixed(3)}</b> = ${bin8(k)}. Which state does the clock edge load?</p>
+    <div>${QN.map((x, i) => `<button class="qbtn" data-i="${i}">${x} ${NAMES[i][1]}</button>`).join('')}</div><p id="qFb" style="font-size:14px;margin-top:8px"></p>`;
+  [...document.querySelectorAll('#rQuiz [data-i]')].forEach((b) => b.onclick = () => {
+    if (b.parentElement.dataset.done) return; b.parentElement.dataset.done = 1;
+    const a = +b.dataset.i, ok = a === n; QZ.n++; if (ok) QZ.ok++;
+    b.classList.add(ok ? 'ok' : 'no'); document.querySelector(`#rQuiz [data-i="${n}"]`).classList.add('ok');
+    $('qFb').innerHTML = `${ok ? 'Correct.' : 'Not quite.'} hit = ${+h} (${h ? '≥' : '<'} 154), low = ${+l} (${l ? '<' : '≥'} 128): ${QN[s]} → <b>${QN[n]} ${NAMES[n][1]}</b>, alert = ${n >= 3 ? 1 : 0}. <button class="qbtn" id="qNext">NEXT</button>`;
+    $('qNext').onclick = quizQ;
+  });
+}
+
+// ---------------- radar drawing
+const cv = $('radar'), cx2 = cv.getContext('2d'); let S = 1, W = 300;
+function fitRadar() { const b = cv.getBoundingClientRect(); const d = window.devicePixelRatio || 1; W = b.width; cv.width = W * d; cv.height = W * d; cx2.setTransform(d, 0, 0, d, 0, 0); S = W / 62; }
+window.addEventListener('resize', fitRadar);
+const P = (x, y) => [W / 2 + x * S, W / 2 - y * S];
+let sweep = 0;
+function draw() {
+  const c = cx2; c.clearRect(0, 0, W, W);
+  c.strokeStyle = 'rgba(140,190,120,.10)'; c.lineWidth = 1;
+  for (let i = -30; i <= 30; i += 5) { let [a, b] = P(i, -31); c.beginPath(); c.moveTo(a, 0); c.lineTo(a, W); c.stroke(); [a, b] = P(-31, i); c.beginPath(); c.moveTo(0, b); c.lineTo(W, b); c.stroke(); }
+  const [ox, oy] = P(0, 0);
+  // hearing rings (what full phone volume reaches)
+  c.strokeStyle = 'rgba(182,243,106,.35)'; c.setLineDash([4, 4]);
+  for (const r of [5, 10, 20]) { c.beginPath(); c.arc(ox, oy, r * S, 0, 7); c.stroke(); c.fillStyle = 'rgba(182,243,106,.5)'; c.font = '10px ' + 'monospace'; c.fillText(r + ' m', ox + r * S * 0.71 + 3, oy - r * S * 0.71); }
+  c.setLineDash([]);
+  // sweep
+  sweep += 0.03; c.save(); c.translate(ox, oy); c.rotate(sweep);
+  const gr = c.createLinearGradient(0, 0, W / 2, 0); gr.addColorStop(0, 'rgba(182,243,106,.25)'); gr.addColorStop(1, 'rgba(182,243,106,0)');
+  c.fillStyle = gr; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, W * 0.75, -0.25, 0); c.closePath(); c.fill(); c.restore();
+  // buildings
+  for (const [bx, by, w, h] of BUILD) { const [a, b] = P(bx, by + h); c.fillStyle = 'rgba(60,72,60,.95)'; c.fillRect(a, b, w * S, h * S); c.strokeStyle = '#4b5d4b'; c.strokeRect(a, b, w * S, h * S); }
+  // zone
+  const al = DEV && DEV.alert;
+  c.fillStyle = G.inZone ? 'rgba(255,75,62,.28)' : 'rgba(255,75,62,.14)'; c.strokeStyle = '#ff4b3e'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(ox, oy, ZONE * S, 0, 7); c.fill(); c.stroke();
+  if (G.inZone) { c.strokeStyle = '#b6f36a'; c.lineWidth = 3; c.beginPath(); c.arc(ox, oy, ZONE * S + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, G.hold / HOLD)); c.stroke(); }
+  // node
+  c.fillStyle = al ? '#ff4b3e' : '#b6f36a'; c.beginPath(); c.arc(ox, oy, 5, 0, 7); c.fill();
+  c.font = '600 10px monospace'; c.fillText('STEREON', ox + 8, oy + 14);
+  // sound line
+  const [dx, dy] = P(G.x, G.y);
+  c.strokeStyle = G.shadow ? 'rgba(127,214,232,.25)' : 'rgba(242,193,78,' + (0.2 + 0.7 * Math.min(1, G.gain)) + ')'; c.setLineDash(G.shadow ? [2, 5] : []);
+  c.lineWidth = 1 + 3 * Math.min(1, G.gain); c.beginPath(); c.moveTo(dx, dy); c.lineTo(ox, oy); c.stroke(); c.setLineDash([]);
+  // trail
+  c.strokeStyle = 'rgba(182,243,106,.45)'; c.lineWidth = 1.5; c.beginPath();
+  G.trail.forEach(([x, y], i) => { const [a, b] = P(x, y); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.stroke();
+  // drone
+  c.save(); c.translate(dx, dy); c.rotate(G.hdg); if (G.landing) { const k = 0.45 + 0.55 * G.alt; c.scale(k, k); }
+  c.strokeStyle = G.quiet ? '#7fd6e8' : '#eef3ea'; c.lineWidth = 2;
+  for (const [a, b] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(a, b); c.stroke(); c.beginPath(); c.arc(a, b, 4, 0, 7); c.stroke(); }
+  c.fillStyle = '#f2c14e'; c.beginPath(); c.moveTo(0, -11); c.lineTo(-4, -4); c.lineTo(4, -4); c.closePath(); c.fill();
+  c.restore();
+}
+// display uses the FINAL Gray-coded design: IDLE 000, HIT1 001, HIT2 011, ALERT 010, ALERT_LOW 110 (state index 0..4 from the server)
+const NAMES = [['IDLE', '000'], ['HIT1', '001'], ['HIT2', '011'], ['ALERT', '010'], ['A_LOW', '110']];
+const GCODE = [0, 1, 3, 2, 6];
+$('fsm').innerHTML = NAMES.map(([n, c]) => `<div><b>${n}</b><i>${c}</i></div>`).join('');
+const bits = (id, v, w, al) => { const e = $(id); e.className = 'bits' + (al ? ' al' : ''); e.innerHTML = [...(v >>> 0).toString(2).padStart(w, '0')].map((b) => `<b class="${b === '1' ? 'on' : ''}">${b}</b>`).join(''); };
+function hud() {
+  const r = Math.hypot(G.x, G.y);
+  $('dist').textContent = r.toFixed(1) + ' m';
+  $('noise').textContent = G.gain > 0.001 ? (20 * Math.log10(G.gain)).toFixed(0) + ' dB' : '–';
+  $('batt').textContent = Math.max(0, BATT - G.t).toFixed(0) + ' s';
+  $('hold').textContent = G.inZone && !G.landing && !(DEV && DEV.alert) ? 'IN ZONE · HOLD ' + Math.max(0, HOLD - G.hold).toFixed(1) + ' s' : '';
+  const d = DEV, live = d && d.live;
+  const k = live ? d.k : 0, v = live && d.available, hit = v && k >= 154, low = !v || k < 128;
+  const syn = live && d.chip && d.chip.synced, st = syn ? d.chip.state : -1, cf = syn ? d.chip.confirm : 0;
+  let txt = 'LISTENING', cls = 'ok';
+  if (!live) { txt = 'NO LINK'; cls = 'warn'; }
+  else if (d.alert) { txt = 'ALERT · DRONE CONFIRMED'; cls = 'al'; }
+  else if (st === 1 || st === 2) { txt = 'CONFIRMING ' + st + ' / 3'; cls = 'warn'; }
+  else if (d.score >= 0.5) { txt = 'SUSPICIOUS'; cls = 'warn'; }
+  if (G.landing) { txt = 'SIMULATED FORCED LANDING'; cls = 'al'; }
+  $('st').textContent = txt; $('st').className = 'st ' + cls;
+  [...$('fsm').children].forEach((e, i) => { e.className = i === st ? 'on' + (i >= 3 ? ' a' : i ? ' w' : '') : ''; });
+  bits('bScore', k, 8); $('vScore').textContent = `${k}/256 = ${(k / 256).toFixed(2)}`;
+  const duty = G.landing ? 115 : Math.min(256, Math.round(175 + 25 * Math.hypot(G.vx, G.vy) / VMAX));
+  bits('bGov', +!!G.landing, 1, true); bits('bDuty', duty, 9); $('vDuty').textContent = `${duty}/256 = ${Math.round(duty / 2.56)} %` + (G.landing ? ' CAPPED (SIM)' : '') + ' · simulated';
+  bits('bHit', +hit, 1); bits('bLow', +low, 1); bits('bSt', st < 0 ? 0 : GCODE[st], 3); bits('bCf', cf, 2); bits('bAl', +(live && d.alert), 1, true);
+  $('chLive').textContent = !live ? 'NO LINK' : syn ? 'CHIP = DEVICE' : 'SYNCING';
+  const sc = (k / 256).toFixed(2);
+  let why = 'waiting for the device…';
+  if (live && !syn) why = 'syncing the chip with the device (a frame was missed)…';
+  else if (live) why = [
+    `score ${sc} &lt; 0.60 → <b>hit = 0</b> → stay in IDLE. ${d.score >= 0.5 ? 'Close to the line!' : 'You are not heard as a drone.'}`,
+    `score ${sc} ≥ 0.60 → <b>hit = 1</b> → HIT1. Two more hits in a row = ALERT.`,
+    `<b>hit = 1</b> again → HIT2. One more hit and STEREON confirms you.`,
+    `3 hits in a row → <b>ALERT</b>. It now needs 2 frames with score &lt; 0.50 to clear.`,
+    `score ${sc} &lt; 0.50 → <b>low = 1</b> → ALERT_LOW. One more low frame clears it.`][st];
+  if (G.landing) why = `STEREON's <b>alert</b> set pwm_governor <b>engaged = 1</b>. It is latched, so it stays 1 even after alert drops. In this <b>simulation</b> every virtual motor duty is capped at 115/256 (45 %); hover needs 175, so the on-screen drone is forced down. No real drone is controlled.`;
+  $('why').innerHTML = why;
+}
+function drawLA(frames) {
+  const cv = $('la'), bx = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = bx.width * dpr; cv.height = bx.height * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = bx.width, H = bx.height, x0 = 78, n = frames.length;
+  c.clearRect(0, 0, W, H); c.font = '600 10px monospace';
+  if (!n) { c.fillStyle = '#8fa38c'; c.fillText('no device frames in this flight', 10, 20); return; }
+  const X = (i) => x0 + (W - x0 - 6) * i / Math.max(1, n);
+  const lanes = [['score', 60], ['hit', 22], ['low', 22], ['state[2:0]', 30], ['confirm', 22], ['alert', 22]];
+  let y = 6; const Y = {};
+  for (const [nm, h] of lanes) { Y[nm] = [y, h]; c.fillStyle = nm === 'alert' ? '#ff4b3e' : '#8fa38c'; c.fillText(nm, 2, y + h / 2 + 4); y += h + 8; }
+  // score
+  let [sy, sh] = Y.score; c.strokeStyle = 'rgba(255,75,62,.6)'; c.setLineDash([4, 3]);
+  c.beginPath(); c.moveTo(x0, sy + sh * (1 - 0.6)); c.lineTo(W, sy + sh * (1 - 0.6)); c.stroke();
+  c.strokeStyle = 'rgba(242,193,78,.5)'; c.beginPath(); c.moveTo(x0, sy + sh * (1 - 0.5)); c.lineTo(W, sy + sh * (1 - 0.5)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#b6f36a'; c.lineWidth = 1.6; c.beginPath();
+  frames.forEach((f, i) => { const yy = sy + sh * (1 - f.k / 256); i ? c.lineTo(X(i + .5), yy) : c.moveTo(X(i + .5), yy); }); c.stroke();
+  const digi = (nm, val, col) => {
+    const [yy, h] = Y[nm]; c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath();
+    frames.forEach((f, i) => { const v = val(f), py = yy + (v ? 2 : h - 2); if (i === 0) c.moveTo(X(0), py); else c.lineTo(X(i), py); c.lineTo(X(i + 1), py); }); c.stroke();
+  };
+  digi('hit', (f) => f.v && f.k >= 154, '#f2c14e'); digi('low', (f) => !f.v || f.k < 128, '#7fd6e8');
+  digi('alert', (f) => f.a, '#ff4b3e');
+  // buses
+  const bus = (nm, val, lab, col) => {
+    const [yy, h] = Y[nm]; let i = 0;
+    while (i < n) { let j = i; while (j < n && val(frames[j]) === val(frames[i])) j++;
+      const a = X(i) + 1, b = X(j) - 1, v = val(frames[i]);
+      c.strokeStyle = col(v); c.lineWidth = 1.4; c.beginPath(); c.moveTo(a, yy + h / 2); c.lineTo(a + 4, yy + 2); c.lineTo(b - 4, yy + 2); c.lineTo(b, yy + h / 2); c.lineTo(b - 4, yy + h - 2); c.lineTo(a + 4, yy + h - 2); c.closePath(); c.stroke();
+      const tx = lab(v, b - a); if (tx) { c.fillStyle = col(v); c.fillText(tx, a + 5, yy + h / 2 + 4); }
+      i = j; }
+  };
+  bus('state[2:0]', (f) => f.sy ? f.st : -1, (v, w) => w > 44 ? (v < 0 ? 'sync' : NAMES[v][0]) : w > 16 ? (v < 0 ? '?' : ['I', 'H1', 'H2', 'AL', 'AL'][v]) : '', (v) => v >= 3 ? '#ff4b3e' : v > 0 ? '#f2c14e' : '#8fa38c');
+  bus('confirm', (f) => f.cf, (v, w) => w > 10 ? String(v) : '', () => '#b6f36a');
+  const ia = frames.findIndex((f) => f.a); if (ia >= 0) { c.strokeStyle = 'rgba(255,75,62,.7)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(ia), 4); c.lineTo(X(ia), H - 14); c.stroke(); c.setLineDash([]); c.fillStyle = '#ff4b3e'; c.textAlign = 'right'; c.fillText('ALERT', X(ia) - 3, 12); c.textAlign = 'left'; }
+  c.fillStyle = '#8fa38c'; c.fillText('0 s', x0, H - 2); c.textAlign = 'right'; c.fillText((frames[n - 1].t || 0).toFixed(0) + ' s', W - 4, H - 2); c.textAlign = 'left';
+}
+</script>
+<script>/* netlist_engine.js (same file as the Lab) */
+/* netlist_engine.js - evaluates the Yosys gate netlist (JSON) exactly as listed: AND / OR / NOT gates + D flip-flops.
+   Bit-parallel: every net holds W 32-bit words; lane 0 is the good circuit, lane i>0 is the circuit with fault i.
+   Same fault model and the same fault names as gatesim.py (stuck-at on every net, and on fan-out branches). */
+(function (root) {
+  'use strict';
+  class Netlist {
+    constructor(mod) {
+      this.ports = {};
+      for (const [n, p] of Object.entries(mod.ports)) this.ports[n] = { dir: p.direction, bits: p.bits };
+      this.name = {};
+      const nn = Object.entries(mod.netnames).map((e, i) => [e, i]);
+      nn.sort((x, y) => ((x[0][1].hide_name || 0) - (y[0][1].hide_name || 0)) || (x[1] - y[1]));
+      for (const [[n, d]] of nn) d.bits.forEach((b, i) => { if (typeof b === 'number' && !(b in this.name)) this.name[b] = d.bits.length === 1 ? n : `${n}[${i}]`; });
+      const gates = [], ffs = [];
+      for (const [cn, c] of Object.entries(mod.cells)) {
+        const con = {}; for (const [p, v] of Object.entries(c.connections)) con[p] = v[0];
+        if (c.type === '$_DFF_P_') ffs.push({ cn, d: con.D, q: con.Q });
+        else gates.push({ cn, t: c.type, a: con.A, b: con.B === undefined ? null : con.B, y: con.Y });
+      }
+      ffs.sort((x, y) => +x.cn.slice(2) - +y.cn.slice(2));
+      const known = new Set();
+      for (const p of Object.values(this.ports)) if (p.dir === 'input') p.bits.forEach(b => known.add(b));
+      ffs.forEach(f => known.add(f.q));
+      const order = []; let todo = gates.slice(), level = {};
+      for (const b of known) level[b] = 0;
+      while (todo.length) {
+        const rest = [];
+        for (const g of todo) {
+          const ins = [g.a, g.b].filter(x => x !== null);
+          if (ins.every(i => typeof i !== 'number' || known.has(i))) {
+            order.push(g); known.add(g.y);
+            g.level = 1 + Math.max(...ins.map(i => typeof i === 'number' ? level[i] : 0)); level[g.y] = g.level;
+          } else rest.push(g);
+        }
+        if (rest.length === todo.length) throw new Error('combinational loop');
+        todo = rest;
+      }
+      this.gates = order; this.ffs = ffs; this.level = level;
+      for (const g of this.gates) { const nm = this.name[g.y] || '$'; if (nm[0] === '$' || nm[0] === '_') this.name[g.y] = g.cn + '.Y'; }
+      this.clk = this.ports.clk.bits[0];
+      this.fanout = {};
+      const inc = b => { if (typeof b === 'number') this.fanout[b] = (this.fanout[b] || 0) + 1; };
+      for (const g of this.gates) { inc(g.a); if (g.b !== null) inc(g.b); }
+      for (const f of this.ffs) inc(f.d);
+      for (const p of Object.values(this.ports)) if (p.dir === 'output') p.bits.forEach(inc);
+      this.driver = {}; for (const g of this.gates) this.driver[g.y] = g;
+    }
+    faultList() {
+      const gy = new Set(this.gates.map(g => g.y));
+      const nets = Object.keys(this.name).map(Number).filter(b => b !== this.clk && (b in this.fanout || gy.has(b))).sort((a, b) => a - b);
+      const F = [];
+      for (const b of nets) for (const v of [0, 1]) F.push({ kind: 'net', net: b, v });
+      for (const g of this.gates) for (const [pin, i] of [['A', g.a], ['B', g.b]]) if (typeof i === 'number' && this.fanout[i] > 1) for (const v of [0, 1]) F.push({ kind: 'pin', cell: g.cn, pin, v });
+      for (const f of this.ffs) if (this.fanout[f.d] > 1) for (const v of [0, 1]) F.push({ kind: 'pin', cell: f.cn, pin: 'D', v });
+      return F;
+    }
+    faultName(f) { return f.kind === 'net' ? `${this.name[f.net]} stuck-at-${f.v}` : `${f.cell}.${f.pin} stuck-at-${f.v}`; }
+    machine(faults = [], opt = {}) { return new Machine(this, faults, opt); }
+  }
+  class Machine {
+    constructor(nl, faults, opt = {}) {
+      // opt.sameLane: every fault goes to lane 1 (one experimental circuit with several faults); lane 0 stays good
+      this.nl = nl; this.faults = faults; this.L = opt.sameLane ? 2 : faults.length + 1; this.W = Math.ceil(this.L / 32);
+      this.mask = new Uint32Array(this.W);
+      for (let l = 0; l < this.L; l++) this.mask[l >> 5] |= (1 << (l & 31)) >>> 0;
+      this.s0 = {}; this.s1 = {}; this.p0 = {}; this.p1 = {};
+      const add = (o, k, l) => { if (!o[k]) o[k] = new Uint32Array(this.W); o[k][l >> 5] |= (1 << (l & 31)) >>> 0; };
+      faults.forEach((f, i) => { const l = opt.sameLane ? 1 : i + 1; if (f.kind === 'net') add(f.v ? this.s1 : this.s0, f.net, l); else add(f.v ? this.p1 : this.p0, f.cell + '.' + f.pin, l); });
+      this.q = {}; for (const f of nl.ffs) this.q[f.q] = new Uint32Array(this.W);
+      this.v = {};
+    }
+    _stem(b, x) { const a = this.s0[b], o = this.s1[b]; if (a || o) for (let w = 0; w < this.W; w++) x[w] = ((x[w] & ~(a ? a[w] : 0)) | (o ? o[w] : 0)) & this.mask[w]; return x; }
+    _pin(k, x) { const a = this.p0[k], o = this.p1[k]; if (!a && !o) return x; const y = new Uint32Array(this.W); for (let w = 0; w < this.W; w++) y[w] = (x[w] & ~(a ? a[w] : 0)) | (o ? o[w] : 0); return y; }
+    _const(bit) { const x = new Uint32Array(this.W); if (bit) for (let w = 0; w < this.W; w++) x[w] = this.mask[w]; return x; }
+    eval(inp) {
+      const v = {}, W = this.W;
+      for (const [n, p] of Object.entries(this.nl.ports)) {
+        if (p.dir !== 'input' || n === 'clk') continue;
+        const val = inp[n] || 0; p.bits.forEach((b, i) => { v[b] = this._stem(b, this._const((val >> i) & 1)); });
+      }
+      for (const q in this.q) v[q] = this._stem(+q, Uint32Array.from(this.q[q]));
+      const get = x => typeof x === 'number' ? v[x] : this._const(x === '1');
+      for (const g of this.nl.gates) {
+        const A = this._pin(g.cn + '.A', get(g.a)); const y = new Uint32Array(W);
+        if (g.t === '$_NOT_') for (let w = 0; w < W; w++) y[w] = ~A[w] & this.mask[w];
+        else { const B = this._pin(g.cn + '.B', get(g.b)); if (g.t === '$_AND_') for (let w = 0; w < W; w++) y[w] = A[w] & B[w]; else for (let w = 0; w < W; w++) y[w] = A[w] | B[w]; }
+        v[g.y] = this._stem(g.y, y);
+      }
+      this.v = v; return v;
+    }
+    clock(inp) { const v = this.eval(inp); for (const f of this.nl.ffs) this.q[f.q] = this._pin(f.cn + '.D', v[f.d]).map((x, w) => x & this.mask[w]); }
+    bit(net, lane = 0) { const x = this.v[net]; return x ? (x[lane >> 5] >>> (lane & 31)) & 1 : 0; }
+    word(port, lane = 0) { return this.nl.ports[port].bits.reduce((s, b, i) => s | (this.bit(b, lane) << i), 0); }
+    diffMask(ports) {      // lanes whose outputs differ from lane 0
+      const d = new Uint32Array(this.W);
+      for (const p of ports) for (const b of this.nl.ports[p].bits) { const x = this.v[b], good = (x[0] & 1) ? 0xffffffff : 0; for (let w = 0; w < this.W; w++) d[w] |= (x[w] ^ good) & this.mask[w]; }
+      return d;
+    }
+    setState(port, val) {  // load a register in every lane (used to sync with the live device)
+      this.nl.ports[port].bits.forEach((b, i) => { const on = (val >> i) & 1; for (let w = 0; w < this.W; w++) this.q[b][w] = on ? this.mask[w] : 0; });
+    }
+    snapshot(lane) { const o = {}; for (const k in this.v) o[k] = (this.v[k][lane >> 5] >>> (lane & 31)) & 1; return o; }
+  }
+  // The firmware rule (LiveMonitor.h r16i.1), written independently of the netlist: the REFERENCE model.
+  class Reference {
+    constructor() { this.conf = 0; this.low = 0; this.alert = false; }
+    step(avail, k) {
+      const score = k / 256;
+      this.conf = (avail && score >= 0.60) ? this.conf + 1 : 0;
+      if (!this.alert && this.conf >= 3) this.alert = true;
+      if (this.alert) { this.low = (!avail || score < 0.50) ? this.low + 1 : 0; if (this.low >= 2) { this.alert = false; this.low = 0; } }
+      return this.alert;
+    }
+  }
+  // Replays recorded vectors like tb_alert.cc and returns detected lanes (fault campaign).
+  function campaign(nl, faults, vecs, observe) {
+    const m = nl.machine(faults); m.clock({ rst: 1, frame: 0 }); m.clock({ rst: 0, frame: 0 });
+    const det = new Uint32Array(m.W), first = new Int32Array(faults.length + 1).fill(-1);
+    for (let n = 0; n < vecs.length; n++) {
+      const [c, valid, k] = vecs[n];
+      m.clock({ frame: 1, valid, score: k }); m.clock({ frame: 0, valid, score: k }); m.eval({ frame: 0, valid, score: k });
+      const d = m.diffMask(observe);
+      for (let w = 0; w < m.W; w++) { const nw = d[w] & ~det[w]; if (nw) { det[w] |= nw; for (let l = 0; l < 32; l++) if ((nw >>> l) & 1) first[w * 32 + l] = n; } }
+    }
+    const out = []; for (let i = 1; i <= faults.length; i++) out.push(((det[i >> 5] >>> (i & 31)) & 1) === 1);
+    return { detected: out, first: Array.from(first.slice(1)) };
+  }
+  function decodeVectors(b64) {
+    const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+    const out = []; for (let i = 0; i < bin.length; i += 2) { const f = bin.charCodeAt(i); out.push([f & 1, (f >> 1) & 1, bin.charCodeAt(i + 1), (f >> 2) & 1]); }
+    return out;
+  }
+  const api = { Netlist, Machine, Reference, campaign, decodeVectors };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NetlistEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* final_netlist.json: the verified 42-gate Gray design, sha256 0280694db986... */
+window.STEREON_NETLIST = {"ports":{"clk":{"direction":"input","bits":[2]},"rst":{"direction":"input","bits":[3]},"frame":{"direction":"input","bits":[4]},"score":{"direction":"input","bits":[5,6,7,8,9,10,11,12]},"valid":{"direction":"input","bits":[13]},"state":{"direction":"output","bits":[14,15,16]},"confirm":{"direction":"output","bits":[17,18]},"hit":{"direction":"output","bits":[19]},"low":{"direction":"output","bits":[20]},"alert":{"direction":"output","bits":[21]}},"cells":{"FF0":{"type":"$_DFF_P_","connections":{"C":[2],"D":[22],"Q":[16]}},"FF1":{"type":"$_DFF_P_","connections":{"C":[2],"D":[23],"Q":[15]}},"FF2":{"type":"$_DFF_P_","connections":{"C":[2],"D":[24],"Q":[14]}},"FF3":{"type":"$_DFF_P_","connections":{"C":[2],"D":[25],"Q":[18]}},"FF4":{"type":"$_DFF_P_","connections":{"C":[2],"D":[26],"Q":[17]}},"U0":{"type":"$_NOT_","connections":{"A":[3],"Y":[27]}},"U1":{"type":"$_NOT_","connections":{"A":[14],"Y":[28]}},"U10":{"type":"$_AND_","connections":{"A":[9],"B":[8],"Y":[29]}},"U11":{"type":"$_AND_","connections":{"A":[30],"B":[29],"Y":[31]}},"U12":{"type":"$_OR_","connections":{"A":[11],"B":[10],"Y":[32]}},"U13":{"type":"$_OR_","connections":{"A":[31],"B":[32],"Y":[33]}},"U14":{"type":"$_AND_","connections":{"A":[34],"B":[33],"Y":[19]}},"U15":{"type":"$_AND_","connections":{"A":[35],"B":[19],"Y":[36]}},"U16":{"type":"$_AND_","connections":{"A":[37],"B":[36],"Y":[38]}},"U17":{"type":"$_OR_","connections":{"A":[39],"B":[38],"Y":[40]}},"U18":{"type":"$_AND_","connections":{"A":[27],"B":[40],"Y":[24]}},"U19":{"type":"$_AND_","connections":{"A":[28],"B":[15],"Y":[21]}},"U2":{"type":"$_NOT_","connections":{"A":[16],"Y":[41]}},"U20":{"type":"$_OR_","connections":{"A":[42],"B":[19],"Y":[43]}},"U21":{"type":"$_AND_","connections":{"A":[27],"B":[43],"Y":[44]}},"U22":{"type":"$_AND_","connections":{"A":[4],"B":[17],"Y":[45]}},"U23":{"type":"$_NOT_","connections":{"A":[45],"Y":[46]}},"U24":{"type":"$_OR_","connections":{"A":[18],"B":[46],"Y":[47]}},"U25":{"type":"$_OR_","connections":{"A":[4],"B":[17],"Y":[48]}},"U26":{"type":"$_AND_","connections":{"A":[47],"B":[48],"Y":[49]}},"U27":{"type":"$_AND_","connections":{"A":[44],"B":[49],"Y":[26]}},"U28":{"type":"$_AND_","connections":{"A":[14],"B":[36],"Y":[50]}},"U29":{"type":"$_AND_","connections":{"A":[15],"B":[42],"Y":[51]}},"U3":{"type":"$_NOT_","connections":{"A":[15],"Y":[37]}},"U30":{"type":"$_OR_","connections":{"A":[41],"B":[34],"Y":[52]}},"U31":{"type":"$_AND_","connections":{"A":[21],"B":[52],"Y":[53]}},"U32":{"type":"$_OR_","connections":{"A":[51],"B":[53],"Y":[54]}},"U33":{"type":"$_OR_","connections":{"A":[50],"B":[54],"Y":[55]}},"U34":{"type":"$_AND_","connections":{"A":[27],"B":[55],"Y":[23]}},"U35":{"type":"$_OR_","connections":{"A":[18],"B":[45],"Y":[56]}},"U36":{"type":"$_AND_","connections":{"A":[44],"B":[56],"Y":[25]}},"U37":{"type":"$_AND_","connections":{"A":[16],"B":[42],"Y":[57]}},"U38":{"type":"$_AND_","connections":{"A":[35],"B":[20],"Y":[58]}},"U39":{"type":"$_AND_","connections":{"A":[21],"B":[58],"Y":[59]}},"U4":{"type":"$_NOT_","connections":{"A":[4],"Y":[42]}},"U40":{"type":"$_OR_","connections":{"A":[57],"B":[59],"Y":[60]}},"U41":{"type":"$_AND_","connections":{"A":[27],"B":[60],"Y":[22]}},"U5":{"type":"$_AND_","connections":{"A":[14],"B":[42],"Y":[39]}},"U6":{"type":"$_AND_","connections":{"A":[41],"B":[4],"Y":[35]}},"U7":{"type":"$_AND_","connections":{"A":[13],"B":[12],"Y":[34]}},"U8":{"type":"$_NOT_","connections":{"A":[34],"Y":[20]}},"U9":{"type":"$_OR_","connections":{"A":[6],"B":[7],"Y":[30]}}},"netnames":{"$abc$463$auto$rtlil.cc:3444:MuxGate$446":{"bits":[24],"hide_name":1},"$abc$463$auto$rtlil.cc:3444:MuxGate$450":{"bits":[26],"hide_name":1},"$abc$463$auto$rtlil.cc:3444:MuxGate$454":{"bits":[23],"hide_name":1},"$abc$463$auto$rtlil.cc:3444:MuxGate$458":{"bits":[25],"hide_name":1},"$abc$463$auto$rtlil.cc:3444:MuxGate$462":{"bits":[22],"hide_name":1},"$abc$463$new_n24":{"bits":[27],"hide_name":1},"$abc$463$new_n25":{"bits":[28],"hide_name":1},"$abc$463$new_n26":{"bits":[41],"hide_name":1},"$abc$463$new_n27":{"bits":[37],"hide_name":1},"$abc$463$new_n28":{"bits":[42],"hide_name":1},"$abc$463$new_n29":{"bits":[39],"hide_name":1},"$abc$463$new_n30":{"bits":[35],"hide_name":1},"$abc$463$new_n31":{"bits":[34],"hide_name":1},"$abc$463$new_n33":{"bits":[30],"hide_name":1},"$abc$463$new_n34":{"bits":[29],"hide_name":1},"$abc$463$new_n35":{"bits":[31],"hide_name":1},"$abc$463$new_n36":{"bits":[32],"hide_name":1},"$abc$463$new_n37":{"bits":[33],"hide_name":1},"$abc$463$new_n39":{"bits":[36],"hide_name":1},"$abc$463$new_n40":{"bits":[38],"hide_name":1},"$abc$463$new_n41":{"bits":[40],"hide_name":1},"$abc$463$new_n44":{"bits":[43],"hide_name":1},"$abc$463$new_n45":{"bits":[44],"hide_name":1},"$abc$463$new_n46":{"bits":[45],"hide_name":1},"$abc$463$new_n47":{"bits":[46],"hide_name":1},"$abc$463$new_n48":{"bits":[47],"hide_name":1},"$abc$463$new_n49":{"bits":[48],"hide_name":1},"$abc$463$new_n50":{"bits":[49],"hide_name":1},"$abc$463$new_n52":{"bits":[50],"hide_name":1},"$abc$463$new_n53":{"bits":[51],"hide_name":1},"$abc$463$new_n54":{"bits":[52],"hide_name":1},"$abc$463$new_n55":{"bits":[53],"hide_name":1},"$abc$463$new_n56":{"bits":[54],"hide_name":1},"$abc$463$new_n57":{"bits":[55],"hide_name":1},"$abc$463$new_n59":{"bits":[56],"hide_name":1},"$abc$463$new_n61":{"bits":[57],"hide_name":1},"$abc$463$new_n62":{"bits":[58],"hide_name":1},"$abc$463$new_n63":{"bits":[59],"hide_name":1},"$abc$463$new_n64":{"bits":[60],"hide_name":1},"alert":{"bits":[21],"hide_name":0},"clk":{"bits":[2],"hide_name":0},"confirm":{"bits":[17,18],"hide_name":0},"frame":{"bits":[4],"hide_name":0},"hit":{"bits":[19],"hide_name":0},"low":{"bits":[20],"hide_name":0},"rst":{"bits":[3],"hide_name":0},"score":{"bits":[5,6,7,8,9,10,11,12],"hide_name":0},"state":{"bits":[14,15,16],"hide_name":0},"valid":{"bits":[13],"hide_name":0}}};
+</script>
+<script>
+/* simcore.js - SIMULATION challenge core: drives the verified 42-gate netlist (final_netlist.json, sha256 0280694d...)
+   with SCRIPTED score bytes. Same clocking as the Lab (frame-enable, then hold). Not microphone data. */
+function SimCore(E, mod) {
+  const NL = new E.Netlist(mod);
+  const P = NL.ports;
+  let M, R, n = 0;
+  const word = (p) => M.word(p, 0);
+  const dOf = (portBit) => { const f = NL.ffs.find((x) => x.q === portBit); return M.bit(f.d, 0); };
+  const api = {
+    NL,
+    reset() { M = NL.machine([], {}); R = new E.Reference(); M.clock({ rst: 1, frame: 0 }); M.clock({ rst: 0, frame: 0 }); M.eval({ frame: 0, valid: 0, score: 0 }); n = 0; },
+    // combinational view for the NEXT clock edge with this input applied (before the edge)
+    peek(valid, k) {
+      M.eval({ frame: 1, valid, score: k });
+      const dState = P.state.bits.reduce((s, b, i) => s | (dOf(b) << i), 0);
+      const dConf = P.confirm.bits.reduce((s, b, i) => s | (dOf(b) << i), 0);
+      return { st: word('state'), cf: word('confirm'), alert: word('alert'), hit: M.bit(P.hit.bits[0], 0), low: M.bit(P.low.bits[0], 0), dState, dConf };
+    },
+    clock(valid, k) {
+      M.eval({ frame: 1, valid, score: k });
+      M.clock({ frame: 1, valid, score: k }); M.clock({ frame: 0, valid, score: k }); M.eval({ frame: 0, valid, score: k });
+      const ref = R.step(!!valid, k) ? 1 : 0; n++;
+      return { st: word('state'), cf: word('confirm'), alert: word('alert'), ref, n };
+    },
+  };
+  api.reset();
+  return api;
+}
+if (typeof module !== 'undefined') module.exports = SimCore;
+
+</script>
+<script>
+'use strict';
+/* ================= v4: mode select, JUDGE MODE (real device), SIMULATION challenge (scripted, 42-gate netlist) ================= */
+let MODE = 'pilot';
+const QN5 = ['IDLE', 'HIT1', 'HIT2', 'ALERT', 'A_LOW'];
+const ST_OF_CODE = { 0: 0, 1: 1, 3: 2, 2: 3, 6: 4 };          // Gray code -> state index
+document.querySelectorAll('[data-home]').forEach((b) => b.onclick = () => { jStopAll(); show('home'); });
+$('mPilot').onclick = () => { MODE = 'pilot'; $('barR').textContent = 'PILOT MODE'; show('intro'); };
+$('mJudge').onclick = () => { MODE = 'judge'; $('barR').textContent = 'JUDGE MODE'; show('jset'); jSetLoop(); };
+$('mSim').onclick = () => { MODE = 'sim'; $('barR').textContent = 'SIMULATION'; show('sim'); simStart(); };
+$('intro').insertAdjacentHTML('afterbegin', '<button class="back" data-home2>◀ MODES</button>');
+document.querySelector('[data-home2]').onclick = () => show('home');
+$('intro').classList.add('scroll'); $('ready').classList.add('scroll');
+
+// ---------------- shared big logic panel
+function panelHTML(title) {
+  return `<div class="ph"><span>${title}</span><span class="pst">–</span></div>
+  <div class="pfsm">${NAMES.map(([n, c]) => `<div><b>${n}</b><i>${c}</i></div>`).join('')}</div>
+  <div class="psc"><span class="plab">SCORE<br>BYTE</span><div class="pbits">${'<b>0</b>'.repeat(8)}</div><span class="pval">–</span></div>
+  <div class="pmeter"><i></i><b class="m50" style="left:50%"></b><b class="m60" style="left:60%"></b></div>
+  <div class="plamps">
+    <div class="lp hit"><span>HIT<br>score ≥ 0.60</span><b>0</b></div>
+    <div class="lp lw low"><span>LOW<br>score &lt; 0.50</span><b>0</b></div>
+    <div class="lp cfm"><span>HITS IN A ROW</span><div class="dots"><i></i><i></i><i></i></div><div class="cb">confirm = 00</div></div>
+    <div class="lp al alr"><span>ALERT<br>output</span><b>0</b></div>
+  </div>
+  <div class="pclk"><i></i><span class="clkt">waiting for the first clock…</span></div>
+  <div class="pwhy">–</div>`;
+}
+function panelSet(root, o) {   // o: {st (index or -1), cf, k, v, hit, low, alert, why, clk, tag}
+  const q = (s) => root.querySelector(s);
+  [...q('.pfsm').children].forEach((e, i) => { e.className = i === o.st ? 'on' + (i >= 3 ? ' a' : i ? ' w' : '') : ''; });
+  q('.pst').textContent = o.tag || (o.st >= 0 ? 'state[2:0] = ' + NAMES[o.st][1] : 'syncing');
+  [...q('.pbits').children].forEach((e, i) => { const b = (o.k >> (7 - i)) & 1; e.textContent = b; e.className = b && o.v ? 'on' : ''; });
+  q('.pval').textContent = o.v ? (o.k / 256).toFixed(2) : '—';
+  const m = q('.pmeter i'); m.style.width = (o.v ? 100 * o.k / 256 : 0) + '%'; m.className = o.hit ? 'h' : o.low ? 'l' : '';
+  q('.hit').classList.toggle('on', !!o.hit); q('.hit b').textContent = o.hit ? 1 : 0;
+  q('.low').classList.toggle('on', !!o.low); q('.low b').textContent = o.low ? 1 : 0;
+  [...q('.dots').children].forEach((e, i) => e.classList.toggle('on', i < o.cf));
+  q('.cb').textContent = 'confirm = ' + (o.cf >>> 0).toString(2).padStart(2, '0');
+  q('.alr').classList.toggle('on', !!o.alert); q('.alr b').textContent = o.alert ? 1 : 0;
+  if (o.why != null) q('.pwhy').innerHTML = o.why;
+  if (o.clk) { const c = q('.pclk'); c.querySelector('.clkt').textContent = o.clk; c.classList.remove('f'); void c.offsetWidth; c.classList.add('f'); setTimeout(() => c.classList.remove('f'), 450); }
+}
+// one clock edge in words: previous state, input, new state
+function explainStep(prev, st, k, v) {
+  const sc = v ? (k / 256).toFixed(2) : 'no score', hit = v && k >= 154, low = !v || k < 128;
+  const H = `score ${sc} ${hit ? '≥' : '<'} 0.60 → <b>HIT = ${+hit}</b>`, L = `score ${sc} ${low ? '<' : '≥'} 0.50 → <b>LOW = ${+low}</b>`;
+  if (prev === 0 && st === 0) return `${H} → stays <b>IDLE</b>.${v && k >= 128 ? ' Close to the line!' : ''}`;
+  if (st === 1) return `${H} → <b>HIT1</b> (1 of 3). Two more hits in a row = ALERT.`;
+  if (st === 2) return `${H} again → <b>HIT2</b> (2 of 3). One more!`;
+  if (prev === 2 && st === 3) return `${H} a 3rd time in a row → <b>ALERT = 1</b>. Drone confirmed.`;
+  if ((prev === 1 || prev === 2) && st === 0) return `${H} → counter resets to <b>IDLE</b>. The hits must be consecutive.`;
+  if (prev === 3 && st === 3) return `ALERT holds: ${L}. It needs 2 low frames in a row to clear.`;
+  if (st === 4) return `${L} → <b>ALERT_LOW</b>. One more low frame clears the alert.`;
+  if (prev === 4 && st === 0) return `${L} a 2nd time → back to <b>IDLE</b>, ALERT = 0.`;
+  if (prev === 4 && st === 3) return `${L} → back to <b>ALERT</b> (the low frames must be consecutive).`;
+  return st === 0 ? `${H} → <b>IDLE</b>.` : `state ${QN5[st]}.`;
+}
+
+// ---------------- JUDGE MODE: setup + speaker check (real mic level from the device)
+let jSetT = null, micPeak = 0, testing = false;
+const MIC_OK = 50;               // placement guide only (not a design threshold): see the 5 Dec diagnosis
+$('micZ').style.left = (100 * MIC_OK / 120) + '%';
+async function jSetLoop() {
+  clearTimeout(jSetT);
+  if (!$('jset').classList.contains('on')) return;
+  try { const j = await (await fetch('/api/state', { cache: 'no-store' })).json(); DEV = j.device; CAL = j.cal || CAL; } catch (e) { DEV = null; }
+  const live = DEV && DEV.live, mic = live ? (DEV.mic || 0) : 0;
+  if (testing) micPeak = Math.max(micPeak, mic);
+  const i = $('micI'); i.style.width = Math.min(100, 100 * mic / 120) + '%'; i.className = mic >= MIC_OK ? 'ok' : mic >= 20 ? 'lo' : '';
+  $('micV').textContent = live ? 'level ' + mic.toFixed(0) + (mic < 15 ? ' · room is quiet' : '') : '–';
+  $('lkJ').textContent = !live ? 'STEREON OFFLINE' : DEV.alert ? 'STEREON ALERTING · wait' : 'STEREON LIVE ' + (DEV.firmware || '');
+  $('jGo').disabled = !live || DEV.alert || testing;
+  $('jNote').textContent = !live ? 'The STEREON device is not reporting. Ask the team to check the dashboard.' : DEV.alert ? 'STEREON is alerting from something else. Wait until it clears.' : '';
+  jSetT = setTimeout(jSetLoop, 350);
+}
+$('tSnd').onclick = async () => {
+  if (testing) return;
+  try { await audioInit(); } catch (e) { }
+  testing = true; micPeak = 0; $('tRes').textContent = 'Playing the drone at full volume…'; $('tSnd').disabled = true;
+  audioSet(1, 1); setTimeout(() => audioSet(0, 1), 1500);
+  setTimeout(() => {
+    testing = false; $('tSnd').disabled = false; const p = micPeak.toFixed(0);
+    $('tRes').innerHTML = micPeak >= MIC_OK ? `<span style="color:var(--g)">✔ STEREON hears the phone clearly (level ${p}). Ready.</span>`
+      : micPeak >= 20 ? `<span style="color:var(--warn)">⚠ Too quiet (level ${p}). Volume to MAX, speaker towards STEREON, move it closer. Then test again.</span>`
+        : `<span style="color:var(--red)">✘ Not heard (level ${p}, like an empty room). Check the volume, mute and Bluetooth audio.</span>`;
+  }, 3600);
+};
+
+// ---------------- JUDGE MODE: the 30 s guided round
+const JT = 30, RMIN = 1.5, RMAX = 25;
+const J = { run: false, r: 20, t: 0, gain: 0, dir: 0, ev: null, lastF: null, prevSt: null, n: 0, nearLowT: 0, busy: false };
+function holdBtn(el, d) {
+  const on = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) { } J.dir = d; el.classList.add('on'); };
+  const off = () => { if (J.dir === d) J.dir = 0; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+holdBtn($('jAway'), +1); holdBtn($('jIn'), -1);
+$('jPnl').innerHTML = panelHTML('ALERT CHIP · 42 GATES + 5 FLIP-FLOPS · LIVE');
+$('jGo').onclick = async () => {
+  $('jGo').disabled = true;
+  try { await audioInit(); } catch (e) { }
+  let r = await post('/api/join', { name: 'JUDGE', mode: 'judge' }).catch(() => null);
+  if (!r) { $('jNote').textContent = 'Cannot reach the STEREON laptop. Are you on its Wi-Fi?'; return; }
+  let j = await r.json().catch(() => ({}));
+  if (r.status === 409) { $('jNote').textContent = 'Another player (' + j.name + ') is playing. Wait for them to finish.'; return; }
+  CAL = j.cal || CAL;
+  r = await post('/api/start', {}); j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('jNote').textContent = j.error || 'Could not start'; return; }
+  Object.assign(J, { run: true, r: 20, t: 0, gain: 0, dir: 0, ev: null, lastF: DEV ? DEV.frame : null, prevSt: null, n: 0, nearLowT: 0 });
+  document.body.classList.remove('alarm'); show('jplay');
+  panelSet($('jPnl'), { st: -1, cf: 0, k: 0, v: 0, why: 'Listening… each new STEREON frame (about 1 per second) is one clock edge.' });
+  last = performance.now(); requestAnimationFrame(jFrame); jSend();
+};
+function jFrame(now) {
+  if (!J.run) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const v = J.dir < 0 ? -4 : J.dir > 0 ? 5 : -1.6;               // auto-approach unless the judge holds a button
+  J.r = Math.max(RMIN, Math.min(RMAX, J.r + v * dt));
+  J.gain = CAL.gain * Math.min(1, CAL.r_full / Math.max(0.5, J.r));
+  audioSet(J.gain, 1 + (J.dir ? 0.05 : 0));
+  J.t += dt;
+  if (J.t >= JT && !J.ev) J.ev = 'timeout';
+  const near = J.r <= CAL.r_full + 0.01;
+  J.nearLowT = near && DEV && DEV.live && (DEV.mic || 0) < 25 ? J.nearLowT + dt : 0;
+  $('jT').textContent = Math.max(0, JT - J.t).toFixed(0);
+  $('jR').textContent = J.r.toFixed(1) + ' m'; $('jV').textContent = Math.round(100 * J.gain) + ' %';
+  $('jDr').style.left = (8 + 88 * (J.r - RMIN) / (RMAX - RMIN)) + '%';
+  $('jZn').style.width = (8 + 88 * (CAL.r_full - RMIN) / (RMAX - RMIN)) + '%';
+  $('jTrack').classList.toggle('al', !!(DEV && DEV.alert));
+  const h = $('jHint');
+  if (J.nearLowT > 4) { h.className = 'jhint w'; h.textContent = 'Full volume, but STEREON hears almost nothing: turn the phone volume up and point its speaker at STEREON.'; }
+  else if (J.dir > 0) { h.className = 'jhint'; h.textContent = 'Backing off: the phone gets quieter. A score below 0.60 resets the hit counter.'; }
+  else if (!near) { h.className = 'jhint'; h.textContent = 'The drone is flying in: your phone gets louder. Hold FLY IN to go faster.'; }
+  else { h.className = 'jhint'; h.textContent = 'Full volume. Can STEREON confirm 3 hits in a row? Hold BACK OFF to escape.'; }
+  requestAnimationFrame(jFrame);
+}
+async function jSend() {
+  if (!J.run) return;
+  if (!J.busy) {
+    J.busy = true; const ev = J.ev; J.ev = null;
+    try {
+      const r = await post('/api/pos', { r: J.r, x: 0, y: -J.r, hdg: 0, gain: J.gain, quiet: false, shadow: false, inZone: J.r < 3, event: ev });
+      const j = await r.json(); DEV = j.device; jOnDevice();
+      const s = j.session;
+      if (s && s.result) { jEnd(s.result, s.frames || []); J.busy = false; return; }
+      if (ev) J.ev = ev;
+    } catch (e) { if (ev) J.ev = ev; }
+    J.busy = false;
+  }
+  setTimeout(jSend, 200);
+}
+function jOnDevice() {
+  const d = DEV; if (!d || !d.live) { panelSet($('jPnl'), { st: -1, cf: 0, k: 0, v: 0, why: 'No link to STEREON.' }); return; }
+  const syn = d.chip && d.chip.synced, st = syn ? d.chip.state : -1, cf = syn ? d.chip.confirm : 0;
+  const k = d.k, v = d.available, hit = v && k >= 154, low = !v || k < 128;
+  const fresh = d.frame !== J.lastF; J.lastF = d.frame;
+  if (!fresh) return;
+  J.n++;
+  const why = st < 0 ? 'Syncing the chip with the device (a frame was missed)…' : J.prevSt == null ? explainStep(0, st, k, v) : explainStep(J.prevSt, st, k, v);
+  panelSet($('jPnl'), { st, cf, k, v, hit, low, alert: d.alert, why, clk: `CLK ↑ frame ${J.n} · real score from STEREON`, tag: 'REAL INPUT · CHIP = DEVICE' });
+  if (st >= 0) J.prevSt = st;
+}
+function jEnd(res, frames) {
+  J.run = false; audioSet(0, 1);
+  if (res.outcome === 'caught') {
+    $('aFlashT').textContent = 'The real STEREON confirmed 3 hits in a row.'; $('aFlash').style.display = 'flex';
+    document.body.classList.add('alarm');
+    setTimeout(() => { $('aFlash').style.display = 'none'; showResult(res, frames); }, 2200);
+  } else showResult(res, frames);
+}
+function jStopAll() {
+  if (J.run) { J.run = false; post('/api/pos', { event: 'abort' }).catch(() => { }); }
+  audioSet(0, 1); clearTimeout(jSetT);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && J.run) { J.ev = 'abort'; audioSet(0, 1); } });
+
+// ---------------- after a JUDGE round: honest debrief additions
+function judgeDebrief(res) {
+  const caught = res.outcome === 'caught', mic = res.max_mic;
+  $('rBig').textContent = caught ? 'STEREON CAUGHT YOU' : res.outcome === 'timeout' ? 'NOT DETECTED' : 'STOPPED';
+  $('rSub').textContent = caught ? 'REAL ALERT · 3 HITS IN A ROW' : res.outcome === 'timeout' ? 'THE REAL SCORE NEVER STAYED ≥ 0.60 FOR 3 FRAMES' : '';
+  const kv = (a, b) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`;
+  $('rStats').innerHTML = '<h3>DEBRIEF · REAL DEVICE</h3>' + kv('Round time', res.time_s + ' s') + kv('Highest STEREON score', res.max_score.toFixed(2)) +
+    (mic != null ? kv('Loudest level at the microphones', mic.toFixed(0)) : '') + kv('Closest virtual distance', res.closest_m + ' m');
+  $('rWhy').innerHTML = caught
+    ? 'Three real scores ≥ 0.60 in a row: IDLE → HIT1 → HIT2 → ALERT. The chip did exactly what the logic says.'
+    : `The logic worked correctly: it never saw 3 scores ≥ 0.60 in a row, so ALERT stayed 0. ${mic != null && mic < MIC_OK ? `The phone sounded quiet at the microphones (level ${mic.toFixed(0)}): check the volume and the speaker direction, then try again.` : ''} You can always try the <b>SIMULATION CHALLENGE</b>: scripted inputs, the same 42-gate chip.`;
+}
+$('again').insertAdjacentHTML('beforebegin', '<button class="btn ghost" id="toSim">SIMULATION CHALLENGE</button><button class="btn ghost" id="toHome">ALL MODES</button>');
+$('toSim').onclick = () => { MODE = 'sim'; document.body.classList.remove('alarm'); $('barR').textContent = 'SIMULATION'; show('sim'); simStart(); };
+$('toHome').onclick = () => { document.body.classList.remove('alarm'); show('home'); };
+$('again').onclick = () => {
+  document.body.classList.remove('alarm');
+  if (MODE === 'judge') { show('jset'); jSetLoop(); }
+  else { show('ready'); post('/api/join', { name: $('name').value || 'PILOT' }).then(readyLoop); }
+};
+
+// ---------------- SIMULATION CHALLENGE: scripted inputs through the verified 42-gate netlist (no microphone)
+const SIM = SimCore(window.NetlistEngine, window.STEREON_NETLIST);
+const SCRIPT = [77, 153, 169, 115, 179, 159, 207, 141, 108, 148, 102, 51];   // score bytes (score x 256)
+const SNOTE = { 1: '153/256 = 0.598: just below 0.60.', 3: 'A miss in the middle of a run.', 7: 'Between 0.50 and 0.60: neither HIT nor LOW.', 9: 'Not low any more.' };
+const SC = { i: 0, pick: null, ok: 0, hist: [], phase: 'ask', prev: 0 };
+$('sPnl').innerHTML = panelHTML('THE 42-GATE CHIP · SIMULATED INPUT');
+$('sB').innerHTML = QN5.map((n, i) => `<button data-s="${i}">${n}<i>${NAMES[i][1]}</i></button>`).join('');
+$('sFF').innerHTML = ['S2', 'S1', 'S0', null, 'C1', 'C0'].map((n) => n ? `<div class="ff" data-ff="${n}"><span>FF ${n}</span><div class="d">D ?</div><div class="q">0</div></div>` : '<div></div>').join('');
+function simStart() { SIM.reset(); Object.assign(SC, { i: 0, pick: null, ok: 0, hist: [], phase: 'ask', prev: 0 }); $('sClk').textContent = 'CLOCK ↑'; simShow(); }
+function simCur() { const st = SIM.peek(1, SCRIPT[SC.i] ?? 0); return st; }
+function ffSet(q, d, showD, chg) {
+  const qb = { S2: (q.st >> 2) & 1, S1: (q.st >> 1) & 1, S0: q.st & 1, C1: (q.cf >> 1) & 1, C0: q.cf & 1 };
+  const db = { S2: (d.dState >> 2) & 1, S1: (d.dState >> 1) & 1, S0: d.dState & 1, C1: (d.dConf >> 1) & 1, C0: d.dConf & 1 };
+  document.querySelectorAll('#sFF [data-ff]').forEach((e) => { const n = e.dataset.ff; e.querySelector('.q').textContent = qb[n]; e.querySelector('.d').textContent = showD ? 'D ' + db[n] : 'D ?'; e.classList.toggle('chg', !!chg && chg[n]); });
+}
+function simShow() {
+  const k = SCRIPT[SC.i], p = SIM.peek(1, k);
+  $('sStep').textContent = `STEP ${SC.i + 1} / ${SCRIPT.length} · NEXT INPUT`;
+  $('sIn').textContent = (k / 256).toFixed(3); $('sInB').textContent = `${k} = ${bin8(k)}`;
+  const st = ST_OF_CODE[p.st];
+  panelSet($('sPnl'), { st, cf: p.cf, k, v: 1, hit: p.hit, low: p.low, alert: p.alert, why: `Now: <b>${QN5[st]}</b>. The new input is already on the wires: HIT = ${p.hit}, LOW = ${p.low}.${SNOTE[SC.i] ? ' ' + SNOTE[SC.i] : ''}`, tag: 'state[2:0] = ' + NAMES[st][1] });
+  ffSet(p, p, false);
+  $('sQ').textContent = 'Which state will the next clock edge load?';
+  [...$('sB').children].forEach((b) => b.className = '');
+  $('sClk').classList.add('pulse'); $('sClk').disabled = false;
+  $('sFb').innerHTML = 'Tap your prediction, then press <b>CLOCK ↑</b>.';
+  SC.pick = null; SC.phase = 'ask'; simWave();
+}
+$('sB').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b || SC.phase !== 'ask') return;
+  SC.pick = +b.dataset.s; [...$('sB').children].forEach((x) => x.classList.toggle('pick', x === b));
+};
+$('sClk').onclick = () => {
+  if (SC.phase === 'done') { simStart(); return; }
+  if (SC.phase === 'shown') { SC.i++; if (SC.i >= SCRIPT.length) return simEnd(); simShow(); return; }
+  const k = SCRIPT[SC.i], before = SIM.peek(1, k), prevSt = ST_OF_CODE[before.st];
+  const q = SIM.clock(1, k), st = ST_OF_CODE[q.st];
+  const chg = { S2: ((before.st ^ q.st) >> 2) & 1, S1: ((before.st ^ q.st) >> 1) & 1, S0: (before.st ^ q.st) & 1, C1: ((before.cf ^ q.cf) >> 1) & 1, C0: (before.cf ^ q.cf) & 1 };
+  ffSet(q, before, true, chg);
+  const ok = SC.pick === st; if (ok) SC.ok++;
+  [...$('sB').children].forEach((b, i) => { b.className = i === st ? 'ok' : i === SC.pick ? 'no' : ''; });
+  SC.hist.push({ k, hit: before.hit, st, alert: q.alert });
+  panelSet($('sPnl'), { st, cf: q.cf, k, v: 1, hit: before.hit, low: before.low, alert: q.alert, why: explainStep(prevSt, st, k, 1), clk: `CLK ↑ edge ${SC.i + 1} · D copied into Q`, tag: 'state[2:0] = ' + NAMES[st][1] });
+  $('sFb').innerHTML = (SC.pick == null ? '' : ok ? '<b>Correct.</b> ' : `<span class="x">Not quite.</span> `) + `The flip-flops loaded <b>${QN5[st]} ${NAMES[st][1]}</b>, alert = ${q.alert}. ${q.alert !== q.ref ? '(netlist ≠ reference!)' : '(netlist = reference model ✔)'}`;
+  $('sClk').classList.remove('pulse'); $('sClk').textContent = SC.i + 1 >= SCRIPT.length ? 'SEE MY SCORE' : 'NEXT INPUT ▶';
+  SC.phase = 'shown'; simWave();
+};
+function simWave() {
+  const N = SCRIPT.length, H = SC.hist;
+  const row = (l, f) => `<span class="l">${l}</span>` + Array.from({ length: N }, (_, i) => f(H[i], i)).join('');
+  $('sW').innerHTML = row('clk', (h, i) => `<span class="c ${h ? 'k' : ''} ${i === SC.i && SC.phase === 'ask' ? 'cur' : ''}"></span>`) +
+    row('hit', (h) => `<span class="c ${h && h.hit ? 'h' : ''}">${h ? h.hit : ''}</span>`) +
+    row('state', (h) => `<span class="c ${h && h.st ? (h.st >= 3 ? 'a' : 'h') : ''}">${h ? ['I', 'H1', 'H2', 'AL', 'AL'][h.st] : ''}</span>`) +
+    row('alert', (h) => `<span class="c ${h && h.alert ? 'a' : ''}">${h ? h.alert : ''}</span>`);
+}
+function simEnd() {
+  SC.phase = 'done';
+  $('sQ').textContent = 'Challenge complete';
+  $('sFb').innerHTML = `You predicted <b>${SC.ok} / ${SCRIPT.length}</b> clock edges. ${SC.ok >= 10 ? 'You think like the chip.' : 'Rule: 3 scores ≥ 0.60 in a row → ALERT; 2 scores &lt; 0.50 in a row → clear.'}<br><span style="color:#ffb020">These inputs were scripted, not measured.</span>`;
+  $('sClk').textContent = 'PLAY AGAIN'; $('sClk').classList.remove('pulse');
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+ "rtl_binary": {
+  "candidate": "rtl_binary",
+  "total_faults": 226,
+  "alert_output": {
+   "detected_by_recordings": 162,
+   "detected_only_by_generated_tests": 6,
+   "display_only_counter_faults": 50,
+   "redundant_at_registers": 8,
+   "testable_at_alert": 168,
+   "recordings_coverage": "162 / 168",
+   "with_generated_coverage": "168 / 168"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 210,
+   "detected_only_by_generated_tests": 8,
+   "redundant": 8,
+   "testable": 218,
+   "recordings_coverage": "210 / 218",
+   "with_generated_coverage": "218 / 218"
+  },
+  "display_only_faults_outside_alert_cone": true,
+  "redundant_faults": [
+   "U19.A stuck-at-0",
+   "U19.Y stuck-at-1",
+   "U2.A stuck-at-0",
+   "U2.Y stuck-at-1",
+   "U20.A stuck-at-1",
+   "U27.A stuck-at-0",
+   "U27.Y stuck-at-1",
+   "U36.A stuck-at-1"
+  ]
+ },
+ "rtl_gray": {
+  "candidate": "rtl_gray",
+  "total_faults": 198,
+  "alert_output": {
+   "detected_by_recordings": 141,
+   "detected_only_by_generated_tests": 6,
+   "display_only_counter_faults": 51,
+   "redundant_at_registers": 0,
+   "testable_at_alert": 147,
+   "recordings_coverage": "141 / 147",
+   "with_generated_coverage": "147 / 147"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 190,
+   "detected_only_by_generated_tests": 8,
+   "redundant": 0,
+   "testable": 198,
+   "recordings_coverage": "190 / 198",
+   "with_generated_coverage": "198 / 198"
+  },
+  "display_only_faults_outside_alert_cone": true,
+  "redundant_faults": []
+ },
+ "kmap_min": {
+  "candidate": "kmap_min",
+  "total_faults": 200,
+  "alert_output": {
+   "detected_by_recordings": 142,
+   "detected_only_by_generated_tests": 6,
+   "display_only_counter_faults": 52,
+   "redundant_at_registers": 0,
+   "testable_at_alert": 148,
+   "recordings_coverage": "142 / 148",
+   "with_generated_coverage": "148 / 148"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 191,
+   "detected_only_by_generated_tests": 9,
+   "redundant": 0,
+   "testable": 200,
+   "recordings_coverage": "191 / 200",
+   "with_generated_coverage": "200 / 200"
+  },
+  "display_only_faults_outside_alert_cone": false,
+  "redundant_faults": []
+ },
+ "kmap_safe": {
+  "candidate": "kmap_safe",
+  "total_faults": 218,
+  "alert_output": {
+   "detected_by_recordings": 156,
+   "detected_only_by_generated_tests": 6,
+   "display_only_counter_faults": 50,
+   "redundant_at_registers": 6,
+   "testable_at_alert": 162,
+   "recordings_coverage": "156 / 162",
+   "with_generated_coverage": "162 / 162"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 204,
+   "detected_only_by_generated_tests": 8,
+   "redundant": 6,
+   "testable": 212,
+   "recordings_coverage": "204 / 212",
+   "with_generated_coverage": "212 / 212"
+  },
+  "display_only_faults_outside_alert_cone": true,
+  "redundant_faults": [
+   "U19.A stuck-at-1",
+   "U2.A stuck-at-0",
+   "U2.Y stuck-at-1",
+   "U21.A stuck-at-0",
+   "U21.Y stuck-at-1",
+   "U26.A stuck-at-1"
+  ]
+ },
+ "kmap_gray_safe": {
+  "candidate": "kmap_gray_safe",
+  "total_faults": 204,
+  "alert_output": {
+   "detected_by_recordings": 143,
+   "detected_only_by_generated_tests": 9,
+   "display_only_counter_faults": 51,
+   "redundant_at_registers": 1,
+   "testable_at_alert": 152,
+   "recordings_coverage": "143 / 152",
+   "with_generated_coverage": "152 / 152"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 193,
+   "detected_only_by_generated_tests": 10,
+   "redundant": 1,
+   "testable": 203,
+   "recordings_coverage": "193 / 203",
+   "with_generated_coverage": "203 / 203"
+  },
+  "display_only_faults_outside_alert_cone": true,
+  "redundant_faults": [
+   "U26.B stuck-at-1"
+  ]
+ },
+ "rtl_onehot": {
+  "candidate": "rtl_onehot",
+  "total_faults": 374,
+  "alert_output": {
+   "detected_by_recordings": 272,
+   "detected_only_by_generated_tests": 27,
+   "display_only_counter_faults": 40,
+   "redundant_at_registers": 35,
+   "testable_at_alert": 299,
+   "recordings_coverage": "272 / 299",
+   "with_generated_coverage": "299 / 299"
+  },
+  "register_outputs": {
+   "detected_by_recordings": 315,
+   "detected_only_by_generated_tests": 24,
+   "redundant": 35,
+   "testable": 339,
+   "recordings_coverage": "315 / 339",
+   "with_generated_coverage": "339 / 339"
+  },
+  "display_only_faults_outside_alert_cone": true,
+  "redundant_faults": [
+   "U1.A stuck-at-0",
+   "U1.Y stuck-at-1",
+   "U10.B stuck-at-1",
+   "U10.Y stuck-at-1",
+   "U11.A stuck-at-0",
+   "U11.Y stuck-at-0",
+   "U12.A stuck-at-1",
+   "U13.A stuck-at-1",
+   "U37.A stuck-at-0",
+   "U37.B stuck-at-0",
+   "U37.Y stuck-at-0",
+   "U38.A stuck-at-0",
+   "U38.Y stuck-at-1",
+   "U39.A stuck-at-0",
+   "U39.B stuck-at-0",
+   "U39.Y stuck-at-0",
+   "U40.A stuck-at-0",
+   "U40.B stuck-at-0",
+   "U40.Y stuck-at-0",
+   "U41.A stuck-at-0",
+   "U41.Y stuck-at-1",
+   "U43.B stuck-at-0",
+   "U47.B stuck-at-1",
+   "U52.B stuck-at-0",
+   "U53.A stuck-at-1",
+   "U55.B stuck-at-0",
+   "U56.A stuck-at-0",
+   "U6.A stuck-at-0",
+   "U6.Y stuck-at-1",
+   "U8.A stuck-at-1",
+   "U8.B stuck-at-1",
+   "U8.Y stuck-at-1",
+   "U9.A stuck-at-0",
+   "U9.B stuck-at-0",
+   "U9.Y stuck-at-0"
+  ]
+ }
+}

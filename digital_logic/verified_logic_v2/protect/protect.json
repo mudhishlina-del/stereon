@@ -1,0 +1,142 @@
+{
+ "gray": {
+  "AND": 23,
+  "OR": 12,
+  "NOT": 7,
+  "gates": 42,
+  "flip_flops": 5,
+  "depth": 8,
+  "equivalent": {
+   "from_reset": true,
+   "from_power_up_zero": true
+  },
+  "seu": {
+   "masked": 16,
+   "detected": 0,
+   "silent_state_only": 0,
+   "silent_wrong_alert": 24,
+   "cases": 40,
+   "by_ff": {
+    "state[0]": {
+     "silent_wrong_alert": 8
+    },
+    "state[1]": {
+     "silent_wrong_alert": 8
+    },
+    "confirm[1]": {
+     "masked": 8
+    },
+    "confirm[0]": {
+     "masked": 8
+    },
+    "state[2]": {
+     "silent_wrong_alert": 8
+    }
+   },
+   "max_false_alert_frames": 3,
+   "max_missed_alert_frames": 4,
+   "reachable_register_states": 8
+  }
+ },
+ "gray_parity": {
+  "AND": 34,
+  "OR": 26,
+  "NOT": 11,
+  "gates": 71,
+  "flip_flops": 6,
+  "depth": 11,
+  "equivalent": {
+   "from_reset": true,
+   "from_power_up_zero": true
+  },
+  "invariant_no_false_error_and_legal_states": true,
+  "seu": {
+   "masked": 16,
+   "detected": 32,
+   "silent_state_only": 0,
+   "silent_wrong_alert": 0,
+   "cases": 48,
+   "by_ff": {
+    "state[2]": {
+     "detected": 8
+    },
+    "confirm[0]": {
+     "masked": 8
+    },
+    "confirm[1]": {
+     "masked": 8
+    },
+    "state[1]": {
+     "detected": 8
+    },
+    "p": {
+     "detected": 8
+    },
+    "state[0]": {
+     "detected": 8
+    }
+   },
+   "max_false_alert_frames": 0,
+   "max_missed_alert_frames": 5,
+   "reachable_register_states": 8
+  }
+ },
+ "gray_tmr": {
+  "AND": 35,
+  "OR": 25,
+  "NOT": 11,
+  "gates": 71,
+  "flip_flops": 11,
+  "depth": 9,
+  "equivalent": {
+   "from_reset": true,
+   "from_power_up_zero": true
+  },
+  "invariant_no_false_error_and_legal_states": true,
+  "seu": {
+   "masked": 16,
+   "detected": 72,
+   "silent_state_only": 0,
+   "silent_wrong_alert": 0,
+   "cases": 88,
+   "by_ff": {
+    "sb[2]": {
+     "detected": 8
+    },
+    "sa[2]": {
+     "detected": 8
+    },
+    "sb[0]": {
+     "detected": 8
+    },
+    "sa[0]": {
+     "detected": 8
+    },
+    "confirm[0]": {
+     "masked": 8
+    },
+    "sc[2]": {
+     "detected": 8
+    },
+    "sc[0]": {
+     "detected": 8
+    },
+    "sa[1]": {
+     "detected": 8
+    },
+    "confirm[1]": {
+     "masked": 8
+    },
+    "sc[1]": {
+     "detected": 8
+    },
+    "sb[1]": {
+     "detected": 8
+    }
+   },
+   "max_false_alert_frames": 0,
+   "max_missed_alert_frames": 0,
+   "reachable_register_states": 8
+  }
+ }
+}

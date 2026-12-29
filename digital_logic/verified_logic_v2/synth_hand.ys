@@ -1,0 +1,9 @@
+read_verilog stereon_alert_hand.v
+synth -top stereon_alert_fsm -flatten -nofsm
+dfflegalize -cell $_DFF_P_ 01
+abc -g AND,OR
+opt_clean -purge
+rename -enumerate -pattern U% t:$_AND_ t:$_OR_ t:$_NOT_
+rename -enumerate -pattern FF% t:$_DFF_P_
+tee -o hand_stat.txt stat
+write_json hand_netlist.json

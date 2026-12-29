@@ -1,0 +1,9 @@
+VCD info: dumpfile bpf.vcd opened for output.
+=== Deema's band-pass in hardware: 72000 samples (BetaFPV hover, crowd, full-scale chirp, impulse, step) ===
+  PASS  samples checked: 72000
+  PASS  clocks per sample: 16 (one shared multiplier, 9 products)
+  PASS  every output = MATLAB fixed-point model, bit for bit
+==================================================
+ALL TESTS PASSED (72000 samples, 0 mismatches)
+==================================================
+tb_bpf.v:41: $finish called at 16200025000 (1ps)

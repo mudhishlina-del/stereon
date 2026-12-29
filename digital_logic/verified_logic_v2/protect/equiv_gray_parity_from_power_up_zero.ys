@@ -1,0 +1,12 @@
+read_verilog gray_parity.v
+rename stereon_alert_fsm cand_core
+read_verilog wrap_cand.v
+read_verilog ../stereon_alert_fsm.v
+rename stereon_alert_fsm gold_core
+read_verilog ../arch/wrap_gold.v
+proc
+flatten
+miter -equiv -flatten -make_assert wrap_gold wrap_cand miter
+hierarchy -top miter
+opt_clean
+sat -verify -tempinduct -prove-asserts -set-init-zero  -seq 1 -maxsteps 20 miter

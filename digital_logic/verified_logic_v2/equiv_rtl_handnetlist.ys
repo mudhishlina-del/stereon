@@ -1,0 +1,12 @@
+# Formal equivalence: official RTL (gold) vs synthesized gate netlist (gate).
+# Every output (state, confirm, hit, low, alert), every input sequence, from power-up (all flip-flops 0).
+read_json hand_netlist.json
+rename stereon_alert_fsm gate
+techmap -map dff2coarse.v gate
+read_verilog stereon_alert_fsm.v
+rename stereon_alert_fsm gold
+proc
+miter -equiv -flatten -make_assert gold gate miter
+hierarchy -top miter
+opt_clean
+sat -verify -tempinduct -prove-asserts -set-init-zero -seq 1 -maxsteps 20 miter

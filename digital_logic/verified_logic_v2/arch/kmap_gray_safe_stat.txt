@@ -1,0 +1,19 @@
+
+6. Printing statistics.
+
+=== stereon_alert_fsm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       51 wires
+       61 wire bits
+       10 public wires
+       20 public wire bits
+       10 ports
+       20 port bits
+       49 cells
+       24   $_AND_
+        5   $_DFF_P_
+        7   $_NOT_
+       13   $_OR_
+

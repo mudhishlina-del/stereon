@@ -1,0 +1,26 @@
+{
+ "netlist": "hand_netlist.json",
+ "development_logs_2-3_Dec": {
+  "vectors": 15042,
+  "compared": 10806,
+  "alert_frames": 518,
+  "alert_onsets": 21,
+  "mismatches": 0,
+  "first": []
+ },
+ "holdout_log_5_Dec": {
+  "vectors": 2826,
+  "compared": 1854,
+  "alert_frames": 10,
+  "alert_onsets": 2,
+  "mismatches": 0,
+  "first": []
+ },
+ "random_vs_reference": {
+  "frames": 200000,
+  "alert_frames": 64238,
+  "alert_mismatches": 0,
+  "confirm_mismatches": 0,
+  "seed": 20261205
+ }
+}

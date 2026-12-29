@@ -1,0 +1,364 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Executing script file `inv_gray_tmr.ys' --
+
+1. Executing JSON frontend.
+Importing module stereon_alert_fsm from JSON tree.
+
+2. Executing TECHMAP pass (map to technology primitives).
+
+2.1. Executing Verilog-2005 frontend: ../dff2coarse.v
+Parsing Verilog input from `../dff2coarse.v' to AST representation.
+Generating RTLIL representation for module `$_DFF_P_'.
+Successfully finished Verilog frontend.
+
+2.2. Continuing TECHMAP pass.
+Using template $_DFF_P_ for cells of type $_DFF_P_.
+No more expansions possible.
+<suppressed ~14 debug messages>
+
+3. Executing Verilog-2005 frontend: inv_gray_tmr.v
+Parsing formal Verilog input from `inv_gray_tmr.v' to AST representation.
+Generating RTLIL representation for module `\inv_top'.
+Successfully finished Verilog frontend.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \inv_top
+Used module:     \stereon_alert_fsm
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \inv_top
+Used module:     \stereon_alert_fsm
+Removed 0 unused modules.
+Module inv_top directly or indirectly contains formal properties -> setting "keep" attribute.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\inv_top.$inv_gray_tmr.v:2$proc$27'.
+  Set init value: \rst = 1'1
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\inv_top.$inv_gray_tmr.v:2$proc$27'.
+Creating decoders for process `\inv_top.$inv_gray_tmr.v:5$proc$13'.
+     1/2: $inv_gray_tmr.v:7$assert$17_EN
+     2/2: $inv_gray_tmr.v:6$assert$15_EN
+Creating decoders for process `\inv_top.$inv_gray_tmr.v:2$proc$12'.
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\inv_top.\rst' using process `\inv_top.$inv_gray_tmr.v:2$proc$12'.
+  created $dff cell `$procdff$32' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `inv_top.$inv_gray_tmr.v:2$proc$27'.
+Found and cleaned up 1 empty switch in `\inv_top.$inv_gray_tmr.v:5$proc$13'.
+Removing empty process `inv_top.$inv_gray_tmr.v:5$proc$13'.
+Removing empty process `inv_top.$inv_gray_tmr.v:2$proc$12'.
+Cleaned up 1 empty switch.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+<suppressed ~3 debug messages>
+Optimizing module stereon_alert_fsm.
+
+4.3. Executing FUTURE pass.
+
+4.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+Optimizing module stereon_alert_fsm.
+
+4.5. Executing CHECK pass (checking for obvious problems).
+Checking module inv_top...
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \inv_top..
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 1 unused cells and 40 unused wires.
+<suppressed ~3 debug messages>
+
+4.7. Executing OPT pass (performing simple optimizations).
+
+4.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+Optimizing module stereon_alert_fsm.
+
+4.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\inv_top'.
+Computing hashes of 16 cells of `\inv_top'.
+Finding duplicate cells in `\inv_top'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 82 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \inv_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~4 debug messages>
+
+4.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \inv_top.
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\inv_top'.
+Computing hashes of 16 cells of `\inv_top'.
+Finding duplicate cells in `\inv_top'.
+Computing hashes of 15 cells of `\inv_top'.
+Finding duplicate cells in `\inv_top'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 82 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 1 cells.
+
+4.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \inv_top..
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+Optimizing module stereon_alert_fsm.
+
+4.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \inv_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+4.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \inv_top.
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\inv_top'.
+Computing hashes of 15 cells of `\inv_top'.
+Finding duplicate cells in `\inv_top'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 82 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \inv_top..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+Optimizing module stereon_alert_fsm.
+
+4.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+4.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 2 bits (of 3) from port B of cell inv_top.$inv_gray_tmr.v:7$eq$19 ($eq).
+Removed top 1 bits (of 3) from port B of cell inv_top.$inv_gray_tmr.v:7$eq$21 ($eq).
+Removed top 1 bits (of 3) from port B of cell inv_top.$inv_gray_tmr.v:7$eq$23 ($eq).
+
+4.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \inv_top..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.11. Executing OPT pass (performing simple optimizations).
+
+4.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module inv_top.
+Optimizing module stereon_alert_fsm.
+
+4.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\inv_top'.
+Computing hashes of 15 cells of `\inv_top'.
+Finding duplicate cells in `\inv_top'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 82 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \inv_top..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.11.4. Finished fast OPT passes.
+
+4.12. Executing SORT pass.
+
+4.13. Printing statistics.
+
+=== inv_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       22 wires
+       32 wire bits
+       11 public wires
+       21 public wire bits
+        4 ports
+       11 port bits
+       14 cells
+        2   $check
+        1   $dff
+        4   $eq
+        2   $logic_not
+        4   $logic_or
+        1   $mux
+        1 submodules
+        1   stereon_alert_fsm
+
+=== stereon_alert_fsm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       76 wires
+       94 wire bits
+       14 public wires
+       30 public wire bits
+       11 ports
+       21 port bits
+       82 cells
+       35   $_AND_
+       11   $_NOT_
+       25   $_OR_
+       11   $dff
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       96 inv_top
+       82 stereon_alert_fsm
+
+        +----------Count including submodules.
+        | 
+       98 wires
+      126 wire bits
+       25 public wires
+       51 public wire bits
+       15 ports
+       32 port bits
+        - memories
+        - memory bits
+        - processes
+       96 cells
+       35   $_AND_
+       11   $_NOT_
+       25   $_OR_
+        2   $check
+       12   $dff
+        4   $eq
+        2   $logic_not
+        4   $logic_or
+        1   $mux
+        1 submodules
+        1   stereon_alert_fsm
+
+4.14. Executing CHECK pass (checking for obvious problems).
+Checking module inv_top...
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+5. Executing FLATTEN pass (flatten design).
+Deleting now unused module stereon_alert_fsm.
+<suppressed ~1 debug messages>
+
+6. Executing ASYNC2SYNC pass.
+
+7. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+8. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 101 cells to SAT database.
+Import set-constraint from init attribute: \rst = 1'1
+Final init constraint equation: { \dut.sb [2] \dut.sa [2] \dut.sb [1:0] \dut.sa [0] \dut.confirm [0] \dut.sc [2] \dut.sc [0] \dut.sa [1] \dut.confirm [1] \dut.sc [1] \rst } = 12'000000000001
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 101 cells to SAT database.
+Import proof for assert: $inv_gray_tmr.v:6$logic_not$16_Y when $inv_gray_tmr.v:6$assert$15_EN.
+Import proof for assert: $inv_gray_tmr.v:7$logic_or$26_Y when $inv_gray_tmr.v:6$assert$15_EN.
+
+** Trying induction with length 1 **
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 101 cells to SAT database.
+Import proof for assert: $inv_gray_tmr.v:6$logic_not$16_Y when $inv_gray_tmr.v:6$assert$15_EN.
+Import proof for assert: $inv_gray_tmr.v:7$logic_or$26_Y when $inv_gray_tmr.v:6$assert$15_EN.
+
+[base case 1] Solving problem with 959 variables and 2439 clauses..
+Base case for induction length 1 proven.
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 101 cells to SAT database.
+Import proof for assert: $inv_gray_tmr.v:6$logic_not$16_Y when $inv_gray_tmr.v:6$assert$15_EN.
+Import proof for assert: $inv_gray_tmr.v:7$logic_or$26_Y when $inv_gray_tmr.v:6$assert$15_EN.
+
+[induction step 1] Solving problem with 937 variables and 2363 clauses..
+Induction step proven: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 1918ea1f25, time: 0.03s, user: 0.03s, system: 0.00s
+Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 32% 1x sat (0 sec), 10% 6x opt_expr (0 sec), ...

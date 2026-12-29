@@ -1,0 +1,552 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Executing script file `props_gray_ctrl.ys' --
+
+1. Executing JSON frontend.
+Importing module stereon_alert_fsm from JSON tree.
+
+2. Executing TECHMAP pass (map to technology primitives).
+
+2.1. Executing Verilog-2005 frontend: ../dff2coarse.v
+Parsing Verilog input from `../dff2coarse.v' to AST representation.
+Generating RTLIL representation for module `$_DFF_P_'.
+Successfully finished Verilog frontend.
+
+2.2. Continuing TECHMAP pass.
+Using template $_DFF_P_ for cells of type $_DFF_P_.
+No more expansions possible.
+<suppressed ~8 debug messages>
+
+3. Executing Verilog-2005 frontend: props_gray_ctrl.v
+Parsing formal Verilog input from `props_gray_ctrl.v' to AST representation.
+Generating RTLIL representation for module `\props_gray'.
+Successfully finished Verilog frontend.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \props_gray
+Used module:     \stereon_alert_fsm
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \props_gray
+Used module:     \stereon_alert_fsm
+Removed 0 unused modules.
+Module props_gray directly or indirectly contains formal properties -> setting "keep" attribute.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $props_gray_ctrl.v:8$proc$7 in module props_gray.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 6 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\props_gray.$props_gray_ctrl.v:7$proc$41'.
+  Set init value: \seen = 1'0
+Found init rule in `\props_gray.$props_gray_ctrl.v:7$proc$40'.
+  Set init value: \pa = 1'0
+Found init rule in `\props_gray.$props_gray_ctrl.v:7$proc$39'.
+  Set init value: \lows = 2'00
+Found init rule in `\props_gray.$props_gray_ctrl.v:7$proc$38'.
+  Set init value: \hits = 3'000
+Found init rule in `\props_gray.$props_gray_ctrl.v:3$proc$37'.
+  Set init value: \rst = 1'1
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~6 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:7$proc$41'.
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:7$proc$40'.
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:7$proc$39'.
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:7$proc$38'.
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:3$proc$37'.
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:10$proc$8'.
+     1/5: $props_gray_ctrl.v:19$assert$34_EN
+     2/5: $props_gray_ctrl.v:17$assert$32_EN
+     3/5: $props_gray_ctrl.v:15$assert$26_EN
+     4/5: $props_gray_ctrl.v:14$assert$21_EN
+     5/5: $props_gray_ctrl.v:12$assert$10_EN
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+     1/4: $0\seen[0:0]
+     2/4: $0\pa[0:0]
+     3/4: $0\lows[1:0]
+     4/4: $0\hits[2:0]
+Creating decoders for process `\props_gray.$props_gray_ctrl.v:3$proc$6'.
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\props_gray.\hits' using process `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+  created $dff cell `$procdff$78' with positive edge clock.
+Creating register for signal `\props_gray.\lows' using process `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+  created $dff cell `$procdff$79' with positive edge clock.
+Creating register for signal `\props_gray.\pa' using process `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+  created $dff cell `$procdff$80' with positive edge clock.
+Creating register for signal `\props_gray.\seen' using process `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+  created $dff cell `$procdff$81' with positive edge clock.
+Creating register for signal `\props_gray.\rst' using process `\props_gray.$props_gray_ctrl.v:3$proc$6'.
+  created $dff cell `$procdff$82' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `props_gray.$props_gray_ctrl.v:7$proc$41'.
+Removing empty process `props_gray.$props_gray_ctrl.v:7$proc$40'.
+Removing empty process `props_gray.$props_gray_ctrl.v:7$proc$39'.
+Removing empty process `props_gray.$props_gray_ctrl.v:7$proc$38'.
+Removing empty process `props_gray.$props_gray_ctrl.v:3$proc$37'.
+Found and cleaned up 4 empty switches in `\props_gray.$props_gray_ctrl.v:10$proc$8'.
+Removing empty process `props_gray.$props_gray_ctrl.v:10$proc$8'.
+Found and cleaned up 2 empty switches in `\props_gray.$props_gray_ctrl.v:8$proc$7'.
+Removing empty process `props_gray.$props_gray_ctrl.v:8$proc$7'.
+Removing empty process `props_gray.$props_gray_ctrl.v:3$proc$6'.
+Cleaned up 6 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+<suppressed ~6 debug messages>
+Optimizing module stereon_alert_fsm.
+
+4.3. Executing FUTURE pass.
+
+4.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+Optimizing module stereon_alert_fsm.
+
+4.5. Executing CHECK pass (checking for obvious problems).
+Checking module props_gray...
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \props_gray..
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 1 unused cells and 47 unused wires.
+<suppressed ~3 debug messages>
+
+4.7. Executing OPT pass (performing simple optimizations).
+
+4.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+Optimizing module stereon_alert_fsm.
+
+4.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\props_gray'.
+Computing hashes of 49 cells of `\props_gray'.
+Finding duplicate cells in `\props_gray'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 47 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \props_gray..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~25 debug messages>
+
+4.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \props_gray.
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\props_gray'.
+Computing hashes of 49 cells of `\props_gray'.
+Finding duplicate cells in `\props_gray'.
+Computing hashes of 48 cells of `\props_gray'.
+Finding duplicate cells in `\props_gray'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 47 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 1 cells.
+
+4.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \props_gray..
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+Optimizing module stereon_alert_fsm.
+
+4.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \props_gray..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~23 debug messages>
+
+4.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \props_gray.
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\props_gray'.
+Computing hashes of 48 cells of `\props_gray'.
+Finding duplicate cells in `\props_gray'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 47 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \props_gray..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+Optimizing module stereon_alert_fsm.
+
+4.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+4.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 2 bits (of 3) from port B of cell props_gray.$props_gray_ctrl.v:12$eq$12 ($eq).
+Removed top 1 bits (of 3) from port B of cell props_gray.$props_gray_ctrl.v:12$eq$14 ($eq).
+Removed top 1 bits (of 3) from port B of cell props_gray.$props_gray_ctrl.v:12$eq$16 ($eq).
+
+4.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \props_gray..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.11. Executing OPT pass (performing simple optimizations).
+
+4.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module props_gray.
+Optimizing module stereon_alert_fsm.
+
+4.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\props_gray'.
+Computing hashes of 48 cells of `\props_gray'.
+Finding duplicate cells in `\props_gray'.
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 47 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \props_gray..
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.11.4. Finished fast OPT passes.
+
+4.12. Executing SORT pass.
+
+4.13. Printing statistics.
+
+=== props_gray ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       51 wires
+       70 wire bits
+       14 public wires
+       27 public wire bits
+        4 ports
+       11 port bits
+       47 cells
+        5   $check
+        5   $dff
+        6   $eq
+        7   $logic_and
+        6   $logic_not
+        3   $logic_or
+       15   $mux
+        1 submodules
+        1   stereon_alert_fsm
+
+=== stereon_alert_fsm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       49 wires
+       59 wire bits
+       10 public wires
+       20 public wire bits
+       10 ports
+       20 port bits
+       47 cells
+       23   $_AND_
+        7   $_NOT_
+       12   $_OR_
+        5   $dff
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       94 props_gray
+       47 stereon_alert_fsm
+
+        +----------Count including submodules.
+        | 
+      100 wires
+      129 wire bits
+       24 public wires
+       47 public wire bits
+       14 ports
+       31 port bits
+        - memories
+        - memory bits
+        - processes
+       94 cells
+       23   $_AND_
+        7   $_NOT_
+       12   $_OR_
+        5   $check
+       10   $dff
+        6   $eq
+        7   $logic_and
+        6   $logic_not
+        3   $logic_or
+       15   $mux
+        1 submodules
+        1   stereon_alert_fsm
+
+4.14. Executing CHECK pass (checking for obvious problems).
+Checking module props_gray...
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+5. Executing FLATTEN pass (flatten design).
+Deleting now unused module stereon_alert_fsm.
+<suppressed ~1 debug messages>
+
+6. Executing ASYNC2SYNC pass.
+
+7. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+8. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import set-constraint from init attribute: \hits = 3'000
+Import set-constraint from init attribute: \lows = 2'00
+Import set-constraint from init attribute: \pa = 1'0
+Import set-constraint from init attribute: \rst = 1'1
+Import set-constraint from init attribute: \seen = 1'0
+Final init constraint equation: { \dut.state \dut.confirm \seen \rst \pa \lows \hits } = 13'0000001000000
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+** Trying induction with length 1 **
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[base case 1] Solving problem with 1116 variables and 2870 clauses..
+Base case for induction length 1 proven.
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[induction step 1] Solving problem with 1101 variables and 2817 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name               Dec       Hex           Bin
+  ---- ----------------- ----------- --------- -------------
+  init \dut.confirm                0         0            00
+  init \dut.state                  2         2           010
+  init \hits                       7         7           111
+  init \lows                       0         0            00
+  init \pa                         0         0             0
+  init \rst                        0         0             0
+  init \seen                       1         1             1
+
+** Trying induction with length 2 **
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[base case 2] Solving problem with 1727 variables and 4482 clauses..
+Base case for induction length 2 proven.
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[induction step 2] Solving problem with 1752 variables and 4561 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name               Dec       Hex           Bin
+  ---- ----------------- ----------- --------- -------------
+  init \dut.confirm                2         2            10
+  init \dut.state                  3         3           011
+  init \hits                       7         7           111
+  init \lows                       3         3            11
+  init \pa                         1         1             1
+  init \rst                        0         0             0
+  init \seen                       1         1             1
+
+** Trying induction with length 3 **
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[base case 3] Solving problem with 2378 variables and 6226 clauses..
+Base case for induction length 3 proven.
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[induction step 3] Solving problem with 2443 variables and 6437 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name               Dec       Hex           Bin
+  ---- ----------------- ----------- --------- -------------
+  init \dut.confirm                2         2            10
+  init \dut.state                  3         3           011
+  init \hits                       7         7           111
+  init \lows                       3         3            11
+  init \pa                         1         1             1
+  init \rst                        0         0             0
+  init \seen                       1         1             1
+
+** Trying induction with length 4 **
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[base case 4] Solving problem with 3069 variables and 8102 clauses..
+Base case for induction length 4 proven.
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[induction step 4] Solving problem with 3174 variables and 8445 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name               Dec       Hex           Bin
+  ---- ----------------- ----------- --------- -------------
+  init \dut.confirm                2         2            10
+  init \dut.state                  3         3           011
+  init \hits                       7         7           111
+  init \lows                       3         3            11
+  init \pa                         1         1             1
+  init \rst                        0         0             0
+  init \seen                       1         1             1
+
+** Trying induction with length 5 **
+
+Setting up time step 6:
+Final constraint equation: { } = { }
+Imported 105 cells to SAT database.
+Import proof for assert: $props_gray_ctrl.v:12$logic_or$17_Y when $procmux$42_Y.
+Import proof for assert: $props_gray_ctrl.v:14$eq$22_Y when $procmux$54_Y.
+Import proof for assert: $props_gray_ctrl.v:15$eq$27_Y when $procmux$50_Y.
+Import proof for assert: $props_gray_ctrl.v:17$eq$33_Y when $procmux$46_Y.
+Import proof for assert: $props_gray_ctrl.v:19$logic_not$36_Y when $procmux$42_Y.
+
+[base case 5] Solving problem with 3800 variables and 10110 clauses..
+SAT temporal induction proof finished - model found for base case: FAIL!
+
+   ______                   ___       ___       _ _            _ _ 
+  (_____ \                 / __)     / __)     (_) |          | | |
+   _____) )___ ___   ___ _| |__    _| |__ _____ _| | _____  __| | |
+  |  ____/ ___) _ \ / _ (_   __)  (_   __|____ | | || ___ |/ _  |_|
+  | |   | |  | |_| | |_| || |       | |  / ___ | | || ____( (_| |_ 
+  |_|   |_|   \___/ \___/ |_|       |_|  \_____|_|\_)_____)\____|_|
+
+
+  Time Signal Name               Dec       Hex           Bin
+  ---- ----------------- ----------- --------- -------------
+  init \dut.confirm                0         0            00
+  init \dut.state                  0         0           000
+  init \hits                       0         0           000
+  init \lows                       0         0            00
+  init \pa                         0         0             0
+  init \rst                        1         1             1
+  init \seen                       0         0             0
+
+ERROR: Called with -verify and proof did fail!

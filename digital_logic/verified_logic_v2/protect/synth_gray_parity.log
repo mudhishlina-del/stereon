@@ -1,0 +1,925 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Executing script file `synth_gray_parity.ys' --
+
+1. Executing Verilog-2005 frontend: gray_parity.v
+Parsing Verilog input from `gray_parity.v' to AST representation.
+Generating RTLIL representation for module `\stereon_alert_fsm'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+
+2.2. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 5 switch rules as full_case in process $gray_parity.v:20$proc$16 in module stereon_alert_fsm.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 8 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~5 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+     1/29: $4\nxt$func$gray_parity.v:26$2.$result[2:0]$60
+     2/29: $4\nxt$func$gray_parity.v:25$1.$result[2:0]$54
+     3/29: $3\nxt$func$gray_parity.v:26$2.$result[2:0]$45
+     4/29: $3\nxt$func$gray_parity.v:26$2.l[0:0]$48
+     5/29: $3\nxt$func$gray_parity.v:26$2.h[0:0]$47
+     6/29: $3\nxt$func$gray_parity.v:26$2.s[2:0]$46
+     7/29: $3\nxt$func$gray_parity.v:25$1.$result[2:0]$41
+     8/29: $3\nxt$func$gray_parity.v:25$1.l[0:0]$44
+     9/29: $3\nxt$func$gray_parity.v:25$1.h[0:0]$43
+    10/29: $3\nxt$func$gray_parity.v:25$1.s[2:0]$42
+    11/29: $2\nxt$func$gray_parity.v:26$2.l[0:0]$40
+    12/29: $2\nxt$func$gray_parity.v:26$2.h[0:0]$39
+    13/29: $2\nxt$func$gray_parity.v:26$2.s[2:0]$38
+    14/29: $2\nxt$func$gray_parity.v:26$2.$result[2:0]$37
+    15/29: $2\nxt$func$gray_parity.v:25$1.l[0:0]$36
+    16/29: $2\nxt$func$gray_parity.v:25$1.h[0:0]$35
+    17/29: $2\nxt$func$gray_parity.v:25$1.s[2:0]$34
+    18/29: $2\nxt$func$gray_parity.v:25$1.$result[2:0]$33
+    19/29: $1\nxt$func$gray_parity.v:26$2.l[0:0]$32
+    20/29: $1\nxt$func$gray_parity.v:26$2.h[0:0]$31
+    21/29: $1\nxt$func$gray_parity.v:26$2.s[2:0]$30
+    22/29: $1\nxt$func$gray_parity.v:26$2.$result[2:0]$29
+    23/29: $1\nxt$func$gray_parity.v:25$1.l[0:0]$28
+    24/29: $1\nxt$func$gray_parity.v:25$1.h[0:0]$27
+    25/29: $1\nxt$func$gray_parity.v:25$1.s[2:0]$26
+    26/29: $1\nxt$func$gray_parity.v:25$1.$result[2:0]$25
+    27/29: $0\p[0:0]
+    28/29: $0\confirm[1:0]
+    29/29: $0\state[2:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\stereon_alert_fsm.\state' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$270' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\confirm' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$271' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\p' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$272' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:25$1.$result' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$273' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:25$1.s' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$274' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:25$1.h' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$275' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:25$1.l' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$276' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:26$2.$result' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$277' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:26$2.s' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$278' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:26$2.h' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$279' with positive edge clock.
+Creating register for signal `\stereon_alert_fsm.\nxt$func$gray_parity.v:26$2.l' using process `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+  created $dff cell `$procdff$280' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 5 empty switches in `\stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+Removing empty process `stereon_alert_fsm.$gray_parity.v:20$proc$16'.
+Cleaned up 5 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+<suppressed ~3 debug messages>
+
+4. Executing SYNTH pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+Removed 0 unused modules.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.3. Executing CHECK pass (checking for obvious problems).
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+4.4. Executing FLATTEN pass (flatten design).
+
+4.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.6. Executing CHECK pass (checking for obvious problems).
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 49 unused cells and 153 unused wires.
+<suppressed ~50 debug messages>
+
+4.8. Executing OPT pass (performing simple optimizations).
+
+4.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 66 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 59 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$97.
+    dead port 1/2 on $mux $procmux$94.
+    dead port 2/2 on $mux $procmux$91.
+Removed 3 multiplexer ports.
+<suppressed ~33 debug messages>
+
+4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 56 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 51 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 50 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~18 debug messages>
+Removed a total of 6 cells.
+
+4.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $procdff$277 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 1 on $procdff$277 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 2 on $procdff$277 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$278 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 1 on $procdff$278 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 2 on $procdff$278 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$279 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$276 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$273 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 1 on $procdff$273 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 2 on $procdff$273 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$274 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 1 on $procdff$274 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 2 on $procdff$274 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$275 ($dff) from module stereon_alert_fsm.
+Setting constant 0-bit at position 0 on $procdff$280 ($dff) from module stereon_alert_fsm.
+
+4.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 18 unused wires.
+<suppressed ~1 debug messages>
+
+4.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~37 debug messages>
+
+4.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 42 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.8.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.9. Executing OPT pass (performing simple optimizations).
+
+4.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 42 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~37 debug messages>
+
+4.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 42 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$270 ($dff) from module stereon_alert_fsm (D = $procmux$262_Y, Q = \state, rval = 3'000).
+Adding EN signal on $auto$ff.cc:337:slice$289 ($sdff) from module stereon_alert_fsm (D = $4\nxt$func$gray_parity.v:25$1.$result[2:0]$54, Q = \state).
+Adding SRST signal on $procdff$272 ($dff) from module stereon_alert_fsm (D = $procmux$244_Y, Q = \p, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$293 ($sdff) from module stereon_alert_fsm (D = $gray_parity.v:26$reduce_xor$66_Y, Q = \p).
+Adding SRST signal on $procdff$271 ($dff) from module stereon_alert_fsm (D = $procmux$256_Y, Q = \confirm, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$297 ($sdff) from module stereon_alert_fsm (D = $gray_parity.v:24$ternary$53_Y, Q = \confirm).
+
+4.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 9 unused cells and 9 unused wires.
+<suppressed ~10 debug messages>
+
+4.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~14 debug messages>
+
+4.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 37 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 35 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+4.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+4.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~14 debug messages>
+
+4.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 35 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+4.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port B of cell stereon_alert_fsm.$gray_parity.v:24$add$51 ($add).
+Removed top 2 bits (of 3) from mux cell stereon_alert_fsm.$gray_parity.v:9$ternary$61 ($mux).
+Removed top 1 bits (of 3) from mux cell stereon_alert_fsm.$gray_parity.v:10$ternary$62 ($mux).
+Removed top 1 bits (of 3) from mux cell stereon_alert_fsm.$gray_parity.v:11$ternary$63 ($mux).
+Removed top 1 bits (of 3) from mux cell stereon_alert_fsm.$gray_parity.v:13$ternary$65 ($mux).
+Removed top 1 bits (of 3) from port B of cell stereon_alert_fsm.$procmux$87_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell stereon_alert_fsm.$procmux$88_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell stereon_alert_fsm.$procmux$89_CMP0 ($eq).
+Removed top 1 bits (of 3) from wire stereon_alert_fsm.$gray_parity.v:13$ternary$59_Y.
+Removed top 1 bits (of 3) from wire stereon_alert_fsm.$gray_parity.v:11$ternary$57_Y.
+Removed top 1 bits (of 3) from wire stereon_alert_fsm.$gray_parity.v:10$ternary$56_Y.
+Removed top 2 bits (of 3) from wire stereon_alert_fsm.$gray_parity.v:9$ternary$55_Y.
+
+4.11. Executing PEEPOPT pass (run peephole optimizers).
+
+4.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 4 unused wires.
+<suppressed ~1 debug messages>
+
+4.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module stereon_alert_fsm:
+  creating $macc model for $gray_parity.v:24$add$51 ($add).
+  creating $alu model for $macc $gray_parity.v:24$add$51.
+  creating $alu model for $gray_parity.v:6$lt$6 ($lt): new $alu
+  creating $alu model for $gray_parity.v:5$ge$3 ($ge): new $alu
+  creating $alu cell for $gray_parity.v:5$ge$3: $auto$alumacc.cc:578:replace_alu$309
+  creating $alu cell for $gray_parity.v:6$lt$6: $auto$alumacc.cc:578:replace_alu$322
+  creating $alu cell for $gray_parity.v:24$add$51: $auto$alumacc.cc:578:replace_alu$327
+  created 3 $alu and 0 $macc cells.
+
+4.14. Executing SHARE pass (SAT-based resource sharing).
+
+4.15. Executing OPT pass (performing simple optimizations).
+
+4.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 41 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~14 debug messages>
+
+4.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 41 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+4.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~14 debug messages>
+
+4.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 41 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.16. Executing MEMORY pass.
+
+4.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+4.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+4.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+4.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+4.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+4.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+4.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+4.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.18. Executing OPT pass (performing simple optimizations).
+
+4.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+<suppressed ~6 debug messages>
+
+4.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 45 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 44 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+4.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 6 unused cells and 12 unused wires.
+<suppressed ~7 debug messages>
+
+4.18.5. Finished fast OPT passes.
+
+4.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+4.20. Executing OPT pass (performing simple optimizations).
+
+4.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 38 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~9 debug messages>
+
+4.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+    Consolidated identical input bits for $mux cell $gray_parity.v:13$ternary$65:
+      Old ports: A=2'10, B=2'00, Y=$auto$wreduce.cc:514:run$303 [1:0]
+      New ports: A=1'1, B=1'0, Y=$auto$wreduce.cc:514:run$303 [1]
+      New connections: $auto$wreduce.cc:514:run$303 [0] = 1'0
+    Consolidated identical input bits for $mux cell $gray_parity.v:12$ternary$64:
+      Old ports: A=3'010, B=3'110, Y=$gray_parity.v:12$ternary$58_Y
+      New ports: A=1'0, B=1'1, Y=$gray_parity.v:12$ternary$58_Y [2]
+      New connections: $gray_parity.v:12$ternary$58_Y [1:0] = 2'10
+    Consolidated identical input bits for $mux cell $gray_parity.v:11$ternary$63:
+      Old ports: A=2'00, B=2'10, Y=$auto$wreduce.cc:514:run$304 [1:0]
+      New ports: A=1'0, B=1'1, Y=$auto$wreduce.cc:514:run$304 [1]
+      New connections: $auto$wreduce.cc:514:run$304 [0] = 1'0
+    Consolidated identical input bits for $mux cell $gray_parity.v:10$ternary$62:
+      Old ports: A=2'00, B=2'11, Y=$auto$wreduce.cc:514:run$305 [1:0]
+      New ports: A=1'0, B=1'1, Y=$auto$wreduce.cc:514:run$305 [0]
+      New connections: $auto$wreduce.cc:514:run$305 [1] = $auto$wreduce.cc:514:run$305 [0]
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 4 changes.
+
+4.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 38 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 37 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+4.20.6. Executing OPT_SHARE pass.
+
+4.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+<suppressed ~3 debug messages>
+
+4.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.20.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 35 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.20.14. Executing OPT_SHARE pass.
+
+4.20.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+4.20.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.20.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stereon_alert_fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stereon_alert_fsm.
+Performed a total of 0 changes.
+
+4.20.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 35 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.20.22. Executing OPT_SHARE pass.
+
+4.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+
+4.20.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.20.26. Finished fast OPT passes. (There is nothing left to do.)
+
+4.21. Executing TECHMAP pass (map to technology primitives).
+
+4.21.1. Executing Verilog-2005 frontend: /share/techmap.v
+Parsing Verilog input from `/share/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+4.21.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$dbcdc7e8aa1a4080cea2deda6fdc8772064f4d90\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $mux.
+Using template $paramod$fc972a7a46956c1788f3cb5257b53c8f1df2d0cc\_90_alu for cells of type $alu.
+Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_xor.
+Using extmapper simplemap for cells of type $pmux.
+Using extmapper simplemap for cells of type $logic_not.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~520 debug messages>
+
+4.22. Executing OPT pass (performing simple optimizations).
+
+4.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+<suppressed ~119 debug messages>
+
+4.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 108 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 99 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Computing hashes of 98 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+4.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 12 unused cells and 174 unused wires.
+<suppressed ~13 debug messages>
+
+4.22.5. Finished fast OPT passes.
+
+4.23. Executing ABC pass (technology mapping using ABC).
+
+4.23.1. Summary of detected clock domains:
+  48 cells in clk=\clk, en=\frame, arst={ }, srst=$auto$simple.cc:254:combine_resets$290
+  38 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$301, arst={ }, srst=\rst
+
+4.23.2. Extracting gate netlist of module `\stereon_alert_fsm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by \frame, synchronously reset by $auto$simple.cc:254:combine_resets$290
+
+4.23.2.1. Executed ABC.
+Extracted 44 gates and 54 wires to a netlist network with 9 inputs and 8 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+
+4.23.2.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:            ANDNOT cells:        4
+ABC RESULTS:              NAND cells:        6
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:              XNOR cells:        2
+ABC RESULTS:               XOR cells:        1
+ABC RESULTS:        internal signals:       37
+ABC RESULTS:           input signals:        9
+ABC RESULTS:          output signals:        8
+Removing temp directory.
+
+4.23.3. Extracting gate netlist of module `\stereon_alert_fsm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$301, synchronously reset by \rst
+
+4.23.3.1. Executed ABC.
+Extracted 36 gates and 51 wires to a netlist network with 13 inputs and 5 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+
+4.23.3.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        5
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:              NAND cells:        2
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:        internal signals:       33
+ABC RESULTS:           input signals:       13
+ABC RESULTS:          output signals:        5
+Removing temp directory.
+Removing global temp directory.
+
+4.24. Executing OPT pass (performing simple optimizations).
+
+4.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stereon_alert_fsm.
+
+4.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stereon_alert_fsm'.
+Computing hashes of 37 cells of `\stereon_alert_fsm'.
+Finding duplicate cells in `\stereon_alert_fsm'.
+Removed a total of 0 cells.
+
+4.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 89 unused wires.
+<suppressed ~1 debug messages>
+
+4.24.5. Finished fast OPT passes.
+
+4.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `stereon_alert_fsm'. Setting top module to stereon_alert_fsm.
+
+4.25.1. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+
+4.25.2. Analyzing design hierarchy..
+Top module:  \stereon_alert_fsm
+Removed 0 unused modules.
+
+4.26. Printing statistics.
+
+=== stereon_alert_fsm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       43 wires
+       59 wire bits
+       18 public wires
+       32 public wire bits
+       11 ports
+       21 port bits
+       37 cells
+        5   $_ANDNOT_
+        8   $_AND_
+        8   $_NAND_
+        2   $_NOR_
+        1   $_NOT_
+        1   $_ORNOT_
+        3   $_OR_
+        6   $_SDFFE_PP0P_
+        2   $_XNOR_
+        1   $_XOR_
+
+4.27. Executing CHECK pass (checking for obvious problems).
+Checking module stereon_alert_fsm...
+Found and reported 0 problems.
+
+5. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
+
+6. Executing ABC pass (technology mapping using ABC).
+
+6.1. Summary of detected clock domains:
+  49 cells in clk=\clk, en={ }, arst={ }, srst={ }
+
+6.2. Extracting gate netlist of module `\stereon_alert_fsm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk
+
+6.2.1. Executed ABC.
+Extracted 43 gates and 60 wires to a netlist network with 16 inputs and 10 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+
+6.2.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       34
+ABC RESULTS:               NOT cells:       11
+ABC RESULTS:                OR cells:       26
+ABC RESULTS:        internal signals:       34
+ABC RESULTS:           input signals:       16
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+Removing global temp directory.
+
+7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stereon_alert_fsm..
+Removed 0 unused cells and 63 unused wires.
+<suppressed ~7 debug messages>
+
+8. Printing statistics.
+
+=== stereon_alert_fsm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       79 wires
+       89 wire bits
+       12 public wires
+       22 public wire bits
+       11 ports
+       21 port bits
+       77 cells
+       34   $_AND_
+        6   $_DFF_P_
+       11   $_NOT_
+       26   $_OR_
+
+9. Executing LTP pass (find longest path).
+
+Longest topological path in stereon_alert_fsm (length=11):
+    0: \state [2]
+    1: $abc$742$new_n41 (via U14)
+    2: $abc$742$new_n42 (via U15)
+    3: $abc$742$new_n43 (via U16)
+    4: $abc$742$new_n46 (via U19)
+    5: $abc$742$new_n47 (via U20)
+    6: \error (via U21)
+    7: $abc$742$new_n50 (via U23)
+    8: $abc$742$new_n62 (via U35)
+    9: $abc$742$new_n63 (via U36)
+   10: $abc$742$new_n90 (via U63)
+   11: $abc$742$auto$rtlil.cc:3444:MuxGate$737 (via U64)
+   ff: \confirm [0] (via FF1)
+
+10. Executing JSON backend.
+
+11. Executing Verilog backend.
+Dumping module `\stereon_alert_fsm'.
+
+End of script. Logfile hash: c14de10619, time: 0.21s, user: 0.21s, system: 0.00s
+Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 57% 2x abc (0 sec), 8% 3x read_verilog (0 sec), ...

@@ -1,0 +1,322 @@
+{
+ "note": "Label-free analysis: no ground-truth labels exist for these frames; values are counts of alerts, not false-alarm or detection rates.",
+ "sessions": [
+  "run-2026-12-02T15-57-19-148Z.jsonl",
+  "run-2026-12-02T16-16-19-904Z.jsonl",
+  "run-2026-12-02T18-49-03-183Z.jsonl",
+  "run-2026-12-02T19-17-09-383Z.jsonl",
+  "run-2026-12-02T20-08-26-975Z.jsonl",
+  "run-2026-12-02T20-09-35-093Z.jsonl",
+  "run-2026-12-03T06-19-18-331Z.jsonl",
+  "run-2026-12-03T06-28-38-963Z.jsonl",
+  "run-2026-12-05T13-38-43-334Z.jsonl",
+  "telemetry.txt"
+ ],
+ "segments": 302,
+ "frames": 9374,
+ "hours": 2.6,
+ "sweep_confirmations": [
+  {
+   "N": 1,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 47,
+   "episodes_per_hour": 18.0,
+   "alert_fraction_pct": 5.59,
+   "short_episodes_lt5s": 9,
+   "retriggers_within10s": 6
+  },
+  {
+   "N": 2,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 40,
+   "episodes_per_hour": 15.4,
+   "alert_fraction_pct": 4.88,
+   "short_episodes_lt5s": 6,
+   "retriggers_within10s": 3
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 36,
+   "episodes_per_hour": 13.8,
+   "alert_fraction_pct": 4.4,
+   "short_episodes_lt5s": 4,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 4,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 34,
+   "episodes_per_hour": 13.1,
+   "alert_fraction_pct": 3.98,
+   "short_episodes_lt5s": 3,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 5,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 29,
+   "episodes_per_hour": 11.1,
+   "alert_fraction_pct": 3.47,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 0
+  }
+ ],
+ "sweep_release": [
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.4,
+   "M": 1,
+   "episodes": 37,
+   "episodes_per_hour": 14.2,
+   "alert_fraction_pct": 4.37,
+   "short_episodes_lt5s": 6,
+   "retriggers_within10s": 2
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.4,
+   "M": 2,
+   "episodes": 35,
+   "episodes_per_hour": 13.4,
+   "alert_fraction_pct": 4.68,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.4,
+   "M": 3,
+   "episodes": 35,
+   "episodes_per_hour": 13.4,
+   "alert_fraction_pct": 4.92,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.45,
+   "M": 1,
+   "episodes": 38,
+   "episodes_per_hour": 14.6,
+   "alert_fraction_pct": 4.11,
+   "short_episodes_lt5s": 7,
+   "retriggers_within10s": 2
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.45,
+   "M": 2,
+   "episodes": 35,
+   "episodes_per_hour": 13.4,
+   "alert_fraction_pct": 4.64,
+   "short_episodes_lt5s": 3,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.45,
+   "M": 3,
+   "episodes": 35,
+   "episodes_per_hour": 13.4,
+   "alert_fraction_pct": 4.84,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 1,
+   "episodes": 41,
+   "episodes_per_hour": 15.7,
+   "alert_fraction_pct": 3.87,
+   "short_episodes_lt5s": 12,
+   "retriggers_within10s": 5
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 36,
+   "episodes_per_hour": 13.8,
+   "alert_fraction_pct": 4.4,
+   "short_episodes_lt5s": 4,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 3,
+   "episodes": 35,
+   "episodes_per_hour": 13.4,
+   "alert_fraction_pct": 4.76,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.55,
+   "M": 1,
+   "episodes": 44,
+   "episodes_per_hour": 16.9,
+   "alert_fraction_pct": 3.6,
+   "short_episodes_lt5s": 14,
+   "retriggers_within10s": 8
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.55,
+   "M": 2,
+   "episodes": 37,
+   "episodes_per_hour": 14.2,
+   "alert_fraction_pct": 4.22,
+   "short_episodes_lt5s": 5,
+   "retriggers_within10s": 1
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.55,
+   "M": 3,
+   "episodes": 36,
+   "episodes_per_hour": 13.8,
+   "alert_fraction_pct": 4.61,
+   "short_episodes_lt5s": 2,
+   "retriggers_within10s": 1
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.6,
+   "M": 1,
+   "episodes": 50,
+   "episodes_per_hour": 19.2,
+   "alert_fraction_pct": 3.15,
+   "short_episodes_lt5s": 20,
+   "retriggers_within10s": 13
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.6,
+   "M": 2,
+   "episodes": 41,
+   "episodes_per_hour": 15.7,
+   "alert_fraction_pct": 3.92,
+   "short_episodes_lt5s": 7,
+   "retriggers_within10s": 5
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.6,
+   "M": 3,
+   "episodes": 37,
+   "episodes_per_hour": 14.2,
+   "alert_fraction_pct": 4.29,
+   "short_episodes_lt5s": 4,
+   "retriggers_within10s": 1
+  }
+ ],
+ "sweep_on_threshold": [
+  {
+   "N": 3,
+   "t_on": 0.5,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 39,
+   "episodes_per_hour": 15.0,
+   "alert_fraction_pct": 4.74,
+   "short_episodes_lt5s": 7,
+   "retriggers_within10s": 2
+  },
+  {
+   "N": 3,
+   "t_on": 0.55,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 38,
+   "episodes_per_hour": 14.6,
+   "alert_fraction_pct": 4.64,
+   "short_episodes_lt5s": 6,
+   "retriggers_within10s": 1
+  },
+  {
+   "N": 3,
+   "t_on": 0.6,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 36,
+   "episodes_per_hour": 13.8,
+   "alert_fraction_pct": 4.4,
+   "short_episodes_lt5s": 4,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.65,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 32,
+   "episodes_per_hour": 12.3,
+   "alert_fraction_pct": 3.65,
+   "short_episodes_lt5s": 3,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.7,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 27,
+   "episodes_per_hour": 10.4,
+   "alert_fraction_pct": 2.88,
+   "short_episodes_lt5s": 3,
+   "retriggers_within10s": 0
+  },
+  {
+   "N": 3,
+   "t_on": 0.8,
+   "t_off": 0.5,
+   "M": 2,
+   "episodes": 11,
+   "episodes_per_hour": 4.2,
+   "alert_fraction_pct": 1.05,
+   "short_episodes_lt5s": 1,
+   "retriggers_within10s": 0
+  }
+ ],
+ "score_histogram": {
+  "0.0": 895,
+  "0.1": 7787,
+  "0.2": 98,
+  "0.3": 35,
+  "0.4": 49,
+  "0.5": 82,
+  "0.6": 161,
+  "0.7": 143,
+  "0.8": 112,
+  "0.9": 12
+ }
+}

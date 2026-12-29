@@ -1,0 +1,4 @@
+C netlist vs device, development logs: 10806 frames compared, 0 mismatches
+C netlist vs device, hold-out log:     1854 frames compared, 0 mismatches
+C netlist vs C firmware rule, 1,000,000 random frames (319105 alert frames): 0 mismatches
+CONTROL hit stuck-at-0: 518 mismatches (must be > 0)

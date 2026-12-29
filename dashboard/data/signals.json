@@ -1,0 +1,18 @@
+{
+  "source": "STEREON_MATLAB/STEREON_TEAM_SOURCE_READY/04_EXPORTED_EVIDENCE (MATLAB + Simulink, team export 18 Nov 2026)",
+  "recordings": [
+    { "file": "drone-playback-center.wav", "label": "Drone playback", "windows": 20, "above15": 17, "energyQualified": 17, "confirmed": 15, "medianHighBand": 35.41, "firstConfirm_s": 3, "simulinkConfirmed": 15, "mismatches": 0 },
+    { "file": "fan-center.wav", "label": "Fan noise", "windows": 20, "above15": 0, "energyQualified": 0, "confirmed": 0, "medianHighBand": 9.14, "firstConfirm_s": null, "simulinkConfirmed": 0, "mismatches": 0 },
+    { "file": "room-background.wav", "label": "Room background", "windows": 20, "above15": 1, "energyQualified": 0, "confirmed": 0, "medianHighBand": 1.58, "firstConfirm_s": null, "simulinkConfirmed": 0, "mismatches": 0 }
+  ],
+  "synthetic": [
+    { "input": "Silence", "medianHighBand": 0, "matlab": 0, "simulink": 0, "mismatches": 0 },
+    { "input": "400 Hz tone", "medianHighBand": 0.0004, "matlab": 0, "simulink": 0, "mismatches": 0 },
+    { "input": "4500 Hz tone", "medianHighBand": 99.999, "matlab": 2, "simulink": 2, "mismatches": 0 }
+  ],
+  "tdoa": [
+    { "file": "direction-14cm-up.wav", "expected": "LEFT", "lag": -3, "tdoa_us": -187.5, "corr": 0.533, "angle": -27.35 },
+    { "file": "direction-14cm-center.wav", "expected": "CENTER", "lag": 1, "tdoa_us": 62.5, "corr": 0.559, "angle": 8.81 },
+    { "file": "direction-14cm-right.wav", "expected": "RIGHT", "lag": 4, "tdoa_us": 250, "corr": 0.336, "angle": 37.77 }
+  ]
+}

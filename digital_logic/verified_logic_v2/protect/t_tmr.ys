@@ -1,0 +1,6 @@
+read_verilog gray_tmr.v
+hierarchy -top stereon_alert_fsm
+proc
+setattr -set keep 1 t:$dff t:$sdff t:$dffe t:$sdffe t:$sdffce
+synth -top stereon_alert_fsm -flatten -nofsm
+stat

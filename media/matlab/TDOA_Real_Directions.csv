@@ -1,0 +1,4 @@
+RecordedPosition,AudioFile,Start_s,End_s,Lag_samples,Delay_us,EstimatedAngle_deg_RightPositive,PeakNormalizedCorrelation,PhysicallyPlausible,SampleRate_Hz
+Left,direction-14cm-up.wav,7.5,9.9,-3,-187.5,-27.3467847460848,0.533581792461649,1,16000
+Center,direction-14cm-center.wav,4.1,5.9,1,62.5,8.80806856054352,0.559481908869927,1,16000
+Right,direction-14cm-right.wav,1.4,3.3,4,250,37.7704895886358,0.335569560157031,1,16000

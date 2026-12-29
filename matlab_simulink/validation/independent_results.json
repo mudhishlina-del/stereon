@@ -1,0 +1,191 @@
+{
+  "scope": "Independent Python numerical/specification checks; NOT MATLAB or Simulink execution; NOT real measurements or detection accuracy",
+  "matlab_online_execution": "PENDING",
+  "real_audio_validation": "NOT_PERFORMED",
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "name": "left",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": -29.995899154383846,
+        "valid_windows": 11,
+        "candidate_present": true,
+        "reasons": [
+          "valid"
+        ]
+      }
+    },
+    {
+      "name": "center",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": 0.025153134944502515,
+        "valid_windows": 11,
+        "candidate_present": true,
+        "reasons": [
+          "valid"
+        ]
+      }
+    },
+    {
+      "name": "right",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": 29.9743868981152,
+        "valid_windows": 11,
+        "candidate_present": true,
+        "reasons": [
+          "valid"
+        ]
+      }
+    },
+    {
+      "name": "silence",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": null,
+        "valid_windows": 0,
+        "candidate_present": false,
+        "reasons": [
+          "low-energy"
+        ]
+      }
+    },
+    {
+      "name": "noise",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": null,
+        "valid_windows": 0,
+        "candidate_present": false,
+        "reasons": [
+          "low-correlation"
+        ]
+      }
+    },
+    {
+      "name": "fan_single_tone",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": null,
+        "valid_windows": 0,
+        "candidate_present": false,
+        "reasons": [
+          "broad-or-tonal-peak"
+        ]
+      }
+    },
+    {
+      "name": "fan_harmonic_confuser",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": 0.007957375516784852,
+        "valid_windows": 11,
+        "candidate_present": true,
+        "reasons": [
+          "valid"
+        ]
+      }
+    },
+    {
+      "name": "impossible_delay",
+      "passed": true,
+      "details": {
+        "median_synthetic_angle_deg": null,
+        "valid_windows": 0,
+        "candidate_present": true,
+        "reasons": [
+          "low-correlation"
+        ]
+      }
+    },
+    {
+      "name": "channel_swap",
+      "passed": true,
+      "details": "Sign reverses"
+    },
+    {
+      "name": "48000_Hz",
+      "passed": true,
+      "details": {
+        "valid_windows": 11,
+        "angles_deg": [
+          -30.042852384227263,
+          -30.036838347418506,
+          -29.97590862926143,
+          -29.996392463816612,
+          -30.035864821567415,
+          -30.004413711135385,
+          -29.99992009154593,
+          -30.02713692480247,
+          -30.074358859502112,
+          -30.059957243000227,
+          -30.034545652197696
+        ]
+      }
+    },
+    {
+      "name": "FFT_analytic_amplitude",
+      "passed": true,
+      "details": 0.7000000000000001
+    },
+    {
+      "name": "core_Simulink_filter_recurrence_reference",
+      "passed": true,
+      "details": {
+        "max_abs_error": 3.941291737419306e-14,
+        "actual_Simulink_executed": false
+      }
+    },
+    {
+      "name": "clipping_validity",
+      "passed": true,
+      "details": "Severe clipping rejected"
+    },
+    {
+      "name": "dead_microphone",
+      "passed": true,
+      "details": "Dead right channel rejected"
+    },
+    {
+      "name": "periodic_ambiguity",
+      "passed": true,
+      "details": [
+        "ambiguous-peaks"
+      ]
+    },
+    {
+      "name": "no_future_feature_backfill",
+      "passed": true,
+      "details": {
+        "first_harmonic_availability_s": 0.2279375
+      }
+    },
+    {
+      "name": "reject_mono",
+      "passed": true,
+      "details": "Malformed input rejected"
+    },
+    {
+      "name": "reject_nonfinite",
+      "passed": true,
+      "details": "Malformed input rejected"
+    },
+    {
+      "name": "physical_bound",
+      "passed": true,
+      "details": {
+        "known_inside_angle_deg": 79.99999999999996,
+        "outside_angle": null
+      }
+    },
+    {
+      "name": "archived_sample_TDOA_crosscheck",
+      "passed": true,
+      "details": {
+        "angle_difference_deg": 1.0658141036401503e-14
+      }
+    }
+  ]
+}

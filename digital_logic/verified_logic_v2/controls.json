@@ -1,0 +1,6 @@
+{
+ "mutant_netlist_formal": "FAIL (as expected)",
+ "mutant_netlist_device_mismatches": 3934,
+ "mutant_netlist_random_mismatches": 76910,
+ "mutant_rtl_threshold_formal": "FAIL (as expected)"
+}

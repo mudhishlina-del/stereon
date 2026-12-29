@@ -1,0 +1,286 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Executing script file `equiv_gray_tmr_from_reset.ys' --
+
+1. Executing Verilog-2005 frontend: gray_tmr.v
+Parsing Verilog input from `gray_tmr.v' to AST representation.
+Generating RTLIL representation for module `\stereon_alert_fsm'.
+Successfully finished Verilog frontend.
+Renaming module \stereon_alert_fsm to \cand_core.
+
+2. Executing Verilog-2005 frontend: wrap_cand.v
+Parsing Verilog input from `wrap_cand.v' to AST representation.
+Generating RTLIL representation for module `\wrap_cand'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: ../stereon_alert_fsm.v
+Parsing Verilog input from `../stereon_alert_fsm.v' to AST representation.
+Generating RTLIL representation for module `\stereon_alert_fsm'.
+Successfully finished Verilog frontend.
+Renaming module \stereon_alert_fsm to \gold_core.
+
+4. Executing Verilog-2005 frontend: ../arch/wrap_gold.v
+Parsing Verilog input from `../arch/wrap_gold.v' to AST representation.
+Generating RTLIL representation for module `\wrap_gold'.
+Successfully finished Verilog frontend.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $../stereon_alert_fsm.v:28$proc$46 in module gold_core.
+Marked 1 switch rules as full_case in process $gray_tmr.v:21$proc$26 in module cand_core.
+Marked 2 switch rules as full_case in process $gray_tmr.v:22$proc$20 in module cand_core.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 3 redundant assignments.
+Promoted 5 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~6 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\gold_core.$../stereon_alert_fsm.v:28$proc$46'.
+     1/2: $0\confirm[1:0]
+     2/2: $0\state[2:0]
+Creating decoders for process `\cand_core.$gray_tmr.v:21$proc$26'.
+     1/1: $1\nxt$func$gray_tmr.v:21$2.$result[2:0]$32
+Creating decoders for process `\cand_core.$gray_tmr.v:22$proc$20'.
+     1/4: $0\sc[2:0]
+     2/4: $0\sb[2:0]
+     3/4: $0\sa[2:0]
+     4/4: $0\confirm[1:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\cand_core.\nxt$func$gray_tmr.v:21$1.$result' from process `\cand_core.$gray_tmr.v:21$proc$26'.
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\gold_core.\state' using process `\gold_core.$../stereon_alert_fsm.v:28$proc$46'.
+  created $dff cell `$procdff$105' with positive edge clock.
+Creating register for signal `\gold_core.\confirm' using process `\gold_core.$../stereon_alert_fsm.v:28$proc$46'.
+  created $dff cell `$procdff$106' with positive edge clock.
+Creating register for signal `\cand_core.\confirm' using process `\cand_core.$gray_tmr.v:22$proc$20'.
+  created $dff cell `$procdff$107' with positive edge clock.
+Creating register for signal `\cand_core.\sa' using process `\cand_core.$gray_tmr.v:22$proc$20'.
+  created $dff cell `$procdff$108' with positive edge clock.
+Creating register for signal `\cand_core.\sb' using process `\cand_core.$gray_tmr.v:22$proc$20'.
+  created $dff cell `$procdff$109' with positive edge clock.
+Creating register for signal `\cand_core.\sc' using process `\cand_core.$gray_tmr.v:22$proc$20'.
+  created $dff cell `$procdff$110' with positive edge clock.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 3 empty switches in `\gold_core.$../stereon_alert_fsm.v:28$proc$46'.
+Removing empty process `gold_core.$../stereon_alert_fsm.v:28$proc$46'.
+Found and cleaned up 1 empty switch in `\cand_core.$gray_tmr.v:21$proc$26'.
+Removing empty process `cand_core.$gray_tmr.v:21$proc$26'.
+Found and cleaned up 2 empty switches in `\cand_core.$gray_tmr.v:22$proc$20'.
+Removing empty process `cand_core.$gray_tmr.v:22$proc$20'.
+Cleaned up 6 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module wrap_gold.
+Optimizing module gold_core.
+<suppressed ~2 debug messages>
+Optimizing module wrap_cand.
+Optimizing module cand_core.
+<suppressed ~2 debug messages>
+
+6. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+7. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter" with gold cell "wrap_gold" and gate cell "wrap_cand".
+
+7.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+7.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter.
+Removed 6 unused cells and 40 unused wires.
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+
+8.1. Analyzing design hierarchy..
+Top module:  \miter
+
+8.2. Analyzing design hierarchy..
+Top module:  \miter
+Removing unused module `\wrap_gold'.
+Removing unused module `\gold_core'.
+Removing unused module `\wrap_cand'.
+Removing unused module `\cand_core'.
+Removed 4 unused modules.
+Module miter directly or indirectly contains formal properties -> setting "keep" attribute.
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \miter..
+
+10. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up time step 1:
+Import set-constraint for this timestep: \in_rst = 1'1
+Final constraint equation: \in_rst = 1'1
+Imported 80 cells to SAT database.
+Final init constraint equation: { \gold.u.state \gold.u.confirm \gate.u.sc \gate.u.sb \gate.u.sa \gate.u.confirm } = 16'0000000000000000
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+** Trying induction with length 1 **
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[base case 1] Solving problem with 1774 variables and 4698 clauses..
+Base case for induction length 1 proven.
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[induction step 1] Solving problem with 1746 variables and 4599 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name                  Dec       Hex           Bin
+  ---- -------------------- ----------- --------- -------------
+  init \gate.u.confirm                0         0            00
+  init \gate.u.sa                     0         0           000
+  init \gate.u.sb                     2         2           010
+  init \gate.u.sc                     2         2           010
+  init \gold.u.confirm                0         0            00
+  init \gold.u.state                  4         4           100
+
+** Trying induction with length 2 **
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[base case 2] Solving problem with 2719 variables and 7239 clauses..
+Base case for induction length 2 proven.
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[induction step 2] Solving problem with 2740 variables and 7302 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name                  Dec       Hex           Bin
+  ---- -------------------- ----------- --------- -------------
+  init \gate.u.confirm                1         1            01
+  init \gate.u.sa                     1         1           001
+  init \gate.u.sb                     7         7           111
+  init \gate.u.sc                     2         2           010
+  init \gold.u.confirm                1         1            01
+  init \gold.u.state                  7         7           111
+
+** Trying induction with length 3 **
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[base case 3] Solving problem with 3713 variables and 9942 clauses..
+Base case for induction length 3 proven.
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[induction step 3] Solving problem with 3783 variables and 10167 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name                  Dec       Hex           Bin
+  ---- -------------------- ----------- --------- -------------
+  init \gate.u.confirm                0         0            00
+  init \gate.u.sa                     1         1           001
+  init \gate.u.sb                     5         5           101
+  init \gate.u.sc                     2         2           010
+  init \gold.u.confirm                0         0            00
+  init \gold.u.state                  7         7           111
+
+** Trying induction with length 4 **
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[base case 4] Solving problem with 4756 variables and 12807 clauses..
+Base case for induction length 4 proven.
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[induction step 4] Solving problem with 4875 variables and 13194 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name                  Dec       Hex           Bin
+  ---- -------------------- ----------- --------- -------------
+  init \gate.u.confirm                0         0            00
+  init \gate.u.sa                     6         6           110
+  init \gate.u.sb                     1         1           001
+  init \gate.u.sc                     0         0           000
+  init \gold.u.confirm                0         0            00
+  init \gold.u.state                  7         7           111
+
+** Trying induction with length 5 **
+
+Setting up time step 6:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[base case 5] Solving problem with 5848 variables and 15834 clauses..
+Base case for induction length 5 proven.
+
+Setting up time step 6:
+Final constraint equation: { } = { }
+Imported 80 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$122 when 1'1.
+
+[induction step 5] Solving problem with 6016 variables and 16383 clauses..
+Induction step proven: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 386fc7024e, time: 0.09s, user: 0.09s, system: 0.00s
+Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 82% 1x sat (0 sec), 8% 8x read_verilog (0 sec), ...

@@ -1,0 +1,8 @@
+read_verilog emit_good.v
+rename stereon_alert_fsm gate
+read_verilog stereon_alert_fsm.v
+rename stereon_alert_fsm gold
+proc
+miter -equiv -flatten -make_assert gold gate miter
+hierarchy -top miter
+sat -verify -tempinduct -prove-asserts -set-init-zero -seq 1 -maxsteps 20 miter

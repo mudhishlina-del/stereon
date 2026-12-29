@@ -1,0 +1,6 @@
+VCD info: dumpfile i2s.vcd opened for output.
+t=67.5 us  frame 0  LEFT=0  RIGHT=0  PASS
+t=131.5 us  frame 1  LEFT=3824702  RIGHT=-1234567  PASS
+t=195.5 us  frame 2  LEFT=-5000000  RIGHT=777  PASS
+ALL TESTS PASSED  (0 errors)
+tb_i2s.v:45: $finish called at 197200000 (1ps)

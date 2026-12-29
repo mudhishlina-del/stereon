@@ -1,0 +1,2376 @@
+{
+ "netlist": "arch/rtl_onehot.json",
+ "faults_total": 374,
+ "stem_faults": 200,
+ "branch_faults": 174,
+ "recorded_vectors": 17868,
+ "modes": {
+  "alert": {
+   "detected_by_recordings": 272,
+   "detected_only_by_generated_tests": 27,
+   "generated_tests_not_confirmed_in_simulation": 0,
+   "proven_redundant": 75,
+   "unresolved": 0,
+   "coverage_recordings_of_all": 72.7,
+   "coverage_recordings_of_testable": 91.0,
+   "coverage_with_generated_of_testable": 100.0,
+   "generated_test_lengths": [
+    2,
+    2,
+    3,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9
+   ],
+   "first_detection_vector_median": 277,
+   "redundant_faults": [
+    "confirm[0] stuck-at-0",
+    "confirm[0] stuck-at-1",
+    "confirm[1] stuck-at-0",
+    "confirm[1] stuck-at-1",
+    "U70.Y stuck-at-0",
+    "U70.Y stuck-at-1",
+    "U36.Y stuck-at-0",
+    "U36.Y stuck-at-1",
+    "U1.Y stuck-at-1",
+    "U8.Y stuck-at-1",
+    "U10.Y stuck-at-1",
+    "U9.Y stuck-at-0",
+    "U11.Y stuck-at-0",
+    "U31.Y stuck-at-0",
+    "U31.Y stuck-at-1",
+    "U32.Y stuck-at-0",
+    "U32.Y stuck-at-1",
+    "U33.Y stuck-at-0",
+    "U33.Y stuck-at-1",
+    "U34.Y stuck-at-0",
+    "U34.Y stuck-at-1",
+    "U35.Y stuck-at-0",
+    "U35.Y stuck-at-1",
+    "U37.Y stuck-at-0",
+    "U38.Y stuck-at-1",
+    "U39.Y stuck-at-0",
+    "U40.Y stuck-at-0",
+    "U41.Y stuck-at-1",
+    "U6.Y stuck-at-1",
+    "U69.Y stuck-at-0",
+    "U69.Y stuck-at-1",
+    "U1.A stuck-at-0",
+    "U31.A stuck-at-0",
+    "U31.A stuck-at-1",
+    "U31.B stuck-at-0",
+    "U31.B stuck-at-1",
+    "U32.A stuck-at-0",
+    "U32.A stuck-at-1",
+    "U33.A stuck-at-0",
+    "U33.A stuck-at-1",
+    "U34.A stuck-at-0",
+    "U34.A stuck-at-1",
+    "U34.B stuck-at-0",
+    "U34.B stuck-at-1",
+    "U36.A stuck-at-0",
+    "U36.A stuck-at-1",
+    "U37.A stuck-at-0",
+    "U37.B stuck-at-0",
+    "U38.A stuck-at-0",
+    "U39.A stuck-at-0",
+    "U39.B stuck-at-0",
+    "U40.A stuck-at-0",
+    "U40.B stuck-at-0",
+    "U41.A stuck-at-0",
+    "U43.B stuck-at-0",
+    "U52.B stuck-at-0",
+    "U55.B stuck-at-0",
+    "U56.A stuck-at-0",
+    "U6.A stuck-at-0",
+    "U69.A stuck-at-0",
+    "U69.A stuck-at-1",
+    "U69.B stuck-at-0",
+    "U69.B stuck-at-1",
+    "U70.A stuck-at-0",
+    "U70.A stuck-at-1",
+    "U8.A stuck-at-1",
+    "U8.B stuck-at-1",
+    "U9.A stuck-at-0",
+    "U9.B stuck-at-0",
+    "U10.B stuck-at-1",
+    "U11.A stuck-at-0",
+    "U12.A stuck-at-1",
+    "U13.A stuck-at-1",
+    "U47.B stuck-at-1",
+    "U53.A stuck-at-1"
+   ],
+   "unresolved_faults": [],
+   "generated_tests": {
+    "rst stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 152,
+      "valid": 1
+     }
+    ],
+    "valid stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U0.Y stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U43.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U51.Y stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U52.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U54.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U57.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U0.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 202,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U29.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 154,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U30.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 184,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 202,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U42.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 0
+     }
+    ],
+    "U43.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 184,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U46.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U52.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U55.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U63.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U75.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 58,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 184,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U81.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 26,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 172,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 202,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 160,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U12.B stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U19.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 212,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 26,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 172,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 160,
+      "valid": 1
+     }
+    ],
+    "U47.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U51.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U57.B stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U58.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 64,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U76.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 220,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 204,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 212,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 216,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     }
+    ],
+    "U79.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 152,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 32,
+      "valid": 0
+     }
+    ]
+   },
+   "recorded_detected": [
+    "rst stuck-at-1",
+    "frame stuck-at-0",
+    "frame stuck-at-1",
+    "score[1] stuck-at-0",
+    "score[1] stuck-at-1",
+    "score[2] stuck-at-0",
+    "score[2] stuck-at-1",
+    "score[3] stuck-at-0",
+    "score[3] stuck-at-1",
+    "score[4] stuck-at-0",
+    "score[4] stuck-at-1",
+    "score[5] stuck-at-0",
+    "score[5] stuck-at-1",
+    "score[6] stuck-at-0",
+    "score[6] stuck-at-1",
+    "score[7] stuck-at-0",
+    "score[7] stuck-at-1",
+    "valid stuck-at-0",
+    "state[0] stuck-at-0",
+    "state[0] stuck-at-1",
+    "state[1] stuck-at-0",
+    "state[1] stuck-at-1",
+    "state[2] stuck-at-0",
+    "state[2] stuck-at-1",
+    "state[3] stuck-at-0",
+    "state[3] stuck-at-1",
+    "state[4] stuck-at-0",
+    "state[4] stuck-at-1",
+    "hit stuck-at-0",
+    "hit stuck-at-1",
+    "low stuck-at-0",
+    "low stuck-at-1",
+    "alert stuck-at-0",
+    "alert stuck-at-1",
+    "U82.Y stuck-at-0",
+    "U82.Y stuck-at-1",
+    "U65.Y stuck-at-0",
+    "U65.Y stuck-at-1",
+    "U75.Y stuck-at-0",
+    "U75.Y stuck-at-1",
+    "U68.Y stuck-at-0",
+    "U68.Y stuck-at-1",
+    "U19.Y stuck-at-0",
+    "U19.Y stuck-at-1",
+    "U0.Y stuck-at-0",
+    "U1.Y stuck-at-0",
+    "U8.Y stuck-at-0",
+    "U10.Y stuck-at-0",
+    "U9.Y stuck-at-1",
+    "U11.Y stuck-at-1",
+    "U5.Y stuck-at-0",
+    "U5.Y stuck-at-1",
+    "U12.Y stuck-at-0",
+    "U12.Y stuck-at-1",
+    "U13.Y stuck-at-0",
+    "U13.Y stuck-at-1",
+    "U14.Y stuck-at-0",
+    "U14.Y stuck-at-1",
+    "U16.Y stuck-at-0",
+    "U16.Y stuck-at-1",
+    "U17.Y stuck-at-0",
+    "U17.Y stuck-at-1",
+    "U7.Y stuck-at-0",
+    "U7.Y stuck-at-1",
+    "U18.Y stuck-at-0",
+    "U18.Y stuck-at-1",
+    "U2.Y stuck-at-0",
+    "U2.Y stuck-at-1",
+    "U20.Y stuck-at-0",
+    "U20.Y stuck-at-1",
+    "U21.Y stuck-at-0",
+    "U21.Y stuck-at-1",
+    "U22.Y stuck-at-0",
+    "U22.Y stuck-at-1",
+    "U23.Y stuck-at-0",
+    "U23.Y stuck-at-1",
+    "U24.Y stuck-at-0",
+    "U24.Y stuck-at-1",
+    "U25.Y stuck-at-0",
+    "U25.Y stuck-at-1",
+    "U26.Y stuck-at-0",
+    "U26.Y stuck-at-1",
+    "U27.Y stuck-at-0",
+    "U27.Y stuck-at-1",
+    "U29.Y stuck-at-0",
+    "U29.Y stuck-at-1",
+    "U3.Y stuck-at-0",
+    "U3.Y stuck-at-1",
+    "U30.Y stuck-at-0",
+    "U30.Y stuck-at-1",
+    "U37.Y stuck-at-1",
+    "U38.Y stuck-at-0",
+    "U39.Y stuck-at-1",
+    "U4.Y stuck-at-0",
+    "U4.Y stuck-at-1",
+    "U40.Y stuck-at-1",
+    "U41.Y stuck-at-0",
+    "U42.Y stuck-at-0",
+    "U42.Y stuck-at-1",
+    "U43.Y stuck-at-1",
+    "U44.Y stuck-at-0",
+    "U44.Y stuck-at-1",
+    "U45.Y stuck-at-0",
+    "U45.Y stuck-at-1",
+    "U46.Y stuck-at-0",
+    "U46.Y stuck-at-1",
+    "U47.Y stuck-at-0",
+    "U47.Y stuck-at-1",
+    "U48.Y stuck-at-0",
+    "U48.Y stuck-at-1",
+    "U50.Y stuck-at-0",
+    "U50.Y stuck-at-1",
+    "U6.Y stuck-at-0",
+    "U51.Y stuck-at-0",
+    "U52.Y stuck-at-1",
+    "U53.Y stuck-at-0",
+    "U53.Y stuck-at-1",
+    "U54.Y stuck-at-1",
+    "U55.Y stuck-at-0",
+    "U55.Y stuck-at-1",
+    "U56.Y stuck-at-0",
+    "U56.Y stuck-at-1",
+    "U57.Y stuck-at-1",
+    "U58.Y stuck-at-0",
+    "U58.Y stuck-at-1",
+    "U59.Y stuck-at-0",
+    "U59.Y stuck-at-1",
+    "U60.Y stuck-at-0",
+    "U60.Y stuck-at-1",
+    "U61.Y stuck-at-0",
+    "U61.Y stuck-at-1",
+    "U62.Y stuck-at-0",
+    "U62.Y stuck-at-1",
+    "U63.Y stuck-at-0",
+    "U63.Y stuck-at-1",
+    "U64.Y stuck-at-0",
+    "U64.Y stuck-at-1",
+    "U66.Y stuck-at-0",
+    "U66.Y stuck-at-1",
+    "U67.Y stuck-at-0",
+    "U67.Y stuck-at-1",
+    "U71.Y stuck-at-0",
+    "U71.Y stuck-at-1",
+    "U72.Y stuck-at-0",
+    "U72.Y stuck-at-1",
+    "U73.Y stuck-at-0",
+    "U73.Y stuck-at-1",
+    "U74.Y stuck-at-0",
+    "U74.Y stuck-at-1",
+    "U76.Y stuck-at-0",
+    "U76.Y stuck-at-1",
+    "U77.Y stuck-at-0",
+    "U77.Y stuck-at-1",
+    "U78.Y stuck-at-0",
+    "U78.Y stuck-at-1",
+    "U79.Y stuck-at-0",
+    "U79.Y stuck-at-1",
+    "U80.Y stuck-at-0",
+    "U80.Y stuck-at-1",
+    "U81.Y stuck-at-0",
+    "U81.Y stuck-at-1",
+    "U0.A stuck-at-1",
+    "U1.A stuck-at-1",
+    "U15.A stuck-at-0",
+    "U15.A stuck-at-1",
+    "U16.A stuck-at-0",
+    "U16.A stuck-at-1",
+    "U16.B stuck-at-0",
+    "U16.B stuck-at-1",
+    "U2.A stuck-at-0",
+    "U2.A stuck-at-1",
+    "U27.A stuck-at-0",
+    "U27.A stuck-at-1",
+    "U28.A stuck-at-0",
+    "U28.A stuck-at-1",
+    "U29.A stuck-at-1",
+    "U29.B stuck-at-0",
+    "U29.B stuck-at-1",
+    "U3.A stuck-at-0",
+    "U3.A stuck-at-1",
+    "U30.A stuck-at-0",
+    "U37.A stuck-at-1",
+    "U37.B stuck-at-1",
+    "U38.A stuck-at-1",
+    "U39.A stuck-at-1",
+    "U39.B stuck-at-1",
+    "U4.A stuck-at-0",
+    "U4.A stuck-at-1",
+    "U40.A stuck-at-1",
+    "U40.B stuck-at-1",
+    "U41.A stuck-at-1",
+    "U42.A stuck-at-0",
+    "U43.A stuck-at-1",
+    "U43.B stuck-at-1",
+    "U44.A stuck-at-0",
+    "U44.A stuck-at-1",
+    "U45.A stuck-at-0",
+    "U45.A stuck-at-1",
+    "U46.A stuck-at-0",
+    "U5.A stuck-at-0",
+    "U5.A stuck-at-1",
+    "U52.A stuck-at-1",
+    "U52.B stuck-at-1",
+    "U55.A stuck-at-1",
+    "U55.B stuck-at-1",
+    "U56.A stuck-at-1",
+    "U6.A stuck-at-1",
+    "U62.A stuck-at-0",
+    "U62.A stuck-at-1",
+    "U62.B stuck-at-0",
+    "U62.B stuck-at-1",
+    "U63.A stuck-at-1",
+    "U66.A stuck-at-0",
+    "U66.A stuck-at-1",
+    "U66.B stuck-at-0",
+    "U66.B stuck-at-1",
+    "U68.A stuck-at-0",
+    "U68.A stuck-at-1",
+    "U7.A stuck-at-0",
+    "U7.A stuck-at-1",
+    "U7.B stuck-at-0",
+    "U7.B stuck-at-1",
+    "U71.A stuck-at-0",
+    "U71.A stuck-at-1",
+    "U71.B stuck-at-0",
+    "U71.B stuck-at-1",
+    "U73.A stuck-at-0",
+    "U73.A stuck-at-1",
+    "U73.B stuck-at-0",
+    "U73.B stuck-at-1",
+    "U75.A stuck-at-0",
+    "U8.A stuck-at-0",
+    "U8.B stuck-at-0",
+    "U80.A stuck-at-0",
+    "U80.A stuck-at-1",
+    "U80.B stuck-at-0",
+    "U80.B stuck-at-1",
+    "U81.A stuck-at-0",
+    "U9.A stuck-at-1",
+    "U9.B stuck-at-1",
+    "U10.B stuck-at-0",
+    "U11.A stuck-at-1",
+    "U12.A stuck-at-0",
+    "U12.B stuck-at-0",
+    "U13.A stuck-at-0",
+    "U17.A stuck-at-0",
+    "U17.A stuck-at-1",
+    "U17.B stuck-at-0",
+    "U17.B stuck-at-1",
+    "U19.A stuck-at-0",
+    "U47.A stuck-at-0",
+    "U47.B stuck-at-0",
+    "U49.A stuck-at-0",
+    "U49.A stuck-at-1",
+    "U49.B stuck-at-0",
+    "U49.B stuck-at-1",
+    "U50.A stuck-at-0",
+    "U50.A stuck-at-1",
+    "U51.A stuck-at-0",
+    "U53.A stuck-at-0",
+    "U57.B stuck-at-1",
+    "U58.A stuck-at-1",
+    "U61.A stuck-at-0",
+    "U61.A stuck-at-1",
+    "U61.B stuck-at-0",
+    "U61.B stuck-at-1",
+    "U76.A stuck-at-0",
+    "U77.A stuck-at-0",
+    "U77.A stuck-at-1",
+    "U77.B stuck-at-0",
+    "U77.B stuck-at-1",
+    "U79.A stuck-at-1"
+   ],
+   "sanity_extra": [],
+   "random_control_cycles": 20000,
+   "random_control_redundant_detected": 0
+  },
+  "regs": {
+   "detected_by_recordings": 315,
+   "detected_only_by_generated_tests": 24,
+   "generated_tests_not_confirmed_in_simulation": 0,
+   "proven_redundant": 35,
+   "unresolved": 0,
+   "coverage_recordings_of_all": 84.2,
+   "coverage_recordings_of_testable": 92.9,
+   "coverage_with_generated_of_testable": 100.0,
+   "generated_test_lengths": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    6,
+    6,
+    7
+   ],
+   "first_detection_vector_median": 265,
+   "redundant_faults": [
+    "U1.Y stuck-at-1",
+    "U8.Y stuck-at-1",
+    "U10.Y stuck-at-1",
+    "U9.Y stuck-at-0",
+    "U11.Y stuck-at-0",
+    "U37.Y stuck-at-0",
+    "U38.Y stuck-at-1",
+    "U39.Y stuck-at-0",
+    "U40.Y stuck-at-0",
+    "U41.Y stuck-at-1",
+    "U6.Y stuck-at-1",
+    "U1.A stuck-at-0",
+    "U37.A stuck-at-0",
+    "U37.B stuck-at-0",
+    "U38.A stuck-at-0",
+    "U39.A stuck-at-0",
+    "U39.B stuck-at-0",
+    "U40.A stuck-at-0",
+    "U40.B stuck-at-0",
+    "U41.A stuck-at-0",
+    "U43.B stuck-at-0",
+    "U52.B stuck-at-0",
+    "U55.B stuck-at-0",
+    "U56.A stuck-at-0",
+    "U6.A stuck-at-0",
+    "U8.A stuck-at-1",
+    "U8.B stuck-at-1",
+    "U9.A stuck-at-0",
+    "U9.B stuck-at-0",
+    "U10.B stuck-at-1",
+    "U11.A stuck-at-0",
+    "U12.A stuck-at-1",
+    "U13.A stuck-at-1",
+    "U47.B stuck-at-1",
+    "U53.A stuck-at-1"
+   ],
+   "unresolved_faults": [],
+   "generated_tests": {
+    "rst stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "valid stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 0
+     }
+    ],
+    "U0.Y stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U43.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U51.Y stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U52.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U54.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U57.Y stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U0.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U29.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 152,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U30.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U42.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U43.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U46.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 152,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U52.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U55.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U63.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U81.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 184,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 172,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 170,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U12.B stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U19.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 184,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 202,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 212,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 170,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U47.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 0,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 1,
+      "score": 192,
+      "valid": 1
+     }
+    ],
+    "U51.A stuck-at-1": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 192,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U57.B stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ],
+    "U79.A stuck-at-0": [
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 156,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 0,
+      "score": 154,
+      "valid": 1
+     },
+     {
+      "clk": 0,
+      "frame": 0,
+      "rst": 0,
+      "score": 152,
+      "valid": 0
+     },
+     {
+      "clk": 0,
+      "frame": 1,
+      "rst": 1,
+      "score": 128,
+      "valid": 1
+     }
+    ]
+   },
+   "recorded_detected": [
+    "rst stuck-at-1",
+    "frame stuck-at-0",
+    "frame stuck-at-1",
+    "score[1] stuck-at-0",
+    "score[1] stuck-at-1",
+    "score[2] stuck-at-0",
+    "score[2] stuck-at-1",
+    "score[3] stuck-at-0",
+    "score[3] stuck-at-1",
+    "score[4] stuck-at-0",
+    "score[4] stuck-at-1",
+    "score[5] stuck-at-0",
+    "score[5] stuck-at-1",
+    "score[6] stuck-at-0",
+    "score[6] stuck-at-1",
+    "score[7] stuck-at-0",
+    "score[7] stuck-at-1",
+    "valid stuck-at-0",
+    "state[0] stuck-at-0",
+    "state[0] stuck-at-1",
+    "state[1] stuck-at-0",
+    "state[1] stuck-at-1",
+    "state[2] stuck-at-0",
+    "state[2] stuck-at-1",
+    "state[3] stuck-at-0",
+    "state[3] stuck-at-1",
+    "state[4] stuck-at-0",
+    "state[4] stuck-at-1",
+    "confirm[0] stuck-at-0",
+    "confirm[0] stuck-at-1",
+    "confirm[1] stuck-at-0",
+    "confirm[1] stuck-at-1",
+    "hit stuck-at-0",
+    "hit stuck-at-1",
+    "low stuck-at-0",
+    "low stuck-at-1",
+    "alert stuck-at-0",
+    "alert stuck-at-1",
+    "U82.Y stuck-at-0",
+    "U82.Y stuck-at-1",
+    "U65.Y stuck-at-0",
+    "U65.Y stuck-at-1",
+    "U70.Y stuck-at-0",
+    "U70.Y stuck-at-1",
+    "U75.Y stuck-at-0",
+    "U75.Y stuck-at-1",
+    "U68.Y stuck-at-0",
+    "U68.Y stuck-at-1",
+    "U36.Y stuck-at-0",
+    "U36.Y stuck-at-1",
+    "U19.Y stuck-at-0",
+    "U19.Y stuck-at-1",
+    "U0.Y stuck-at-0",
+    "U1.Y stuck-at-0",
+    "U8.Y stuck-at-0",
+    "U10.Y stuck-at-0",
+    "U9.Y stuck-at-1",
+    "U11.Y stuck-at-1",
+    "U5.Y stuck-at-0",
+    "U5.Y stuck-at-1",
+    "U12.Y stuck-at-0",
+    "U12.Y stuck-at-1",
+    "U13.Y stuck-at-0",
+    "U13.Y stuck-at-1",
+    "U14.Y stuck-at-0",
+    "U14.Y stuck-at-1",
+    "U16.Y stuck-at-0",
+    "U16.Y stuck-at-1",
+    "U17.Y stuck-at-0",
+    "U17.Y stuck-at-1",
+    "U7.Y stuck-at-0",
+    "U7.Y stuck-at-1",
+    "U18.Y stuck-at-0",
+    "U18.Y stuck-at-1",
+    "U2.Y stuck-at-0",
+    "U2.Y stuck-at-1",
+    "U20.Y stuck-at-0",
+    "U20.Y stuck-at-1",
+    "U21.Y stuck-at-0",
+    "U21.Y stuck-at-1",
+    "U22.Y stuck-at-0",
+    "U22.Y stuck-at-1",
+    "U23.Y stuck-at-0",
+    "U23.Y stuck-at-1",
+    "U24.Y stuck-at-0",
+    "U24.Y stuck-at-1",
+    "U25.Y stuck-at-0",
+    "U25.Y stuck-at-1",
+    "U26.Y stuck-at-0",
+    "U26.Y stuck-at-1",
+    "U27.Y stuck-at-0",
+    "U27.Y stuck-at-1",
+    "U29.Y stuck-at-0",
+    "U29.Y stuck-at-1",
+    "U3.Y stuck-at-0",
+    "U3.Y stuck-at-1",
+    "U30.Y stuck-at-0",
+    "U30.Y stuck-at-1",
+    "U31.Y stuck-at-0",
+    "U31.Y stuck-at-1",
+    "U32.Y stuck-at-0",
+    "U32.Y stuck-at-1",
+    "U33.Y stuck-at-0",
+    "U33.Y stuck-at-1",
+    "U34.Y stuck-at-0",
+    "U34.Y stuck-at-1",
+    "U35.Y stuck-at-0",
+    "U35.Y stuck-at-1",
+    "U37.Y stuck-at-1",
+    "U38.Y stuck-at-0",
+    "U39.Y stuck-at-1",
+    "U4.Y stuck-at-0",
+    "U4.Y stuck-at-1",
+    "U40.Y stuck-at-1",
+    "U41.Y stuck-at-0",
+    "U42.Y stuck-at-0",
+    "U42.Y stuck-at-1",
+    "U43.Y stuck-at-1",
+    "U44.Y stuck-at-0",
+    "U44.Y stuck-at-1",
+    "U45.Y stuck-at-0",
+    "U45.Y stuck-at-1",
+    "U46.Y stuck-at-0",
+    "U46.Y stuck-at-1",
+    "U47.Y stuck-at-0",
+    "U47.Y stuck-at-1",
+    "U48.Y stuck-at-0",
+    "U48.Y stuck-at-1",
+    "U50.Y stuck-at-0",
+    "U50.Y stuck-at-1",
+    "U6.Y stuck-at-0",
+    "U51.Y stuck-at-0",
+    "U52.Y stuck-at-1",
+    "U53.Y stuck-at-0",
+    "U53.Y stuck-at-1",
+    "U54.Y stuck-at-1",
+    "U55.Y stuck-at-0",
+    "U55.Y stuck-at-1",
+    "U56.Y stuck-at-0",
+    "U56.Y stuck-at-1",
+    "U57.Y stuck-at-1",
+    "U58.Y stuck-at-0",
+    "U58.Y stuck-at-1",
+    "U59.Y stuck-at-0",
+    "U59.Y stuck-at-1",
+    "U60.Y stuck-at-0",
+    "U60.Y stuck-at-1",
+    "U61.Y stuck-at-0",
+    "U61.Y stuck-at-1",
+    "U62.Y stuck-at-0",
+    "U62.Y stuck-at-1",
+    "U63.Y stuck-at-0",
+    "U63.Y stuck-at-1",
+    "U64.Y stuck-at-0",
+    "U64.Y stuck-at-1",
+    "U66.Y stuck-at-0",
+    "U66.Y stuck-at-1",
+    "U67.Y stuck-at-0",
+    "U67.Y stuck-at-1",
+    "U69.Y stuck-at-0",
+    "U69.Y stuck-at-1",
+    "U71.Y stuck-at-0",
+    "U71.Y stuck-at-1",
+    "U72.Y stuck-at-0",
+    "U72.Y stuck-at-1",
+    "U73.Y stuck-at-0",
+    "U73.Y stuck-at-1",
+    "U74.Y stuck-at-0",
+    "U74.Y stuck-at-1",
+    "U76.Y stuck-at-0",
+    "U76.Y stuck-at-1",
+    "U77.Y stuck-at-0",
+    "U77.Y stuck-at-1",
+    "U78.Y stuck-at-0",
+    "U78.Y stuck-at-1",
+    "U79.Y stuck-at-0",
+    "U79.Y stuck-at-1",
+    "U80.Y stuck-at-0",
+    "U80.Y stuck-at-1",
+    "U81.Y stuck-at-0",
+    "U81.Y stuck-at-1",
+    "U0.A stuck-at-1",
+    "U1.A stuck-at-1",
+    "U15.A stuck-at-0",
+    "U15.A stuck-at-1",
+    "U16.A stuck-at-0",
+    "U16.A stuck-at-1",
+    "U16.B stuck-at-0",
+    "U16.B stuck-at-1",
+    "U2.A stuck-at-0",
+    "U2.A stuck-at-1",
+    "U27.A stuck-at-0",
+    "U27.A stuck-at-1",
+    "U28.A stuck-at-0",
+    "U28.A stuck-at-1",
+    "U29.A stuck-at-1",
+    "U29.B stuck-at-0",
+    "U29.B stuck-at-1",
+    "U3.A stuck-at-0",
+    "U3.A stuck-at-1",
+    "U30.A stuck-at-0",
+    "U31.A stuck-at-0",
+    "U31.A stuck-at-1",
+    "U31.B stuck-at-0",
+    "U31.B stuck-at-1",
+    "U32.A stuck-at-0",
+    "U32.A stuck-at-1",
+    "U33.A stuck-at-0",
+    "U33.A stuck-at-1",
+    "U34.A stuck-at-0",
+    "U34.A stuck-at-1",
+    "U34.B stuck-at-0",
+    "U34.B stuck-at-1",
+    "U36.A stuck-at-0",
+    "U36.A stuck-at-1",
+    "U37.A stuck-at-1",
+    "U37.B stuck-at-1",
+    "U38.A stuck-at-1",
+    "U39.A stuck-at-1",
+    "U39.B stuck-at-1",
+    "U4.A stuck-at-0",
+    "U4.A stuck-at-1",
+    "U40.A stuck-at-1",
+    "U40.B stuck-at-1",
+    "U41.A stuck-at-1",
+    "U42.A stuck-at-0",
+    "U43.A stuck-at-1",
+    "U43.B stuck-at-1",
+    "U44.A stuck-at-0",
+    "U44.A stuck-at-1",
+    "U45.A stuck-at-0",
+    "U45.A stuck-at-1",
+    "U46.A stuck-at-0",
+    "U5.A stuck-at-0",
+    "U5.A stuck-at-1",
+    "U52.A stuck-at-1",
+    "U52.B stuck-at-1",
+    "U55.A stuck-at-1",
+    "U55.B stuck-at-1",
+    "U56.A stuck-at-1",
+    "U6.A stuck-at-1",
+    "U62.A stuck-at-0",
+    "U62.A stuck-at-1",
+    "U62.B stuck-at-0",
+    "U62.B stuck-at-1",
+    "U63.A stuck-at-1",
+    "U66.A stuck-at-0",
+    "U66.A stuck-at-1",
+    "U66.B stuck-at-0",
+    "U66.B stuck-at-1",
+    "U68.A stuck-at-0",
+    "U68.A stuck-at-1",
+    "U69.A stuck-at-0",
+    "U69.A stuck-at-1",
+    "U69.B stuck-at-0",
+    "U69.B stuck-at-1",
+    "U7.A stuck-at-0",
+    "U7.A stuck-at-1",
+    "U7.B stuck-at-0",
+    "U7.B stuck-at-1",
+    "U70.A stuck-at-0",
+    "U70.A stuck-at-1",
+    "U71.A stuck-at-0",
+    "U71.A stuck-at-1",
+    "U71.B stuck-at-0",
+    "U71.B stuck-at-1",
+    "U73.A stuck-at-0",
+    "U73.A stuck-at-1",
+    "U73.B stuck-at-0",
+    "U73.B stuck-at-1",
+    "U75.A stuck-at-0",
+    "U75.A stuck-at-1",
+    "U8.A stuck-at-0",
+    "U8.B stuck-at-0",
+    "U80.A stuck-at-0",
+    "U80.A stuck-at-1",
+    "U80.B stuck-at-0",
+    "U80.B stuck-at-1",
+    "U81.A stuck-at-0",
+    "U9.A stuck-at-1",
+    "U9.B stuck-at-1",
+    "U10.B stuck-at-0",
+    "U11.A stuck-at-1",
+    "U12.A stuck-at-0",
+    "U12.B stuck-at-0",
+    "U13.A stuck-at-0",
+    "U17.A stuck-at-0",
+    "U17.A stuck-at-1",
+    "U17.B stuck-at-0",
+    "U17.B stuck-at-1",
+    "U19.A stuck-at-0",
+    "U47.A stuck-at-0",
+    "U47.B stuck-at-0",
+    "U49.A stuck-at-0",
+    "U49.A stuck-at-1",
+    "U49.B stuck-at-0",
+    "U49.B stuck-at-1",
+    "U50.A stuck-at-0",
+    "U50.A stuck-at-1",
+    "U51.A stuck-at-0",
+    "U53.A stuck-at-0",
+    "U57.B stuck-at-1",
+    "U58.A stuck-at-0",
+    "U58.A stuck-at-1",
+    "U61.A stuck-at-0",
+    "U61.A stuck-at-1",
+    "U61.B stuck-at-0",
+    "U61.B stuck-at-1",
+    "U76.A stuck-at-0",
+    "U76.A stuck-at-1",
+    "U77.A stuck-at-0",
+    "U77.A stuck-at-1",
+    "U77.B stuck-at-0",
+    "U77.B stuck-at-1",
+    "U79.A stuck-at-1"
+   ],
+   "sanity_extra": [],
+   "random_control_cycles": 20000,
+   "random_control_redundant_detected": 0
+  }
+ },
+ "seconds": 62.0
+}

@@ -1,0 +1,10 @@
+# Formal equivalence: hand-minimized K-map circuit vs official RTL (all outputs, every input sequence, from power-up)
+read_verilog stereon_alert_hand.v
+rename stereon_alert_fsm hand
+read_verilog stereon_alert_fsm.v
+rename stereon_alert_fsm gold
+proc
+miter -equiv -flatten -make_assert gold hand miter
+hierarchy -top miter
+opt_clean
+sat -verify -tempinduct -prove-asserts -set-init-zero -seq 1 -maxsteps 20 miter

@@ -1,0 +1,28 @@
+# Secrets: never commit
+HotspotSecrets.h
+*.env
+*secret*
+
+# Backups and editor leftovers
+*.before*
+*.backup*
+*.bak*
+*.asv
+*~
+
+# Build / generated
+build/
+slprj/
+runs/
+node_modules/
+*.slxc
+*.mexw64
+
+# Large archives
+*.zip
+*.tgz
+
+# Visitor data from the game (names)
+digital_logic/beat_stereon/results*.jsonl
+digital_logic/beat_stereon/rounds/
+!HotspotSecrets.example.h

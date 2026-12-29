@@ -1,0 +1,88 @@
+{
+ "netlist": "mut_netlist.json",
+ "development_logs_2-3_Dec": {
+  "vectors": 15042,
+  "compared": 10806,
+  "alert_frames": 518,
+  "alert_onsets": 21,
+  "mismatches": 3934,
+  "first": [
+   [
+    "C|run-2026-12-02T15-57-19-148Z.jsonl|155463",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-02T15-57-19-148Z.jsonl|156452",
+    43,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-02T15-57-19-148Z.jsonl|160462",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-02T15-57-19-148Z.jsonl|161462",
+    41,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-02T15-57-19-148Z.jsonl|165459",
+    42,
+    0,
+    1
+   ]
+  ]
+ },
+ "holdout_log_5_Dec": {
+  "vectors": 2826,
+  "compared": 1854,
+  "alert_frames": 10,
+  "alert_onsets": 2,
+  "mismatches": 920,
+  "first": [
+   [
+    "C|run-2026-12-05T13-38-43-334Z.jsonl|16221",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-05T13-38-43-334Z.jsonl|17215",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-05T13-38-43-334Z.jsonl|21206",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-05T13-38-43-334Z.jsonl|22222",
+    42,
+    0,
+    1
+   ],
+   [
+    "C|run-2026-12-05T13-38-43-334Z.jsonl|26216",
+    42,
+    0,
+    1
+   ]
+  ]
+ },
+ "random_vs_reference": {
+  "frames": 200000,
+  "alert_frames": 64238,
+  "alert_mismatches": 76910,
+  "confirm_mismatches": 140092,
+  "seed": 20261205
+ }
+}

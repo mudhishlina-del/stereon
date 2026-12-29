@@ -1,0 +1,11 @@
+read_verilog kmap_min.v
+synth -top stereon_alert_fsm -flatten -nofsm
+dfflegalize -cell $_DFF_P_ 01
+abc -g AND,OR
+opt_clean -purge
+rename -enumerate -pattern U% t:$_AND_ t:$_OR_ t:$_NOT_
+rename -enumerate -pattern FF% t:$_DFF_P_
+tee -o kmap_min_stat.txt stat
+ltp -noff
+write_json kmap_min.json
+write_verilog -noattr -noexpr kmap_min_netlist.v

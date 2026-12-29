@@ -1,0 +1,13 @@
+item,quantity,status,notes
+ESP32-S3 N16R8,1,already owned,From previous chat
+3.5 inch SPI TFT 480x320,1,already connected,Controller unresolved
+INMP441 I2S microphone,2,to confirm,Start with one
+Breadboard and jumper wires,1,to confirm,Short I2S wires
+LED and 330 ohm resistor,1,to confirm,External LED avoids onboard RGB differences
+Active buzzer,1,to confirm,Choose rated voltage and measure current
+NPN transistor and 1k and 10k resistors,1,to confirm,Select transistor for actual buzzer load
+SG90 servo,1,later,Use separate regulated supply
+100nF ceramic capacitors,4,to confirm,Local decoupling
+470 to 1000uF bulk capacitor,1,later,Servo rail transient suppression
+USB power supply and data cable,1,to confirm,Use USB before LiPo
+Battery charging protection and regulators,1,later,Choose after current measurements

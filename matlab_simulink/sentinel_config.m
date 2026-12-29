@@ -1,0 +1,46 @@
+function cfg = sentinel_config(overrides)
+%SENTINEL_CONFIG One auditable configuration; thresholds are illustrative.
+root = fileparts(mfilename('fullpath'));
+cfg = jsondecode(fileread(fullfile(root,'config','default_config.json')));
+if nargin > 0 && ~isempty(overrides)
+    assert(isstruct(overrides) && isscalar(overrides),'ECE270:Config', ...
+        'Config must be a scalar structure.');
+    names = fieldnames(overrides);
+    for k = 1:numel(names)
+        assert(isfield(cfg,names{k}),'ECE270:Config', ...
+            'Unknown configuration field: %s',names{k});
+        cfg.(names{k}) = overrides.(names{k});
+    end
+end
+positive = {'micDistance_m','soundSpeed_mps','syntheticFs_Hz', ...
+    'syntheticDuration_s','filterPrototypeOrder','envelopeTimeConstant_s', ...
+    'activityThreshold','rmsFloor','harmonicWindow_s','harmonicHop_s', ...
+    'harmonicHalfWidth_Hz','maxHarmonics','minHarmonics', ...
+    'minHarmonicPeakToMedian','tdoaWindow_s','tdoaHop_s','tdoaCurvatureReferenceFs_Hz'};
+for k = 1:numel(positive)
+    validateattributes(cfg.(positive{k}),{'numeric'}, ...
+        {'scalar','real','finite','positive'},mfilename,positive{k});
+end
+bounded = {'minHarmonicEnergyFraction','harmonicScoreThreshold', ...
+    'tdoaMinCorrelation','tdoaMinCurvature','tdoaMinCompetingPeakGap', ...
+    'maxClippedFraction'};
+for k = 1:numel(bounded)
+    validateattributes(cfg.(bounded{k}),{'numeric'}, ...
+        {'scalar','real','finite','>=',0,'<=',1},mfilename,bounded{k});
+end
+validateattributes(cfg.filterBand_Hz,{'numeric'},{'vector','numel',2,'finite','positive'});
+validateattributes(cfg.candidateF0Range_Hz,{'numeric'},{'vector','numel',2,'finite','positive'});
+assert(diff(cfg.filterBand_Hz)>0 && diff(cfg.candidateF0Range_Hz)>0, ...
+    'ECE270:Config','Frequency limits must be strictly increasing.');
+assert(cfg.candidateF0Range_Hz(1)>=cfg.filterBand_Hz(1) && ...
+    cfg.candidateF0Range_Hz(2)<cfg.filterBand_Hz(2),'ECE270:Config', ...
+    'Candidate f0 range must be inside the filter band.');
+validateattributes(cfg.filterWarmup_s,{'numeric'},{'scalar','finite','real','nonnegative'});
+validateattributes(cfg.centerHalfWidth_deg,{'numeric'},{'scalar','finite','>',0,'<',90});
+for value = [cfg.filterPrototypeOrder,cfg.maxHarmonics,cfg.minHarmonics]
+    assert(value==floor(value),'ECE270:Config','Orders/counts must be integers.');
+end
+assert(cfg.minHarmonics<=cfg.maxHarmonics,'ECE270:Config','Invalid harmonic counts.');
+assert(cfg.harmonicHop_s<=cfg.harmonicWindow_s && cfg.tdoaHop_s<=cfg.tdoaWindow_s, ...
+    'ECE270:Config','Window hops cannot exceed window lengths.');
+end

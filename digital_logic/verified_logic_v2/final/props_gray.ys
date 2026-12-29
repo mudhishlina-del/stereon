@@ -1,0 +1,8 @@
+read_json final_netlist.json
+techmap -map ../dff2coarse.v
+read_verilog -formal props_gray.v
+prep -top props_gray
+flatten
+async2sync
+dffunmap
+sat -verify -tempinduct -prove-asserts -set-init-zero -seq 1 -maxsteps 25 props_gray

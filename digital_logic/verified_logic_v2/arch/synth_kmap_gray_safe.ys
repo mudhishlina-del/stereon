@@ -1,0 +1,11 @@
+read_verilog kmap_gray_safe.v
+synth -top stereon_alert_fsm -flatten -nofsm
+dfflegalize -cell $_DFF_P_ 01
+abc -g AND,OR
+opt_clean -purge
+rename -enumerate -pattern U% t:$_AND_ t:$_OR_ t:$_NOT_
+rename -enumerate -pattern FF% t:$_DFF_P_
+tee -o kmap_gray_safe_stat.txt stat
+ltp -noff
+write_json kmap_gray_safe.json
+write_verilog -noattr -noexpr kmap_gray_safe_netlist.v

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEREON · Laptop speaker</title>
+<style>
+  :root { --bg:#070b0a; --pan:#0e1513; --line:#1f2b27; --ink:#e8f2ec; --dim:#7f948a; --acc:#b7f36b; --red:#ff5a4e; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:ui-monospace,"IBM Plex Mono",Consolas,monospace; display:flex; align-items:center; justify-content:center; }
+  .card { width:min(560px,92vw); background:var(--pan); border:1px solid var(--line); border-radius:18px; padding:28px; }
+  .k { color:var(--acc); font-size:12px; letter-spacing:.2em; }
+  h1 { font-family:Rajdhani,"Segoe UI",sans-serif; font-size:40px; margin:6px 0 4px; letter-spacing:.02em; }
+  p { color:var(--dim); font-size:13px; line-height:1.55; margin:8px 0; }
+  button { width:100%; margin-top:18px; padding:18px; border:0; border-radius:12px; background:var(--acc); color:#0a120c; font:700 18px Rajdhani,"Segoe UI",sans-serif; letter-spacing:.12em; cursor:pointer; }
+  button.off { background:#26332e; color:var(--ink); }
+  .st { margin-top:20px; padding:14px; border:1px solid var(--line); border-radius:12px; }
+  .row { display:flex; justify-content:space-between; font-size:13px; margin:6px 0; }
+  .row b { color:var(--ink); }
+  .bar { height:12px; background:#17211d; border-radius:6px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; width:0; background:var(--acc); transition:width .15s; }
+  .live { color:var(--red); }
+  .note { font-size:11px; color:var(--dim); margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="k">STEREON · BEAT STEREON · REAL DEVICE</div>
+  <h1>Laptop speaker</h1>
+  <p>Keep this tab open on the STEREON laptop, with the external speaker next to STEREON's microphones. During a REAL DEVICE arcade round, the real drone recording plays here, and its volume follows the pilot's virtual distance. Phones and the iPad stay silent.</p>
+  <button id="go">TAP TO ENABLE SPEAKER</button>
+  <div class="st">
+    <div class="row"><span>Speaker</span><b id="sSpk">off</b></div>
+    <div class="row"><span>Round</span><b id="sRound">waiting for a REAL DEVICE pilot</b></div>
+    <div class="row"><span>Virtual distance</span><b id="sR">–</b></div>
+    <div class="row"><span>STEREON</span><b id="sDev">–</b></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <p class="note">Only the loudspeaker volume is controlled here. The flight and the drone are virtual. STEREON decides from its real microphones and its unchanged firmware.</p>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let AC = null, G = null, on = false, playing = false;
+async function enable() {
+  if (on) { on = false; if (G) G.gain.setTargetAtTime(0, AC.currentTime, 0.05); $('go').textContent = 'TAP TO ENABLE SPEAKER'; $('go').className = ''; $('sSpk').textContent = 'off'; return; }
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') await AC.resume();
+  if (!G) {
+    const buf = await AC.decodeAudioData(await (await fetch('/drone.wav')).arrayBuffer());
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    G = AC.createGain(); G.gain.value = 0; src.connect(G); G.connect(AC.destination); src.start();
+  }
+  on = true; $('go').textContent = 'SPEAKER ON · TAP TO TURN OFF'; $('go').className = 'off'; $('sSpk').textContent = 'on';
+}
+$('go').onclick = () => enable().catch((e) => { $('sSpk').textContent = 'error: ' + e.message; });
+async function poll() {
+  if (on) {
+    try {
+      const j = await (await fetch('/api/speaker', { cache: 'no-store' })).json();
+      const g = j.play ? Math.max(0, Math.min(1, +j.gain || 0)) : 0;
+      G.gain.setTargetAtTime(g, AC.currentTime, 0.05);
+      playing = j.play;
+      $('sRound').innerHTML = j.play ? '<span class="live">● LIVE · ' + (j.name || 'PILOT') + '</span>' : 'waiting for a REAL DEVICE pilot';
+      $('sR').textContent = j.play && j.r != null ? j.r + ' m' : '–';
+      const d = j.device || {};
+      $('sDev').textContent = d.live ? (d.alert ? 'ALERT' : (d.chip && d.chip.name) || 'live') + ' · mic ' + d.mic : 'offline';
+      $('bar').style.width = (g * 100).toFixed(0) + '%';
+    } catch (e) { $('sDev').textContent = 'game server not reachable'; }
+  }
+  setTimeout(poll, 150);
+}
+poll();
+</script>
+</body>
+</html>

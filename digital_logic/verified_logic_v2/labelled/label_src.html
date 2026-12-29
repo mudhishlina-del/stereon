@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEREON · Labelled validation recorder</title>
+<style>
+:root{--bg:oklch(13% .004 140);--fg:oklch(94% .009 125);--card:oklch(16% .005 140);--primary:oklch(83% .17 135);--primary-dim:oklch(83% .17 135 / .14);--muted:oklch(64% .018 130);--border:oklch(31% .015 135);--danger:oklch(67% .21 25);--warning:oklch(81% .145 83);--signal:oklch(79% .09 205);--sans:"Rajdhani","Bahnschrift","Segoe UI",sans-serif;--mono:"IBM Plex Mono","Consolas",monospace}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--fg);font-family:var(--sans);padding:24px 32px;max-width:1300px;margin:0 auto}
+h1{font-size:28px;letter-spacing:.04em}small,.note{font:500 11.5px var(--mono);color:var(--muted);line-height:1.6}
+.card{background:var(--card);border:1px solid var(--border);padding:14px;margin-top:14px}
+h2{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.btn{border:1px solid var(--border);background:none;color:var(--fg);padding:8px 14px;font:600 12px var(--mono);letter-spacing:.08em;cursor:pointer}
+.btn.pri{background:var(--primary);color:var(--bg);border-color:var(--primary)}.btn.dng{border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font:500 12px var(--mono)}td,th{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left}th{color:var(--muted);font-size:10.5px}
+tr.on td{background:var(--primary-dim)}tr.done td{color:var(--muted)}
+.big{font:700 40px var(--sans)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lab{display:inline-block;padding:2px 8px;font:600 11px var(--mono);border:1px solid currentColor}
+.drone{color:var(--danger)}.background{color:var(--signal)}
+input[type=range]{accent-color:oklch(83% .17 135)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kp div{border:1px solid var(--border);padding:10px}
+</style></head><body>
+<h1>STEREON · LABELLED VALIDATION RECORDER</h1>
+<small>Plays known sounds through the laptop / Bluetooth speaker, reads the real STEREON at the same time (read-only, /api/device) and saves every device frame with its true label. This measures the CLASSIFIER, which logic equivalence cannot measure.</small>
+<div class="card"><h2>Setup</h2>
+  <div class="note">1. STEREON on USB and the dashboard running (this page must be opened from the dashboard: http://localhost:8080/dl/label.html).<br>
+  2. Speaker where the exhibition speaker will be (same distance as the Beat STEREON calibration). Room as quiet or as loud as the hall you want to test.<br>
+  3. Press START. Do not talk during the silence segments. The whole protocol takes about <b id="dur"></b> minutes.</div>
+  <div class="row" style="margin-top:10px"><span class="note">speaker level</span><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"><b class="note" id="volV">0.80</b>
+  <span class="note" style="margin-left:20px">device feed:</span><b id="feed" class="note">checking…</b></div>
+</div>
+<div class="card"><h2>Protocol</h2><table id="plan"></table>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="start">START</button><button class="btn" id="skip" disabled>SKIP SEGMENT</button><button class="btn dng" id="stop" disabled>STOP</button><button class="btn" id="save" disabled>DOWNLOAD LABELLED LOG</button></div>
+  <div class="note" style="margin-top:8px">Manual segments: play the named sound yourself (e.g. music from a phone) while the timer runs; it moves on by itself. The first <b>3 s</b> of every segment are marked as transition and excluded from the metrics.</div>
+</div>
+<div class="card"><h2>Now</h2><div class="row"><div class="big" id="now">—</div><div class="note" id="nowSub" style="margin-left:20px"></div></div></div>
+<div class="card"><h2>Running counts (device frames, transition frames excluded)</h2><div class="kp" id="kp"></div>
+  <div class="note" style="margin-top:8px">These are classifier results of the real device. They are NOT the logic check (the netlist matches the firmware rule on every frame; that says nothing about whether the model heard a drone).</div></div>
+<script id="aud_drone" type="text/plain">/*DRONE*/</script><script id="aud_crowd" type="text/plain">/*CROWD*/</script><script id="aud_speech" type="text/plain">/*SPEECH*/</script>
+<script>
+const $ = s => document.querySelector(s);
+const PLAN = [
+  { label: 'background', src: 'silence', sec: 60, note: 'nobody talks' },
+  { label: 'drone', src: 'drone', sec: 60, db: 0, note: 'BetaFPV hover recording, full level' },
+  { label: 'background', src: 'crowd', sec: 60, db: 0, note: 'crowd recording' },
+  { label: 'background', src: 'speech', sec: 60, db: 0, note: 'speech recording' },
+  { label: 'drone', src: 'drone', sec: 60, db: -10, note: 'drone, 10 dB quieter' },
+  { label: 'background', src: 'silence', sec: 45, note: 'nobody talks' },
+  { label: 'drone', src: 'drone', sec: 60, db: -6, note: 'drone, 6 dB quieter' },
+  { label: 'background', src: 'manual', sec: 60, note: 'MANUAL: play music from a phone at the speaker position' },
+  { label: 'background', src: 'manual', sec: 45, note: 'MANUAL: two people talk near the device' },
+];
+const GUARD_MS = 3000;
+$('#dur').textContent = Math.round(PLAN.reduce((s, p) => s + p.sec, 0) / 60);
+let ctx, bufs = {}, srcNode = null, gainNode = null, run = null, log = [], lastU = null, feedOk = false;
+function drawPlan() {
+  $('#plan').innerHTML = '<tr><th>#</th><th>true label</th><th>sound</th><th>level</th><th>seconds</th><th>frames</th></tr>' + PLAN.map((p, i) =>
+    `<tr class="${run && run.i === i ? 'on' : run && run.i > i ? 'done' : ''}"><td>${i + 1}</td><td><span class="lab ${p.label}">${p.label.toUpperCase()}</span></td><td>${p.note}</td><td>${p.db === undefined ? '—' : p.db + ' dB'}</td><td>${p.sec}</td><td>${log.filter(r => r.seg === i && !r.guard).length}</td></tr>`).join('');
+}
+async function loadAudio() {
+  ctx = new AudioContext();
+  for (const n of ['drone', 'crowd', 'speech']) {
+    const s = atob($('#aud_' + n).textContent.trim()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    bufs[n] = await ctx.decodeAudioData(u.buffer);
+  }
+}
+function play(p) {
+  if (srcNode) { try { srcNode.stop(); } catch { } srcNode = null; }
+  if (!bufs[p.src]) return;
+  srcNode = ctx.createBufferSource(); srcNode.buffer = bufs[p.src]; srcNode.loop = true;
+  gainNode = ctx.createGain(); gainNode.gain.value = +$('#vol').value * Math.pow(10, (p.db || 0) / 20);
+  srcNode.connect(gainNode).connect(ctx.destination); srcNode.start();
+}
+function startSeg(i) {
+  if (i >= PLAN.length) return finish();
+  run.i = i; run.t0 = performance.now(); run.wall0 = Date.now(); const p = PLAN[i]; play(p);
+  $('#now').innerHTML = `<span class="lab ${p.label}">${p.label.toUpperCase()}</span>`; drawPlan();
+}
+function tick() {
+  if (!run) return;
+  const p = PLAN[run.i], el = performance.now() - run.t0, left = Math.max(0, p.sec - el / 1000);
+  $('#nowSub').innerHTML = `segment ${run.i + 1}/${PLAN.length} · ${p.note}<br>${left.toFixed(0)} s left${el < GUARD_MS ? ' · <b>transition (excluded)</b>' : ''}`;
+  if (left <= 0) startSeg(run.i + 1);
+}
+function finish() {
+  if (srcNode) { try { srcNode.stop(); } catch { } }
+  $('#now').textContent = 'DONE'; $('#nowSub').textContent = log.length + ' device frames recorded'; run = null;
+  $('#stop').disabled = $('#skip').disabled = true; $('#start').disabled = false; $('#save').disabled = !log.length; drawPlan();
+}
+async function poll() {
+  try {
+    const r = await fetch('/api/device', { cache: 'no-store', signal: AbortSignal.timeout(1200) }); const j = await r.json(); const d = j && j.data ? j.data : j;
+    feedOk = d && Number.isFinite(d.updated_ms); $('#feed').innerHTML = feedOk ? `<span style="color:var(--primary)">LIVE · ${d.firmware || 'STEREON'}</span>` : 'no device data';
+    if (feedOk && run && d.updated_ms !== lastU) {
+      lastU = d.updated_ms; const p = PLAN[run.i], el = performance.now() - run.t0;
+      log.push({ t: Date.now(), seg: run.i, label: p.label, src: p.src, db: p.db ?? null, guard: el < GUARD_MS, ms_in_seg: Math.round(el), speaker: +$('#vol').value, d });
+      $('#save').disabled = false; counts(); drawPlan();
+    }
+  } catch { $('#feed').textContent = 'not reachable: open this page from the dashboard'; }
+  setTimeout(poll, 250);
+}
+function counts() {
+  const v = log.filter(r => !r.guard && r.d.available), dr = v.filter(r => r.label === 'drone'), bg = v.filter(r => r.label === 'background');
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1) + ' %' : '—';
+  $('#kp').innerHTML = `<div><small>drone frames with score ≥ 0.60</small><div class="big">${pct(dr.filter(r => r.d.tinyml_score >= 0.6).length, dr.length)}</div><small>${dr.length} frames</small></div>
+    <div><small>background frames with score ≥ 0.60</small><div class="big">${pct(bg.filter(r => r.d.tinyml_score >= 0.6).length, bg.length)}</div><small>${bg.length} frames</small></div>
+    <div><small>drone frames with ALERT on</small><div class="big">${pct(dr.filter(r => r.d.alert).length, dr.length)}</div></div>
+    <div><small>background frames with ALERT on</small><div class="big">${pct(bg.filter(r => r.d.alert).length, bg.length)}</div></div>`;
+}
+$('#vol').oninput = e => { $('#volV').textContent = (+e.target.value).toFixed(2); if (gainNode && run) gainNode.gain.value = +e.target.value * Math.pow(10, (PLAN[run.i].db || 0) / 20); };
+$('#start').onclick = async () => { if (!ctx) await loadAudio(); log = []; run = { i: 0 }; $('#start').disabled = true; $('#stop').disabled = $('#skip').disabled = false; startSeg(0); };
+$('#skip').onclick = () => run && startSeg(run.i + 1);
+$('#stop').onclick = finish;
+$('#save').onclick = () => {
+  const meta = { tool: 'STEREON labelled validation recorder v1', created: new Date().toISOString(), plan: PLAN, guard_ms: GUARD_MS,
+    note: 'drone/crowd/speech clips are existing project recordings and may overlap the model training data; manual segments are new sounds' };
+  const txt = JSON.stringify({ meta }) + '\n' + log.map(r => JSON.stringify(r)).join('\n') + '\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+  a.download = 'stereon_labelled_' + new Date().toISOString().replace(/[:.]/g, '-') + '.jsonl'; a.click();
+};
+setInterval(tick, 200); drawPlan(); counts(); poll();
+</script></body></html>

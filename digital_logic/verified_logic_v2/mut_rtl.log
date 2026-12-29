@@ -1,0 +1,144 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Executing script file `mut_rtl.ys' --
+
+1. Executing JSON frontend.
+Importing module stereon_alert_fsm from JSON tree.
+Renaming module \stereon_alert_fsm to \gate.
+
+2. Executing TECHMAP pass (map to technology primitives).
+
+2.1. Executing Verilog-2005 frontend: dff2coarse.v
+Parsing Verilog input from `dff2coarse.v' to AST representation.
+Generating RTLIL representation for module `$_DFF_P_'.
+Successfully finished Verilog frontend.
+
+2.2. Continuing TECHMAP pass.
+Using template $_DFF_P_ for cells of type $_DFF_P_.
+No more expansions possible.
+<suppressed ~8 debug messages>
+
+3. Executing Verilog-2005 frontend: mut_rtl.v
+Parsing Verilog input from `mut_rtl.v' to AST representation.
+Generating RTLIL representation for module `\stereon_alert_fsm'.
+Successfully finished Verilog frontend.
+Renaming module \stereon_alert_fsm to \gold.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $mut_rtl.v:28$proc$14 in module gold.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~3 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\gold.$mut_rtl.v:28$proc$14'.
+     1/2: $0\confirm[1:0]
+     2/2: $0\state[2:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\gold.\state' using process `\gold.$mut_rtl.v:28$proc$14'.
+  created $dff cell `$procdff$42' with positive edge clock.
+Creating register for signal `\gold.\confirm' using process `\gold.$mut_rtl.v:28$proc$14'.
+  created $dff cell `$procdff$43' with positive edge clock.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 3 empty switches in `\gold.$mut_rtl.v:28$proc$14'.
+Removing empty process `gold.$mut_rtl.v:28$proc$14'.
+Cleaned up 3 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module gold.
+<suppressed ~2 debug messages>
+Optimizing module gate.
+
+5. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter" with gold cell "gold" and gate cell "gate".
+
+5.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+5.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter.
+Removed 1 unused cells and 25 unused wires.
+
+6. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1. Analyzing design hierarchy..
+Top module:  \miter
+
+6.2. Analyzing design hierarchy..
+Top module:  \miter
+Removing unused module `\gold'.
+Removing unused module `\gate'.
+Removed 2 unused modules.
+Module miter directly or indirectly contains formal properties -> setting "keep" attribute.
+
+7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \miter..
+
+8. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 92 cells to SAT database.
+Final init constraint equation: { \gold.confirm \gold.state \gate.state [0] \gate.state [1] \gate.state [2] \gate.confirm } = 10'0000000000
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 92 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$55 when 1'1.
+
+** Trying induction with length 1 **
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 92 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$55 when 1'1.
+
+[base case 1] Solving problem with 1344 variables and 3530 clauses..
+SAT temporal induction proof finished - model found for base case: FAIL!
+
+   ______                   ___       ___       _ _            _ _ 
+  (_____ \                 / __)     / __)     (_) |          | | |
+   _____) )___ ___   ___ _| |__    _| |__ _____ _| | _____  __| | |
+  |  ____/ ___) _ \ / _ (_   __)  (_   __|____ | | || ___ |/ _  |_|
+  | |   | |  | |_| | |_| || |       | |  / ___ | | || ____( (_| |_ 
+  |_|   |_|   \___/ \___/ |_|       |_|  \_____|_|\_)_____)\____|_|
+
+
+  Time Signal Name                  Dec       Hex           Bin
+  ---- -------------------- ----------- --------- -------------
+  init \gate.confirm                  0         0            00
+  init \gate.state [0]                0         0             0
+  init \gate.state [1]                0         0             0
+  init \gate.state [2]                0         0             0
+  init \gold.confirm                  0         0            00
+  init \gold.state                    0         0           000
+
+ERROR: Called with -verify and proof did fail!

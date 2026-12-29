@@ -1,0 +1,40 @@
+VCD info: dumpfile pwm.vcd opened for output.
+=== STEREON FC PWM testbench: RES=8 bit, PRESCALE=16, clk 80 MHz ===
+    f_pwm = 80 MHz / (16 * 256) = 19.53 kHz
+-- reset
+  PASS  pwm_out low in reset : 0
+-- duty set  MOT1=0  MOT2=64  MOT3=128  MOT4=256  (of 256)
+  PASS  MOT1 high clocks : 0
+  PASS  MOT2 high clocks : 1024
+  PASS  MOT3 high clocks : 2048
+  PASS  MOT4 high clocks : 4096
+  PASS  period length (clocks) : 4096
+-- duty set  MOT1=256  MOT2=0  MOT3=192  MOT4=1  (of 256)
+  PASS  MOT1 high clocks : 4096
+  PASS  MOT2 high clocks : 0
+  PASS  MOT3 high clocks : 3072
+  PASS  MOT4 high clocks : 16
+-- duty set  MOT1=255  MOT2=32  MOT3=96  MOT4=160  (of 256)
+  PASS  MOT1 high clocks : 4080
+  PASS  MOT2 high clocks : 512
+  PASS  MOT3 high clocks : 1536
+  PASS  MOT4 high clocks : 2560
+-- duty set  MOT1=128  MOT2=128  MOT3=128  MOT4=128  (of 256)
+  PASS  MOT1 high clocks : 2048
+  PASS  MOT2 high clocks : 2048
+  PASS  MOT3 high clocks : 2048
+  PASS  MOT4 high clocks : 2048
+-- mid-period update: 128 -> 32/224/0/256 written 1000 clocks into a period
+  PASS  MOT1 running period unchanged : 2048
+  PASS  MOT2 running period unchanged : 2048
+  PASS  MOT3 running period unchanged : 2048
+  PASS  MOT4 running period unchanged : 2048
+  PASS  MOT1 new duty applied : 512
+  PASS  MOT2 new duty applied : 3584
+  PASS  MOT3 new duty applied : 0
+  PASS  MOT4 new duty applied : 4096
+  PASS  period length (clocks) : 4096
+==================================================
+ALL TESTS PASSED (27 / 27 checks)
+==================================================
+tb_pwm.v:146: $finish called at 819443750 (1ps)

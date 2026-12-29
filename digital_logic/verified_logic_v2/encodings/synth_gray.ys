@@ -1,0 +1,7 @@
+read_verilog alert_gray.v
+synth -top stereon_alert_enc -flatten -nofsm
+dfflegalize -cell $_DFF_P_ 01
+abc -g AND,OR
+opt_clean -purge
+tee -o gray_stat.txt stat
+ltp -noff

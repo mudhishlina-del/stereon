@@ -1,0 +1,30 @@
+{
+  "prepared_date_Riyadh": "2026-11-06",
+  "matlab_static_parser": "MISS_HIT Core 0.9.44",
+  "parsed_matlab_files": [
+    "BUILD_SIMULINK.m",
+    "DASHBOARD_ECE270_PRO.m",
+    "RUN_ECE270.m",
+    "RUN_FIRST.m",
+    "TEST_ECE270.m",
+    "VALIDATE_ECE270_ONLINE.m",
+    "sentinel_analyze.m",
+    "sentinel_build_model.m",
+    "sentinel_config.m",
+    "sentinel_harmonics.m",
+    "sentinel_lag_to_angle.m",
+    "sentinel_simulate.m",
+    "sentinel_spectrum.m",
+    "sentinel_synthetic.m",
+    "sentinel_tdoa.m"
+  ],
+  "syntax_diagnostics": 0,
+  "independent_python_numerical_checks_passed": 20,
+  "matlab_regression_cases_included_not_executed_here": 19,
+  "matlab_online_runtime": "PENDING",
+  "actual_Simulink_runtime": "PENDING",
+  "dashboard_visual_and_click_acceptance": "PENDING",
+  "hardware_measurements": "NONE",
+  "classification_accuracy": "NOT_ESTABLISHED",
+  "original_zip_unchanged": true
+}

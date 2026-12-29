@@ -1,0 +1,24 @@
+VCD info: dumpfile fsm.vcd opened for output.
+ok   t=0 state=0 buzzer=0 servo=0
+ok   t=1 state=0 buzzer=0 servo=0
+ok   t=2 state=1 buzzer=0 servo=0
+ok   t=3 state=1 buzzer=0 servo=0
+ok   t=4 state=1 buzzer=0 servo=0
+ok   t=5 state=2 buzzer=0 servo=0
+ok   t=6 state=1 buzzer=0 servo=0
+ok   t=7 state=2 buzzer=0 servo=0
+ok   t=8 state=2 buzzer=0 servo=0
+ok   t=9 state=3 buzzer=1 servo=0
+ok   t=10 state=3 buzzer=1 servo=0
+ok   t=11 state=4 buzzer=1 servo=1
+ok   t=12 state=4 buzzer=1 servo=1
+ok   t=13 state=4 buzzer=1 servo=1
+ok   t=14 state=4 buzzer=1 servo=1
+ok   t=15 state=4 buzzer=1 servo=1
+ok   t=16 state=4 buzzer=1 servo=1
+ok   t=17 state=4 buzzer=1 servo=1
+ok   t=18 state=1 buzzer=0 servo=0
+ok   t=19 state=1 buzzer=0 servo=0
+ok   t=20 state=1 buzzer=0 servo=0
+ALL TESTS PASSED
+tb_fsm.v:63: $finish called at 236000 (1ps)

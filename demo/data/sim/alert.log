@@ -1,0 +1,9 @@
+VCD info: dumpfile alert.vcd opened for output.
+=== STEREON alert chip vs the real device: 15042 vectors ===
+  PASS  device frames compared: 10806
+  PASS  device alert frames among them: 518
+  PASS  chip alert = device alert on every compared frame
+==================================================
+ALL TESTS PASSED (10806 device frames, 0 mismatches)
+==================================================
+tb_alert.v:51: $finish called at 305220000 (1ps)

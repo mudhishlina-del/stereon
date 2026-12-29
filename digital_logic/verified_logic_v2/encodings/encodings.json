@@ -1,0 +1,29 @@
+{
+ "binary": {
+  "flip_flops": 5,
+  "AND": 25,
+  "OR": 16,
+  "NOT": 8,
+  "gates": 49,
+  "depth_gates": 8,
+  "equivalent_to_official": true
+ },
+ "gray": {
+  "flip_flops": 5,
+  "AND": 23,
+  "OR": 12,
+  "NOT": 7,
+  "gates": 42,
+  "depth_gates": 8,
+  "equivalent_to_official": true
+ },
+ "one_hot": {
+  "flip_flops": 7,
+  "AND": 41,
+  "OR": 29,
+  "NOT": 11,
+  "gates": 81,
+  "depth_gates": 9,
+  "equivalent_to_official": true
+ }
+}
